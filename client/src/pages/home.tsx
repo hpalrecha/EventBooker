@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import RegistrationForm from "@/components/registration-form";
 import { Confetti } from "@/components/confetti";
+import { PosterWall } from "@/components/PosterWall";
 
 export default function Home() {
   const [showConfetti, setShowConfetti] = useState(false);
@@ -69,17 +70,16 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center">
-              <div className="text-2xl font-black text-bright-blue relative">
+              <div className="text-2xl font-black text-ink relative">
                 IGNITE
-                <div className="color-strip absolute -bottom-1 left-0 right-0"></div>
               </div>
             </div>
             <div className="hidden md:flex items-center space-x-8">
-              <a href="#about" className="text-gray-700 hover:text-bright-blue transition-colors font-bold" data-testid="nav-about">About</a>
-              <a href="#speakers" className="text-gray-700 hover:text-bright-pink transition-colors font-bold" data-testid="nav-speakers">Speakers</a>
-              <a href="#venue" className="text-gray-700 hover:text-bright-green transition-colors font-bold" data-testid="nav-venue">Venue</a>
-              <a href="#faq" className="text-gray-700 hover:text-bright-orange transition-colors font-bold" data-testid="nav-faq">FAQ</a>
-              <a href="/admin" className="text-gray-500 hover:text-gray-700 transition-colors text-sm font-medium" data-testid="nav-admin">Admin</a>
+              <a href="#about" className="text-ink hover:text-c1 transition-colors font-bold" data-testid="nav-about">About</a>
+              <a href="#speakers" className="text-ink hover:text-c2 transition-colors font-bold" data-testid="nav-speakers">Speakers</a>
+              <a href="#venue" className="text-ink hover:text-c3 transition-colors font-bold" data-testid="nav-venue">Venue</a>
+              <a href="#faq" className="text-ink hover:text-c4 transition-colors font-bold" data-testid="nav-faq">FAQ</a>
+              <a href="/admin" className="text-ink hover:text-c7 transition-colors text-sm font-medium" data-testid="nav-admin">Admin</a>
             </div>
           </div>
         </div>
@@ -87,54 +87,50 @@ export default function Home() {
 
       {/* Hero Section */}
       <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-16">
-        {/* Geometric Background Elements */}
-        <div className="geometric-bg w-96 h-96 top-10 -right-20 animate-float"></div>
-        <div className="geometric-bg w-64 h-64 bottom-20 -left-10 animate-pulse-slow" style={{borderRadius: '20px'}}></div>
-        <div className="geometric-bg w-48 h-48 top-1/3 left-1/4 animate-float" style={{animationDelay: '-2s', borderRadius: '30% 70% 70% 30% / 30% 30% 70% 70%'}}></div>
+        <PosterWall variant="hero" />
         
         <div className="relative z-10 text-center max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Main Title */}
           <h1 className="text-6xl sm:text-7xl md:text-8xl lg:text-9xl text-display mb-6" data-testid="hero-title">
-            <span className="block text-bright-blue relative">
+            <span className="block text-ink relative">
               IGNITE
-              <div className="color-strip absolute -bottom-2 left-0 right-0 rounded-full"></div>
             </span>
-            <span className="block text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-gray-800 text-bold mt-2">
+            <span className="block text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-ink text-bold mt-2">
               Youth Conclave
             </span>
           </h1>
           
           {/* Subtitle */}
           <div className="mb-8">
-            <p className="text-xl md:text-2xl text-gray-600 font-semibold mb-2" data-testid="hero-organizer">
+            <p className="text-xl md:text-2xl text-ink font-semibold mb-2" data-testid="hero-organizer">
               Organized by JITO Bangalore North
             </p>
-            <p className="text-2xl md:text-3xl font-bold text-bright-pink" data-testid="hero-tagline">
+            <p className="text-2xl md:text-3xl font-bold text-ink" data-testid="hero-tagline">
               Learn. Network. Ignite your journey.
             </p>
           </div>
           
           {/* Event Details */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12 max-w-4xl mx-auto">
-            <Card className="bg-white shadow-pop border border-bright-blue/20 card-hover transition-all duration-300">
+            <Card className="bg-white shadow-pop border border-c1/20 card-hover transition-all duration-300">
               <CardContent className="p-6 text-center">
-                <Calendar className="text-3xl text-bright-blue mb-3 mx-auto" />
-                <h3 className="font-bold text-gray-800 mb-1" data-testid="event-date-label">Date</h3>
-                <p className="text-gray-600" data-testid="event-date">March 15, 2025</p>
+                <Calendar className="text-3xl text-c1 mb-3 mx-auto" />
+                <h3 className="font-bold text-ink mb-1" data-testid="event-date-label">Date</h3>
+                <p className="text-ink" data-testid="event-date">March 15, 2025</p>
               </CardContent>
             </Card>
-            <Card className="bg-white shadow-pop border border-bright-pink/20 card-hover transition-all duration-300">
+            <Card className="bg-white shadow-pop border border-c2/20 card-hover transition-all duration-300">
               <CardContent className="p-6 text-center">
-                <Clock className="text-3xl text-bright-pink mb-3 mx-auto" />
-                <h3 className="font-bold text-gray-800 mb-1" data-testid="event-time-label">Time</h3>
-                <p className="text-gray-600" data-testid="event-time">9:00 AM - 6:00 PM</p>
+                <Clock className="text-3xl text-c2 mb-3 mx-auto" />
+                <h3 className="font-bold text-ink mb-1" data-testid="event-time-label">Time</h3>
+                <p className="text-ink" data-testid="event-time">9:00 AM - 6:00 PM</p>
               </CardContent>
             </Card>
-            <Card className="bg-white shadow-pop border border-bright-green/20 card-hover transition-all duration-300">
+            <Card className="bg-white shadow-pop border border-c3/20 card-hover transition-all duration-300">
               <CardContent className="p-6 text-center">
-                <MapPin className="text-3xl text-bright-green mb-3 mx-auto" />
-                <h3 className="font-bold text-gray-800 mb-1" data-testid="event-venue-label">Venue</h3>
-                <p className="text-gray-600" data-testid="event-venue">Tripura Vasini, Palace Grounds</p>
+                <MapPin className="text-3xl text-c3 mb-3 mx-auto" />
+                <h3 className="font-bold text-ink mb-1" data-testid="event-venue-label">Venue</h3>
+                <p className="text-ink" data-testid="event-venue">Tripura Vasini, Palace Grounds</p>
               </CardContent>
             </Card>
           </div>
@@ -143,79 +139,69 @@ export default function Home() {
           <div className="space-y-4">
             <Button 
               onClick={scrollToRegister}
-              className="bg-bright-pink text-white px-12 py-4 rounded-2xl text-xl font-black hover:shadow-bold hover:scale-105 transition-all duration-300 h-auto relative overflow-hidden"
+              className="bg-c2 text-ink px-12 py-4 rounded-2xl text-xl font-black hover:brightness-90 hover:shadow-bold hover:scale-105 transition-all duration-300 h-auto relative overflow-hidden glow"
               data-testid="button-register-cta"
             >
               Register Now - ₹299
-              <div className="color-strip absolute bottom-0 left-0 right-0"></div>
             </Button>
-            <p className="text-sm text-gray-500" data-testid="text-limited-seats">Limited seats available • Early bird pricing</p>
+            <p className="text-sm text-ink" data-testid="text-limited-seats">Limited seats available • Early bird pricing</p>
           </div>
         </div>
       </section>
 
       {/* Why Attend Section */}
       <section id="about" className="py-20 bg-gray-50 relative">
-        <div className="geometric-bg w-72 h-72 top-10 right-10 animate-pulse-slow" style={{borderRadius: '30% 70% 20% 80%'}}></div>
+        <PosterWall variant="section" />
         
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center mb-16">
-            <h2 className="text-5xl md:text-6xl text-display text-bright-blue mb-6 relative" data-testid="heading-why-attend">
+            <h2 className="text-5xl md:text-6xl text-display text-ink mb-6 relative" data-testid="heading-why-attend">
               Why Attend?
-              <div className="color-strip absolute -bottom-1 left-0 right-0 rounded-full"></div>
             </h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto" data-testid="text-why-attend-description">
+            <p className="text-xl text-ink max-w-3xl mx-auto" data-testid="text-why-attend-description">
               Join hundreds of young entrepreneurs and professionals for a day of learning, networking, and inspiration.
             </p>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            <Card className="group bg-white rounded-3xl shadow-bright hover:shadow-bold transition-all duration-500 border-2 border-bright-blue/20 card-hover relative overflow-hidden">
+            <Card className="group bg-white rounded-3xl shadow-bright hover:shadow-bold transition-all duration-500 border-2 border-c1/20 card-hover relative overflow-hidden">
               <CardContent className="p-8 text-center">
-                <div className="w-16 h-16 bg-bright-blue rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 mx-auto relative">
-                  <Users className="text-white text-2xl" />
-                  <div className="absolute -bottom-1 left-0 right-0 h-1 bg-bright-pink"></div>
+                <div className="w-16 h-16 bg-c1 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 mx-auto">
+                  <Users className="text-ink text-2xl" />
                 </div>
-                <h3 className="text-2xl text-bold text-gray-800 mb-4" data-testid="card-speakers-title">10+ Speakers</h3>
-                <p className="text-gray-600 leading-relaxed" data-testid="card-speakers-description">Industry leaders and successful entrepreneurs sharing their journey and insights.</p>
+                <h3 className="text-2xl text-bold text-ink mb-4" data-testid="card-speakers-title">10+ Speakers</h3>
+                <p className="text-ink leading-relaxed" data-testid="card-speakers-description">Industry leaders and successful entrepreneurs sharing their journey and insights.</p>
               </CardContent>
-              <div className="color-strip absolute bottom-0 left-0 right-0"></div>
             </Card>
             
-            <Card className="group bg-white rounded-3xl shadow-bright hover:shadow-bold transition-all duration-500 border-2 border-bright-pink/20 card-hover relative overflow-hidden">
+            <Card className="group bg-white rounded-3xl shadow-bright hover:shadow-bold transition-all duration-500 border-2 border-c2/20 card-hover relative overflow-hidden">
               <CardContent className="p-8 text-center">
-                <div className="w-16 h-16 bg-bright-pink rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 mx-auto relative">
-                  <Zap className="text-white text-2xl" />
-                  <div className="absolute -bottom-1 left-0 right-0 h-1 bg-bright-green"></div>
+                <div className="w-16 h-16 bg-c2 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 mx-auto">
+                  <Zap className="text-ink text-2xl" />
                 </div>
-                <h3 className="text-2xl text-bold text-gray-800 mb-4" data-testid="card-sessions-title">Power-Packed Sessions</h3>
-                <p className="text-gray-600 leading-relaxed" data-testid="card-sessions-description">Interactive workshops and sessions designed to accelerate your personal and professional growth.</p>
+                <h3 className="text-2xl text-bold text-ink mb-4" data-testid="card-sessions-title">Power-Packed Sessions</h3>
+                <p className="text-ink leading-relaxed" data-testid="card-sessions-description">Interactive workshops and sessions designed to accelerate your personal and professional growth.</p>
               </CardContent>
-              <div className="color-strip absolute bottom-0 left-0 right-0"></div>
             </Card>
             
-            <Card className="group bg-white rounded-3xl shadow-bright hover:shadow-bold transition-all duration-500 border-2 border-bright-green/20 card-hover relative overflow-hidden">
+            <Card className="group bg-white rounded-3xl shadow-bright hover:shadow-bold transition-all duration-500 border-2 border-c3/20 card-hover relative overflow-hidden">
               <CardContent className="p-8 text-center">
-                <div className="w-16 h-16 bg-bright-green rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 mx-auto relative">
-                  <Network className="text-white text-2xl" />
-                  <div className="absolute -bottom-1 left-0 right-0 h-1 bg-bright-orange"></div>
+                <div className="w-16 h-16 bg-c3 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 mx-auto">
+                  <Network className="text-ink text-2xl" />
                 </div>
-                <h3 className="text-2xl text-bold text-gray-800 mb-4" data-testid="card-network-title">Network with the Best</h3>
-                <p className="text-gray-600 leading-relaxed" data-testid="card-network-description">Connect with like-minded individuals and build meaningful relationships that last.</p>
+                <h3 className="text-2xl text-bold text-ink mb-4" data-testid="card-network-title">Network with the Best</h3>
+                <p className="text-ink leading-relaxed" data-testid="card-network-description">Connect with like-minded individuals and build meaningful relationships that last.</p>
               </CardContent>
-              <div className="color-strip absolute bottom-0 left-0 right-0"></div>
             </Card>
             
-            <Card className="group bg-white rounded-3xl shadow-bright hover:shadow-bold transition-all duration-500 border-2 border-bright-orange/20 card-hover relative overflow-hidden">
+            <Card className="group bg-white rounded-3xl shadow-bright hover:shadow-bold transition-all duration-500 border-2 border-c4/20 card-hover relative overflow-hidden">
               <CardContent className="p-8 text-center">
-                <div className="w-16 h-16 bg-bright-orange rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 mx-auto relative">
-                  <PartyPopper className="text-white text-2xl" />
-                  <div className="absolute -bottom-1 left-0 right-0 h-1 bg-bright-purple"></div>
+                <div className="w-16 h-16 bg-c4 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 mx-auto">
+                  <PartyPopper className="text-ink text-2xl" />
                 </div>
-                <h3 className="text-2xl text-bold text-gray-800 mb-4" data-testid="card-gala-title">Gala Evening</h3>
-                <p className="text-gray-600 leading-relaxed" data-testid="card-gala-description">End the day with entertainment, dinner, and celebration with fellow attendees.</p>
+                <h3 className="text-2xl text-bold text-ink mb-4" data-testid="card-gala-title">Gala Evening</h3>
+                <p className="text-ink leading-relaxed" data-testid="card-gala-description">End the day with entertainment, dinner, and celebration with fellow attendees.</p>
               </CardContent>
-              <div className="color-strip absolute bottom-0 left-0 right-0"></div>
             </Card>
           </div>
         </div>
@@ -223,15 +209,14 @@ export default function Home() {
 
       {/* Speakers Section */}
       <section id="speakers" className="py-20 bg-white relative">
-        <div className="geometric-bg w-96 h-96 bottom-10 left-10 animate-float" style={{borderRadius: '40% 60% 30% 70%'}}></div>
+        <PosterWall variant="section" />
         
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center mb-16">
-            <h2 className="text-5xl md:text-6xl text-display text-bright-green mb-6 relative" data-testid="heading-speakers">
+            <h2 className="text-5xl md:text-6xl text-display text-ink mb-6 relative" data-testid="heading-speakers">
               Featured Speakers
-              <div className="color-strip absolute -bottom-1 left-0 right-0 rounded-full"></div>
             </h2>
-            <p className="text-xl text-gray-600 max-w-3xl mx-auto" data-testid="text-speakers-description">
+            <p className="text-xl text-ink max-w-3xl mx-auto" data-testid="text-speakers-description">
               Learn from industry pioneers who have built successful ventures and transformed lives.
             </p>
           </div>

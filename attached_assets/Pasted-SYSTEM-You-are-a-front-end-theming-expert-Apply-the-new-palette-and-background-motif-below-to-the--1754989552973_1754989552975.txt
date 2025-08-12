@@ -1,0 +1,66 @@
+SYSTEM
+You are a front-end theming expert. Apply the new palette and background motif below to the existing landing page. Keep all body text black. Output production-ready code (Next.js + Tailwind), no placeholder comments.
+
+GOAL
+Re-theme the site to a youthful, bright poster-wall style. Text stays black (#111111). Background uses layered geometric shapes inspired by the provided palette, with soft blur/glow (“fuzzy”) edges.
+
+PALETTE (exact hex)
+--c-ink: #111111;            // text (always)
+--c1: #D7AE21;               // citrus yellow
+--c2: #A3322D;               // vermilion
+--c3: #67B4A6;               // teal
+--c4: #A8E2EE;               // ice blue
+--c5: #2B4B30;               // deep green
+--c6: #2B6832;               // mid green
+--c7: #61773F;               // olive
+--c8: #111B26;               // midnight
+--c9: #2F2721;               // warm brown
+--c10:#D2F6FB;               // pale aqua (accent bg)
+
+TASKS
+1) Typography & colors
+   - Set global text color to var(--c-ink) #111111 across headings, body, buttons.
+   - Buttons: black text on color blocks (c1/c2/c3). On hover, slightly darken (brightness 0.9) and add subtle glow.
+
+2) Background motif (hero + section headers)
+   - Add absolutely-positioned SVG layer with multiple geometric shapes:
+     • large offset circles, wedges, rounded rectangles, organic blobs, starbursts.
+     • Fill colors: use c1..c7 + c10; never use pure black for shapes.
+     • Slight rotation/overlap; z-index behind content.
+   - Apply fuzzy effect:
+     • `filter: blur(18px)` on a duplicate layer behind crisp shapes OR `drop-shadow(0 0 24px currentColor)`.
+     • Opacity per shape: 0.75–0.9 for crisp layer, 0.35–0.55 for blurred layer.
+   - Use mix-blend-mode: multiply on a few shapes for rich overlaps.
+   - Ensure contrast: keep a pale wash (#D2F6FB) behind text blocks at 65% opacity.
+
+3) Tailwind & tokens
+   - In `globals.css`: declare CSS variables from PALETTE on :root.
+   - Map Tailwind theme colors (`theme.extend.colors`) to these tokens (c1..c10, ink).
+   - Create utilities: `.poster-shape` (absolute, rounded, blur), `.glow` (drop-shadow), `.shape-grid` (grid container for shapes).
+
+4) Components to modify
+   - `<Hero>`: insert PosterWall background with ~10–14 shapes (varied sizes), CTA button using c2, secondary using c3.
+   - `<SectionHeader>`: small motif (3–5 shapes) anchored to corners.
+   - Ensure responsiveness and that text remains crisply readable (no shapes directly under text at <768px; reduce blur to 10px).
+
+5) Accessibility & performance
+   - Keep color contrast for text ≥ 7:1 by always placing black text on pale washes or solid white cards.
+   - Shapes are decorative: `aria-hidden="true"`, `role="img"` omitted.
+
+ACCEPTANCE
+- All visible text renders in #111111.
+- Hero shows layered geometric shapes in the specified palette with a soft fuzzy/glow feel.
+- No visual jitter, passes Lighthouse contrast checks, and stays readable on mobile.
+
+SNIPPETS (implement/adapt)
+- globals.css
+:root{
+  --c-ink:#111111; --c1:#D7AE21; --c2:#A3322D; --c3:#67B4A6; --c4:#A8E2EE;
+  --c5:#2B4B30; --c6:#2B6832; --c7:#61773F; --c8:#111B26; --c9:#2F2721; --c10:#D2F6FB;
+}
+body{ color:var(--c-ink); }
+
+- Hero background (React)
+<div className="absolute inset-0 -z-10 overflow-hidden">
+  {/* crisp layer */}
+  <svg className="absolute w-[1]()
