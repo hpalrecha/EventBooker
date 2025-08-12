@@ -42,18 +42,19 @@
   --font-mono: Menlo, monospace;
   --radius: 1.3rem;
   
-  /* Poster-wall style palette */
-  --c-ink: #111111;
-  --c1: #D7AE21;   /* citrus yellow */
-  --c2: #A3322D;   /* vermilion */
-  --c3: #67B4A6;   /* teal */
-  --c4: #A8E2EE;   /* ice blue */
-  --c5: #2B4B30;   /* deep green */
-  --c6: #2B6832;   /* mid green */
-  --c7: #61773F;   /* olive */
-  --c8: #111B26;   /* midnight */
-  --c9: #2F2721;   /* warm brown */
-  --c10: #D2F6FB;  /* pale aqua */
+  /* Modern Brutalist Palette */
+  --black: #000000;
+  --white: #ffffff;
+  --electric-blue: #0066ff;
+  --neon-green: #00ff66;
+  --hot-pink: #ff0066;
+  --cyber-yellow: #ffff00;
+  --deep-purple: #6600ff;
+  --orange-flame: #ff6600;
+  --gray-900: #0a0a0a;
+  --gray-800: #1a1a1a;
+  --gray-100: #f5f5f5;
+  --gray-50: #fafafa;
   
   /* Shadows and effects */
   --shadow-bright: 0 8px 32px rgba(0, 0, 0, 0.12);
@@ -67,107 +68,121 @@
   }
 
   body {
-    @apply font-sans antialiased bg-background;
-    color: var(--c-ink);
+    @apply font-sans antialiased;
+    background: var(--gray-50);
+    color: var(--black);
     overflow-x: hidden;
+    letter-spacing: -0.02em;
   }
   
   .neon-text {
     text-shadow: 0 0 10px currentColor;
   }
   
-  /* Poster-wall utilities */
-  .poster-shape {
-    @apply absolute rounded-2xl;
-  }
-  
-  .glow {
-    filter: drop-shadow(0 0 24px currentColor);
-  }
-  
-  .shape-grid {
-    @apply absolute inset-0 -z-10 overflow-hidden;
+  /* Modern Brutalist Typography */
+  .text-display {
+    font-weight: 900;
+    line-height: 0.85;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
   }
   
   .text-bold {
     font-weight: 800;
     line-height: 1.1;
-    color: var(--c-ink);
+    letter-spacing: -0.02em;
   }
   
-  .text-display {
-    font-weight: 900;
-    line-height: 0.9;
-    letter-spacing: -0.025em;
-    color: var(--c-ink);
+  .text-mono {
+    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-weight: 500;
   }
   
-  .card-hover {
-    transition: all 0.3s ease;
+  /* Modern UI Components */
+  .brutal-card {
+    background: var(--white);
+    border: 4px solid var(--black);
+    border-radius: 0;
+    box-shadow: 8px 8px 0 var(--black);
+    transition: all 0.2s ease;
   }
   
-  .card-hover:hover {
-    box-shadow: var(--shadow-bold);
-    transform: translateY(-8px);
+  .brutal-card:hover {
+    transform: translate(-4px, -4px);
+    box-shadow: 12px 12px 0 var(--black);
   }
   
-  /* Geometric shapes for poster-wall effect */
-  .shape-circle { border-radius: 50%; }
-  .shape-wedge { border-radius: 0 100% 0 0; }
-  .shape-blob { border-radius: 60% 40% 30% 70%; }
-  .shape-star { 
-    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); 
+  .brutal-button {
+    background: var(--electric-blue);
+    color: var(--white);
+    border: 4px solid var(--black);
+    border-radius: 0;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    box-shadow: 4px 4px 0 var(--black);
+    transition: all 0.15s ease;
   }
   
-  /* Blur layers for fuzzy effect */
-  .blur-layer { filter: blur(18px); }
-  .blend-multiply { mix-blend-mode: multiply; }
-  
-  /* Youthful animations for geometric shapes */
-  .animate-float {
-    animation: float 6s ease-in-out infinite;
+  .brutal-button:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--black);
+    background: var(--hot-pink);
   }
   
-  .animate-float-reverse {
-    animation: float-reverse 7s ease-in-out infinite;
+  .brutal-button-secondary {
+    background: var(--neon-green);
+    color: var(--black);
   }
   
-  .animate-bounce-slow {
-    animation: bounce-slow 8s ease-in-out infinite;
+  .brutal-button-secondary:hover {
+    background: var(--cyber-yellow);
   }
   
-  .animate-spin-slow {
-    animation: spin-slow 12s linear infinite;
+  /* Grid System */
+  .grid-brutalist {
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   }
   
-  .animate-wiggle {
-    animation: wiggle 5s ease-in-out infinite;
+  /* Accent Elements */
+  .accent-bar {
+    height: 8px;
+    background: linear-gradient(90deg, var(--electric-blue), var(--hot-pink), var(--neon-green), var(--cyber-yellow));
   }
   
-  @keyframes float {
-    0%, 100% { transform: translateY(0px) rotate(0deg); }
-    50% { transform: translateY(-20px) rotate(5deg); }
+  .noise-texture {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
   }
   
-  @keyframes float-reverse {
-    0%, 100% { transform: translateY(0px) rotate(0deg); }
-    50% { transform: translateY(25px) rotate(-8deg); }
+  /* Modern Animations */
+  .slide-up {
+    animation: slideUp 0.6s ease-out;
   }
   
-  @keyframes bounce-slow {
-    0%, 100% { transform: translateY(0px) scale(1); }
-    50% { transform: translateY(-15px) scale(1.05); }
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
   
-  @keyframes spin-slow {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
+  .pulse-glow {
+    animation: pulseGlow 2s ease-in-out infinite alternate;
   }
   
-  @keyframes wiggle {
-    0%, 100% { transform: rotate(0deg) scale(1); }
-    25% { transform: rotate(3deg) scale(1.02); }
-    75% { transform: rotate(-3deg) scale(0.98); }
+  @keyframes pulseGlow {
+    from {
+      box-shadow: 0 0 20px rgba(0, 102, 255, 0.5);
+    }
+    to {
+      box-shadow: 0 0 30px rgba(0, 102, 255, 0.8);
+    }
   }
 }
 

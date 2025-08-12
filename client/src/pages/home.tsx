@@ -65,149 +65,153 @@ export default function Home() {
     <div className="min-h-screen bg-gray-50 overflow-x-hidden">
       {showConfetti && <Confetti />}
       
-      {/* Navigation */}
-      <nav className="fixed top-0 w-full bg-white/90 backdrop-blur-md z-50 border-b border-gray-200">
+      {/* Modern Navigation */}
+      <nav className="fixed top-0 w-full bg-white border-b-4 border-black z-50">
+        <div className="accent-bar"></div>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
+          <div className="flex justify-between items-center h-20">
             <div className="flex items-center">
-              <div className="text-2xl font-black text-ink relative">
+              <div className="text-3xl font-black text-black text-display">
                 IGNITE
               </div>
+              <div className="ml-2 w-2 h-2 bg-electric-blue"></div>
             </div>
             <div className="hidden md:flex items-center space-x-8">
-              <a href="#about" className="text-ink hover:text-c1 transition-colors font-bold" data-testid="nav-about">About</a>
-              <a href="#speakers" className="text-ink hover:text-c2 transition-colors font-bold" data-testid="nav-speakers">Speakers</a>
-              <a href="#venue" className="text-ink hover:text-c3 transition-colors font-bold" data-testid="nav-venue">Venue</a>
-              <a href="#faq" className="text-ink hover:text-c4 transition-colors font-bold" data-testid="nav-faq">FAQ</a>
-              <a href="/admin" className="text-ink hover:text-c7 transition-colors text-sm font-medium" data-testid="nav-admin">Admin</a>
+              <a href="#about" className="text-black hover:text-electric-blue transition-colors font-bold text-mono uppercase text-sm" data-testid="nav-about">About</a>
+              <a href="#speakers" className="text-black hover:text-hot-pink transition-colors font-bold text-mono uppercase text-sm" data-testid="nav-speakers">Speakers</a>
+              <a href="#venue" className="text-black hover:text-neon-green transition-colors font-bold text-mono uppercase text-sm" data-testid="nav-venue">Venue</a>
+              <a href="#faq" className="text-black hover:text-cyber-yellow transition-colors font-bold text-mono uppercase text-sm" data-testid="nav-faq">FAQ</a>
+              <a href="/admin" className="text-gray-600 hover:text-black transition-colors text-xs font-medium text-mono" data-testid="nav-admin">[ADMIN]</a>
             </div>
           </div>
         </div>
       </nav>
 
-      {/* Hero Section */}
-      <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-16">
+      {/* Hero Section - Brutalist Modern */}
+      <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20 bg-white">
         <PosterWall variant="hero" />
         
-        <div className="relative z-10 text-center max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="relative z-10 text-center max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 slide-up">
           {/* Main Title */}
-          <h1 className="text-6xl sm:text-7xl md:text-8xl lg:text-9xl text-display mb-6 relative" data-testid="hero-title">
-            <span className="block text-ink relative animate-float">
-              IGNITE
-              <div className="absolute -inset-2 bg-gradient-to-r from-red-500/20 via-orange-500/20 to-yellow-500/20 rounded-2xl -z-10 animate-pulse"></div>
-            </span>
-            <span className="block text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-ink text-bold mt-2 animate-bounce-slow">
-              Youth Conclave
-            </span>
-          </h1>
+          <div className="mb-12">
+            <h1 className="text-7xl sm:text-8xl md:text-9xl lg:text-[12rem] text-display mb-4 leading-none" data-testid="hero-title">
+              <span className="block text-black">IGNITE</span>
+            </h1>
+            <div className="flex items-center justify-center gap-4 mb-6">
+              <div className="w-16 h-1 bg-electric-blue"></div>
+              <span className="text-2xl md:text-3xl lg:text-4xl text-bold text-black">YOUTH CONCLAVE</span>
+              <div className="w-16 h-1 bg-hot-pink"></div>
+            </div>
+            <div className="text-lg md:text-xl text-mono text-black/70 uppercase tracking-wider">
+              JITO BANGALORE NORTH • 2025
+            </div>
+          </div>
           
-          {/* Subtitle */}
-          <div className="mb-8">
-            <p className="text-xl md:text-2xl text-ink font-semibold mb-2" data-testid="hero-organizer">
-              Organized by JITO Bangalore North
+          {/* Tagline */}
+          <div className="mb-16">
+            <p className="text-2xl md:text-3xl lg:text-4xl text-bold text-black mb-4" data-testid="hero-tagline">
+              LEARN • NETWORK • IGNITE
             </p>
-            <p className="text-2xl md:text-3xl font-bold text-ink" data-testid="hero-tagline">
-              Learn. Network. Ignite your journey.
+            <p className="text-lg text-black/80 text-mono">
+              WHERE YOUNG MINDS MEET LIMITLESS POSSIBILITIES
             </p>
           </div>
           
-          {/* Event Details */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12 max-w-4xl mx-auto">
-            <Card className="bg-white shadow-pop border-2 border-red-200 card-hover transition-all duration-300 relative animate-float">
-              <CardContent className="p-6 text-center">
-                <Calendar className="text-3xl text-red-500 mb-3 mx-auto animate-pulse" />
-                <h3 className="font-bold text-ink mb-1" data-testid="event-date-label">Date</h3>
-                <p className="text-ink" data-testid="event-date">March 15, 2025</p>
-              </CardContent>
-              <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-400 rounded-full animate-bounce"></div>
-            </Card>
-            <Card className="bg-white shadow-pop border-2 border-orange-200 card-hover transition-all duration-300 relative animate-bounce-slow">
-              <CardContent className="p-6 text-center">
-                <Clock className="text-3xl text-orange-500 mb-3 mx-auto animate-wiggle" />
-                <h3 className="font-bold text-ink mb-1" data-testid="event-time-label">Time</h3>
-                <p className="text-ink" data-testid="event-time">9:00 AM - 6:00 PM</p>
-              </CardContent>
-              <div className="absolute -top-1 -right-1 w-3 h-3 bg-orange-400 rounded-full animate-pulse"></div>
-            </Card>
-            <Card className="bg-white shadow-pop border-2 border-green-200 card-hover transition-all duration-300 relative animate-wiggle">
-              <CardContent className="p-6 text-center">
-                <MapPin className="text-3xl text-green-500 mb-3 mx-auto animate-float-reverse" />
-                <h3 className="font-bold text-ink mb-1" data-testid="event-venue-label">Venue</h3>
-                <p className="text-ink" data-testid="event-venue">Tripura Vasini, Palace Grounds</p>
-              </CardContent>
-              <div className="absolute -top-1 -right-1 w-3 h-3 bg-green-400 rounded-full animate-spin-slow"></div>
-            </Card>
+          {/* Event Details - Brutalist Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16 max-w-5xl mx-auto">
+            <div className="brutal-card p-8">
+              <div className="flex items-center mb-4">
+                <Calendar className="text-4xl text-electric-blue mr-4" />
+                <div className="w-2 h-8 bg-electric-blue"></div>
+              </div>
+              <h3 className="text-mono text-sm text-black/60 uppercase tracking-wide mb-2" data-testid="event-date-label">DATE</h3>
+              <p className="text-2xl text-bold text-black" data-testid="event-date">MARCH 15, 2025</p>
+            </div>
+            
+            <div className="brutal-card p-8">
+              <div className="flex items-center mb-4">
+                <Clock className="text-4xl text-hot-pink mr-4" />
+                <div className="w-2 h-8 bg-hot-pink"></div>
+              </div>
+              <h3 className="text-mono text-sm text-black/60 uppercase tracking-wide mb-2" data-testid="event-time-label">TIME</h3>
+              <p className="text-2xl text-bold text-black" data-testid="event-time">09:00 - 18:00</p>
+            </div>
+            
+            <div className="brutal-card p-8">
+              <div className="flex items-center mb-4">
+                <MapPin className="text-4xl text-neon-green mr-4" />
+                <div className="w-2 h-8 bg-neon-green"></div>
+              </div>
+              <h3 className="text-mono text-sm text-black/60 uppercase tracking-wide mb-2" data-testid="event-venue-label">VENUE</h3>
+              <p className="text-2xl text-bold text-black" data-testid="event-venue">TRIPURA VASINI, PALACE GROUNDS</p>
+            </div>
           </div>
           
-          {/* CTA Button */}
-          <div className="space-y-4">
+          {/* CTA Button - Brutalist Style */}
+          <div className="space-y-6">
             <Button 
               onClick={scrollToRegister}
-              className="bg-gradient-to-r from-red-500 via-orange-500 to-yellow-500 text-white px-12 py-4 rounded-2xl text-xl font-black hover:from-red-600 hover:via-orange-600 hover:to-yellow-600 hover:shadow-2xl hover:scale-105 transition-all duration-300 h-auto relative overflow-hidden animate-pulse"
+              className="brutal-button px-16 py-6 text-2xl pulse-glow"
               data-testid="button-register-cta"
             >
-              <span className="relative z-10">Register Now - ₹299</span>
-              <div className="absolute inset-0 bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 opacity-0 hover:opacity-100 transition-opacity duration-300"></div>
+              REGISTER NOW - ₹299
             </Button>
-            <p className="text-sm text-ink font-semibold animate-bounce-slow" data-testid="text-limited-seats">✨ Limited seats available • Early bird pricing ✨</p>
+            <div className="flex items-center justify-center gap-4">
+              <div className="w-8 h-1 bg-cyber-yellow"></div>
+              <p className="text-mono text-black/80 uppercase tracking-wider" data-testid="text-limited-seats">Limited Seats • Early Bird</p>
+              <div className="w-8 h-1 bg-cyber-yellow"></div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Why Attend Section */}
-      <section id="about" className="py-20 bg-gray-50 relative">
+      {/* Why Attend Section - Brutalist */}
+      <section id="about" className="py-24 bg-gray-100 relative">
         <PosterWall variant="section" />
         
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="text-center mb-16">
-            <h2 className="text-5xl md:text-6xl text-display text-ink mb-6 relative" data-testid="heading-why-attend">
-              Why Attend?
+          <div className="text-center mb-20">
+            <h2 className="text-6xl md:text-7xl text-display text-black mb-8" data-testid="heading-why-attend">
+              WHY ATTEND?
             </h2>
-            <p className="text-xl text-ink max-w-3xl mx-auto" data-testid="text-why-attend-description">
-              Join hundreds of young entrepreneurs and professionals for a day of learning, networking, and inspiration.
+            <div className="w-32 h-2 bg-electric-blue mx-auto mb-8"></div>
+            <p className="text-xl text-black/80 max-w-4xl mx-auto text-mono" data-testid="text-why-attend-description">
+              JOIN HUNDREDS OF YOUNG ENTREPRENEURS AND PROFESSIONALS FOR A DAY OF LEARNING, NETWORKING, AND INSPIRATION.
             </p>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            <Card className="group bg-white rounded-3xl shadow-bright hover:shadow-bold transition-all duration-500 border-2 border-c1/20 card-hover relative overflow-hidden">
-              <CardContent className="p-8 text-center">
-                <div className="w-16 h-16 bg-c1 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 mx-auto">
-                  <Users className="text-ink text-2xl" />
-                </div>
-                <h3 className="text-2xl text-bold text-ink mb-4" data-testid="card-speakers-title">10+ Speakers</h3>
-                <p className="text-ink leading-relaxed" data-testid="card-speakers-description">Industry leaders and successful entrepreneurs sharing their journey and insights.</p>
-              </CardContent>
-            </Card>
+          <div className="grid-brutalist">
+            <div className="brutal-card p-10 text-center">
+              <div className="w-20 h-20 bg-electric-blue flex items-center justify-center mb-8 mx-auto">
+                <Users className="text-white text-3xl" />
+              </div>
+              <h3 className="text-3xl text-bold text-black mb-6 text-display" data-testid="card-speakers-title">10+ SPEAKERS</h3>
+              <p className="text-black/80 leading-relaxed text-mono" data-testid="card-speakers-description">Industry leaders and successful entrepreneurs sharing their journey and insights.</p>
+            </div>
             
-            <Card className="group bg-white rounded-3xl shadow-bright hover:shadow-bold transition-all duration-500 border-2 border-c2/20 card-hover relative overflow-hidden">
-              <CardContent className="p-8 text-center">
-                <div className="w-16 h-16 bg-c2 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 mx-auto">
-                  <Zap className="text-ink text-2xl" />
-                </div>
-                <h3 className="text-2xl text-bold text-ink mb-4" data-testid="card-sessions-title">Power-Packed Sessions</h3>
-                <p className="text-ink leading-relaxed" data-testid="card-sessions-description">Interactive workshops and sessions designed to accelerate your personal and professional growth.</p>
-              </CardContent>
-            </Card>
+            <div className="brutal-card p-10 text-center">
+              <div className="w-20 h-20 bg-hot-pink flex items-center justify-center mb-8 mx-auto">
+                <Zap className="text-white text-3xl" />
+              </div>
+              <h3 className="text-3xl text-bold text-black mb-6 text-display" data-testid="card-sessions-title">POWER SESSIONS</h3>
+              <p className="text-black/80 leading-relaxed text-mono" data-testid="card-sessions-description">Interactive workshops designed to accelerate your personal and professional growth.</p>
+            </div>
             
-            <Card className="group bg-white rounded-3xl shadow-bright hover:shadow-bold transition-all duration-500 border-2 border-c3/20 card-hover relative overflow-hidden">
-              <CardContent className="p-8 text-center">
-                <div className="w-16 h-16 bg-c3 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 mx-auto">
-                  <Network className="text-ink text-2xl" />
-                </div>
-                <h3 className="text-2xl text-bold text-ink mb-4" data-testid="card-network-title">Network with the Best</h3>
-                <p className="text-ink leading-relaxed" data-testid="card-network-description">Connect with like-minded individuals and build meaningful relationships that last.</p>
-              </CardContent>
-            </Card>
+            <div className="brutal-card p-10 text-center">
+              <div className="w-20 h-20 bg-neon-green flex items-center justify-center mb-8 mx-auto">
+                <Network className="text-black text-3xl" />
+              </div>
+              <h3 className="text-3xl text-bold text-black mb-6 text-display" data-testid="card-network-title">ELITE NETWORKING</h3>
+              <p className="text-black/80 leading-relaxed text-mono" data-testid="card-network-description">Connect with like-minded individuals and build meaningful relationships that last.</p>
+            </div>
             
-            <Card className="group bg-white rounded-3xl shadow-bright hover:shadow-bold transition-all duration-500 border-2 border-c4/20 card-hover relative overflow-hidden">
-              <CardContent className="p-8 text-center">
-                <div className="w-16 h-16 bg-c4 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 mx-auto">
-                  <PartyPopper className="text-ink text-2xl" />
-                </div>
-                <h3 className="text-2xl text-bold text-ink mb-4" data-testid="card-gala-title">Gala Evening</h3>
-                <p className="text-ink leading-relaxed" data-testid="card-gala-description">End the day with entertainment, dinner, and celebration with fellow attendees.</p>
-              </CardContent>
-            </Card>
+            <div className="brutal-card p-10 text-center">
+              <div className="w-20 h-20 bg-cyber-yellow flex items-center justify-center mb-8 mx-auto">
+                <PartyPopper className="text-black text-3xl" />
+              </div>
+              <h3 className="text-3xl text-bold text-black mb-6 text-display" data-testid="card-gala-title">GALA EVENING</h3>
+              <p className="text-black/80 leading-relaxed text-mono" data-testid="card-gala-description">End the day with entertainment, dinner, and celebration with fellow attendees.</p>
+            </div>
           </div>
         </div>
       </section>
