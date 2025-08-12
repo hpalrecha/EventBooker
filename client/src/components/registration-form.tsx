@@ -92,27 +92,36 @@ export default function RegistrationForm({ onSuccess }: RegistrationFormProps) {
       return response.json();
     },
     onSuccess: async (data) => {
-      toast({
-        title: "Registration Created",
-        description: "Redirecting to payment...",
-      });
-
-      // In production, redirect to Razorpay checkout
-      // For demo, we'll simulate payment success
-      try {
-        const mockPaymentResponse = await apiRequest("POST", `/api/mock-payment-success/${data.registrationId}`, {});
-        const paymentData = await mockPaymentResponse.json();
-        
-        if (paymentData.success) {
-          onSuccess?.();
-          setLocation(`/success?reg=${data.registrationId}`);
-        }
-      } catch (error) {
+      if (data.testMode) {
+        // Test mode - registration automatically marked as paid
         toast({
-          title: "Payment Processing Error",
-          description: "Please try again or contact support",
-          variant: "destructive",
+          title: "Registration Successful",
+          description: "Test mode: Registration completed without payment",
         });
+        onSuccess?.();
+        setLocation(`/success?reg=${data.registrationId}`);
+      } else {
+        // Production mode - redirect to Razorpay
+        toast({
+          title: "Registration Created",
+          description: "Redirecting to payment...",
+        });
+
+        try {
+          const mockPaymentResponse = await apiRequest("POST", `/api/mock-payment-success/${data.registrationId}`, {});
+          const paymentData = await mockPaymentResponse.json();
+          
+          if (paymentData.success) {
+            onSuccess?.();
+            setLocation(`/success?reg=${data.registrationId}`);
+          }
+        } catch (error) {
+          toast({
+            title: "Payment Processing Error",
+            description: "Please try again or contact support",
+            variant: "destructive",
+          });
+        }
       }
     },
     onError: (error: any) => {

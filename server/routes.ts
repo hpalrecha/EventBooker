@@ -13,6 +13,7 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "change-me";
 const RAZORPAY_KEY_ID = process.env.RAZORPAY_KEY_ID || "rzp_test_xxx";
 const RAZORPAY_KEY_SECRET = process.env.RAZORPAY_KEY_SECRET || "xxx";
 const APP_URL = process.env.APP_URL || "http://localhost:5000";
+const TEST_MODE = process.env.NODE_ENV === "development"; // Skip payment in development
 
 // Simple session store for admin authentication
 const adminSessions = new Set<string>();
@@ -46,16 +47,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Create registration
       const registration = await storage.createRegistration(validatedData);
 
-      // Create Razorpay order (mock implementation - in real app would use Razorpay SDK)
-      const orderId = `order_${nanoid()}`;
-      
-      res.json({
-        registrationId: registration.id,
-        orderId,
-        amount: PRICE_INR * 100, // Razorpay expects amount in paise
-        currency: "INR",
-        razorpayKeyId: RAZORPAY_KEY_ID,
-      });
+      if (TEST_MODE) {
+        // In development mode, automatically mark as paid for testing
+        await storage.updateRegistrationPayment(registration.id, {
+          paymentStatus: "paid",
+          paymentRef: `test_payment_${nanoid()}`,
+          paymentGateway: "razorpay",
+          ticketCode: generateTicketCode(),
+          qrToken: generateQrToken(),
+          paidAt: new Date()
+        });
+
+        // Get the updated registration
+        const updatedRegistration = await storage.getRegistration(registration.id);
+        
+        res.json({
+          registrationId: registration.id,
+          success: true,
+          message: "Registration completed (test mode)",
+          testMode: true,
+          registration: updatedRegistration
+        });
+      } else {
+        // Production mode - create Razorpay order
+        const orderId = `order_${nanoid()}`;
+        
+        res.json({
+          registrationId: registration.id,
+          orderId,
+          amount: PRICE_INR * 100, // Razorpay expects amount in paise
+          currency: "INR",
+          razorpayKeyId: RAZORPAY_KEY_ID,
+        });
+      }
     } catch (error) {
       if (error instanceof ZodError) {
         return res.status(400).json({
