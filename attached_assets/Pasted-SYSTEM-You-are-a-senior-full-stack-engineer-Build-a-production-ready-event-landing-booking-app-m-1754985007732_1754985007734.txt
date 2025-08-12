@@ -1,0 +1,154 @@
+SYSTEM
+You are a senior full-stack engineer. Build a production-ready event landing + booking app matching the spec below. Deliver a runnable Next.js 14 (App Router) project with TypeScript, TailwindCSS, Prisma, and SQLite (ok for Replit). Use server actions/route handlers, not a separate API server.
+
+PRIMARY GOAL
+“Ignite – Youth Conclave (JITO Bangalore North)” landing page where users register → pay → get auto-generated ticket + QR. Admin can manage registrations, bulk-download badge PDFs, and scan QR codes to check in.
+
+THEME & UX
+- Visual style: youthful, bold, bright, poster-style shapes and typography (like a pop art mural). Neon gradients, big geometric cutouts, rounded cards, subtle glow/shadows.
+- Fully responsive, accessible, fast. Light mode only. Use Tailwind; no external CSS frameworks. Add a tiny confetti on success.
+
+STACK & LIBS
+- Next.js 14 + App Router + TypeScript + Tailwind.
+- Prisma + SQLite (file: /prisma/data.db). Seedless.
+- Payments: Razorpay test mode (fallback: Stripe test mode behind a feature flag).
+- QR codes: `qrcode` (PNG/SVG).
+- Badge PDFs: `pdfkit` (multi-page; vector text; embedded QR).
+- Admin QR scanner: `html5-qrcode` (camera-based scanning in browser).
+- Email (optional but scaffold): `nodemailer` with JSON transport; render email HTML with the same branding.
+
+ENV (.env)
+APP_URL=http://localhost:3000
+ADMIN_PASSWORD=change-me
+RAZORPAY_KEY_ID=rzp_test_xxx
+RAZORPAY_KEY_SECRET=xxx
+# alt:
+USE_STRIPE=false
+STRIPE_SECRET_KEY=sk_test_xxx
+STRIPE_WEBHOOK_SECRET=whsec_xxx
+
+DATA MODEL (Prisma)
+model Registration {
+  id                String   @id @default(cuid())
+  fullName          String
+  age               Int
+  gender            String    // "Male" | "Female" | "Other"
+  whatsapp          String    // validated Indian mobile or intl E.164
+  email             String
+  jitoMemberStatus  String    // enum-like text below
+  jitoChapter       String?   // free text if "Any other chapter"
+  occupation        String    // Student | Entrepreneur | Professional | Home Maker | Others
+  occupationOther   String?
+  motivations       String[]  // Networking | Entrepreneurship | Personal Growth | Community Service | Mentorship
+  accommodation     Boolean
+  paymentStatus     String    // "pending" | "paid" | "failed" | "refunded"
+  paymentGateway    String?   // "razorpay" | "stripe"
+  paymentRef        String?   // order/charge id
+  ticketCode        String    @unique  // short human code e.g., IGN25-7DF4
+  qrToken           String    @unique  // opaque UUID used in QR
+  createdAt         DateTime  @default(now())
+  paidAt            DateTime?
+  checkedInAt       DateTime?
+}
+
+ROUTES & PAGES
+- `/` Landing page:
+  - Hero: “Ignite – Youth Conclave” + subtitle “Organized by JITO Bangalore North” + Register CTA.
+  - Sections: Why Attend (4 cards), Speakers (grid placeholders), Venue (map image placeholder), FAQ, Organised By logos.
+  - CTA jumps to “Register” embedded on the page.
+- `/success?reg=<id>` Payment success page with summary, “Download Badge (PDF)” and “Add to Calendar (.ics)”.
+- `/admin` Admin login (single password from env). After login:
+  - Dashboard table with filters, search by name/email/phone/status.
+  - Bulk actions: Download All Badges (single multi-page PDF), Export CSV.
+  - “Scan & Check-in” page with live camera scanner; on scan, call `/api/checkin?token=...` to mark present; toast result.
+- 404/500 pages branded.
+
+REGISTRATION FORM (exact fields & logic)
+Section title: “Registration Form — Personal Details”
+1) Full Name (text, required)
+2) Age (number, 13–35 hard range, required)
+3) Gender (select: Male, Female, Other; required)
+4) Contact Number (WhatsApp) (tel; required; show example +91 9xxxxxxxxx; E.164 store)
+5) Email Address (email, required)
+6) Are you a JITO member? (radio; required)
+   - Member of JITO Bangalore North
+   - Member of JITO Bangalore South
+   - Any other chapter (please specify)  → shows text input “Chapter Name”
+   - Not a JITO member - want to become one
+7) Current Occupation (select; required)
+   - Student
+   - Entrepreneur
+   - Professional
+   - Home Maker
+   - Others (Please specify) → shows text input
+8) Why are you keen to attend the Youth Conclave? (checkboxes; choose ≥1)
+   - Networking
+   - Entrepreneurship
+   - Personal Growth
+   - Community Service
+   - Mentorship
+9) Do you require accommodation? (radio: Yes/No; required)
+- Submit → server validates → create order with payment gateway → client redirects to hosted checkout (Razorpay Checkout).
+- Currency INR; amount parameterized (set PRICE_INR=299 in code constant; easy to change).
+
+PAYMENT FLOW
+- Create order server-side; store `paymentStatus="pending"` and temp order id.
+- Handle webhook `/api/webhooks/razorpay`: verify signature; on success mark `paid`, set `paidAt`, persist `paymentRef`.
+- After payment success (webhook or return page), generate:
+  - `ticketCode` short code.
+  - `qrToken` UUID.
+  - QR PNG (contains `APP_URL/api/validate?token=<qrToken>`).
+  - Single badge PDF for that registrant (see “Badge Spec”).
+- Redirect user to `/success?reg=<id>` and display links.
+
+BADGE SPEC (PDF)
+- Size: 3.5in × 5.5in (portrait).
+- Front: Event title, participant name (large), “JITO Bangalore North”, member status line, QR code (bottom-right), ticketCode, subtle neon border.
+- Colors: bright youth palette; vector text (embed fonts) for crisp print.
+- Endpoint to download individual: `/api/badge?id=<id>` streams PDF.
+- Admin bulk: `/api/badges.pdf` returns multi-page PDF (one badge per page) for all paid registrations; also allow filter by date/status.
+
+QR SCAN & CHECK-IN
+- `/admin/scan` uses `html5-qrcode` camera view.
+- On decode, call `/api/checkin?token=<qrToken>` (POST).
+- Server resolves token, marks `checkedInAt=now()`, returns JSON with name and status; UI shows green/red result and plays sound.
+
+ADMIN FEATURES
+- Secure with session cookie after password check.
+- Table columns: name, age, gender, whatsapp, email, memberStatus, occupation, accommodation, paymentStatus, paidAt, checkedInAt, ticketCode.
+- Filters: payment status, checked-in yes/no, member status.
+- Actions: export CSV, download all badges PDF, copy WhatsApp broadcast list (comma-separated E.164).
+
+VALIDATION & POLISH
+- Server-side Zod schemas mirror the form.
+- Prevent duplicate registrations by same email+phone when already paid (show helpful message).
+- Rate limit form submits by IP.
+- All times IST (Asia/Kolkata). Use `dayjs` with timezone plugin.
+- SEO: title, meta, OpenGraph, social banner.
+- Add `/robots.txt` and `/sitemap.xml`.
+- No PII in QR; only the opaque token.
+
+COPY (put placeholders where needed)
+- Tagline under hero: “Learn. Network. Ignite your journey.”
+- Why Attend cards (4): “10+ Speakers”, “Power-Packed Sessions”, “Network with the Best”, “Gala Evening”.
+- Venue: Tripura Vasini, Palace Grounds, Bengaluru (date/time as placeholders).
+
+DELIVERABLES
+- Full project with `pnpm install && pnpm dev` runnable.
+- Prisma schema + migration; `pnpm prisma migrate dev`.
+- Seedless but include one admin demo user instruction (password from env).
+- README with setup steps, env vars, and test payment instructions.
+- Example email template (HTML) with QR and “Download Badge” button.
+
+ACCEPTANCE TESTS (must pass)
+1) Submit sample form → redirect to Razorpay test checkout → mark paid via webhook → `/success` shows details and “Download Badge”.
+2) Badge PDF opens, correct size, contains name + QR; scanning QR with phone hits validate endpoint returning “Valid: <name>”.
+3) `/admin` login works; table lists the registration; bulk “Download All Badges” returns a multi-page PDF.
+4) `/admin/scan` marks attendee checked-in; table updates `checkedInAt`.
+5) CSV export and filters work. Lighthouse perf ≥90 on desktop.
+
+NON-FUNCTIONAL
+- No secrets in client code.
+- Error handling + toasts.
+- Minimal, clean file structure. 
+- Write clean, documented code; no dead code.
