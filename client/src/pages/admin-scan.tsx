@@ -66,10 +66,13 @@ export default function AdminScan() {
       toast({
         title: "Check-in Successful",
         description: `${data.name || 'Participant'} has been checked in`,
+        duration: 3000, // Show success message for 3 seconds
       });
 
       // Play success sound (if available)
       playSound('success');
+      
+      // Scanner remains open for next scan - no need to stop
     },
     onError: (error: any) => {
       const result: ScanResult = {
@@ -96,17 +99,21 @@ export default function AdminScan() {
           title: "Already Checked In",
           description: error.message,
           variant: "destructive",
+          duration: 3000,
         });
       } else {
         toast({
           title: "Check-in Failed",
           description: error.message || "Invalid QR code",
           variant: "destructive",
+          duration: 3000,
         });
       }
 
       // Play error sound (if available)
       playSound('error');
+      
+      // Scanner remains open for next scan - no need to stop
     },
   });
 
@@ -380,12 +387,8 @@ export default function AdminScan() {
         
         if (token) {
           console.log("Extracted token:", token);
-          // Stop scanner first, then process
-          html5QrCode.stop().then(() => {
-            setIsScanning(false);
-            setUseDirectCamera(false);
-            checkinMutation.mutate(token);
-          }).catch(console.error);
+          // Don't stop the scanner - keep it running for continuous scanning
+          checkinMutation.mutate(token);
         } else {
           toast({
             title: "Invalid QR Code", 
@@ -464,9 +467,10 @@ export default function AdminScan() {
         console.log("✓ Camera started successfully with device ID:", selectedCamera.id);
         
         toast({
-          title: "Camera Ready",
-          description: `Using ${selectedCamera.label || 'back camera'}. Point at QR code to scan.`,
+          title: "Camera Ready - Continuous Scanning",
+          description: `Camera is active. Scan multiple QR codes without stopping.`,
           variant: "default",
+          duration: 4000,
         });
         
       } catch (cameraError) {
@@ -503,6 +507,16 @@ export default function AdminScan() {
   const stopScanning = () => {
     setIsScanning(false);
     setUseDirectCamera(false);
+    
+    try {
+      // Stop all active scanners
+      const html5QrCode = new Html5Qrcode("qr-reader");
+      if (html5QrCode.getState() === Html5QrcodeScannerState.SCANNING) {
+        html5QrCode.stop();
+      }
+    } catch (error) {
+      console.log("Scanner stop error (expected):", error);
+    }
     
     try {
       // Clear the html5-qrcode scanner
