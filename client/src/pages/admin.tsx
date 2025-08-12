@@ -57,8 +57,16 @@ export default function Admin() {
       if (checkinFilter !== 'all') params.append('checkedIn', checkinFilter === 'true' ? 'true' : 'false');
       
       const url = `/api/admin/dashboard${params.toString() ? '?' + params.toString() : ''}`;
-      const response = await apiRequest('GET', url);
-      return response.json();
+      try {
+        const response = await apiRequest('GET', url);
+        return response.json();
+      } catch (error: any) {
+        if (error.message === "Unauthorized") {
+          setLocation('/admin/login');
+          throw new Error("Session expired");
+        }
+        throw error;
+      }
     },
   });
 
@@ -69,7 +77,7 @@ export default function Admin() {
         title: "Logged out successfully",
         description: "You have been logged out of the admin dashboard",
       });
-      setLocation("/admin");
+      setLocation("/admin/login");
     },
   });
 

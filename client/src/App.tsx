@@ -15,7 +15,8 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/success" component={Success} />
-      <Route path="/admin" component={AdminLogin} />
+      <Route path="/admin" component={Admin} />
+      <Route path="/admin/login" component={AdminLogin} />
       <Route path="/admin/dashboard" component={Admin} />
       <Route path="/admin/scan" component={AdminScan} />
       <Route component={NotFound} />

@@ -213,6 +213,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin logout
+  app.post("/api/admin/logout", (req, res) => {
+    try {
+      const sessionId = req.cookies?.adminSession;
+      if (sessionId) {
+        adminSessions.delete(sessionId);
+      }
+      
+      res.clearCookie("adminSession", {
+        httpOnly: true,
+        secure: false,
+        sameSite: 'lax',
+        path: '/'
+      });
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Admin logout error:", error);
+      res.status(500).json({ message: "Logout failed" });
+    }
+  });
+
   // Admin middleware
   const requireAdmin = (req: any, res: any, next: any) => {
     const sessionId = req.cookies?.adminSession;
