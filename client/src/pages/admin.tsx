@@ -89,261 +89,262 @@ export default function Admin() {
   const getPaymentStatusBadge = (status: string) => {
     switch (status) {
       case 'paid':
-        return <Badge className="bg-green-100 text-green-800" data-testid={`status-paid`}>Paid</Badge>;
+        return <div className="px-3 py-1 bg-neon-green text-black text-mono text-xs font-bold uppercase" data-testid={`status-paid`}>PAID</div>;
       case 'pending':
-        return <Badge className="bg-yellow-100 text-yellow-800" data-testid={`status-pending`}>Pending</Badge>;
+        return <div className="px-3 py-1 bg-cyber-yellow text-black text-mono text-xs font-bold uppercase" data-testid={`status-pending`}>PENDING</div>;
       case 'failed':
-        return <Badge className="bg-red-100 text-red-800" data-testid={`status-failed`}>Failed</Badge>;
+        return <div className="px-3 py-1 bg-hot-pink text-white text-mono text-xs font-bold uppercase" data-testid={`status-failed`}>FAILED</div>;
       default:
-        return <Badge variant="secondary" data-testid={`status-unknown`}>{status}</Badge>;
+        return <div className="px-3 py-1 bg-gray-200 text-black text-mono text-xs font-bold uppercase" data-testid={`status-unknown`}>{status}</div>;
     }
   };
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center" data-testid="loading-admin">
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center noise-texture" data-testid="loading-admin">
         <div className="text-center">
-          <div className="w-16 h-16 border-4 border-neon-blue border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading dashboard...</p>
+          <div className="w-16 h-16 border-4 border-electric-blue border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-mono text-black/80 uppercase tracking-wider">Loading dashboard...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-gradient-to-r from-neon-blue to-neon-pink p-6 shadow-lg">
-        <div className="max-w-7xl mx-auto flex justify-between items-center">
-          <div className="flex items-center space-x-4">
-            <Button 
-              variant="ghost" 
-              onClick={() => setLocation('/')} 
-              className="text-white hover:bg-white/20"
-              data-testid="button-back-home-admin-dashboard"
-            >
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Home
-            </Button>
-            <h1 className="text-3xl font-black text-white" data-testid="heading-admin-dashboard">Admin Dashboard</h1>
-          </div>
-          <div className="flex items-center space-x-4">
-            <Button 
-              onClick={() => setLocation("/admin/scan")}
-              className="bg-white/20 text-white hover:bg-white/30 transition-colors"
-              data-testid="button-scan-checkin"
-            >
-              <QrCode className="mr-2 h-4 w-4" />
-              Scan & Check-in
-            </Button>
-            <Button 
-              onClick={() => logoutMutation.mutate()}
-              disabled={logoutMutation.isPending}
-              className="bg-white/20 text-white hover:bg-white/30 transition-colors"
-              data-testid="button-admin-logout"
-            >
-              <LogOut className="mr-2 h-4 w-4" />
-              Logout
-            </Button>
+    <div className="min-h-screen bg-gray-50 noise-texture">
+      {/* Brutalist Header */}
+      <div className="bg-white border-b-4 border-black">
+        <div className="accent-bar"></div>
+        <div className="max-w-7xl mx-auto px-6 py-6">
+          <div className="flex justify-between items-center">
+            <div className="flex items-center space-x-6">
+              <Button 
+                onClick={() => setLocation('/')} 
+                className="brutal-button-secondary"
+                data-testid="button-back-home-admin-dashboard"
+              >
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                HOME
+              </Button>
+              <h1 className="text-4xl text-display text-black" data-testid="heading-admin-dashboard">ADMIN DASHBOARD</h1>
+              <div className="w-2 h-8 bg-electric-blue"></div>
+            </div>
+            <div className="flex items-center space-x-4">
+              <Button 
+                onClick={() => setLocation("/admin/scan")}
+                className="brutal-button"
+                data-testid="button-scan-checkin"
+              >
+                <QrCode className="mr-2 h-4 w-4" />
+                SCAN & CHECK-IN
+              </Button>
+              <Button 
+                onClick={() => logoutMutation.mutate()}
+                disabled={logoutMutation.isPending}
+                className="brutal-button-secondary"
+                data-testid="button-admin-logout"
+              >
+                <LogOut className="mr-2 h-4 w-4" />
+                LOGOUT
+              </Button>
+            </div>
           </div>
         </div>
       </div>
 
       <div className="max-w-7xl mx-auto p-6">
-        {/* Stats Cards */}
+        {/* Stats Cards - Brutalist */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <Card className="border-l-4 border-neon-blue">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-500 uppercase tracking-wide">Total Registrations</p>
-                  <p className="text-3xl font-bold text-gray-800" data-testid="stat-total-registrations">
-                    {data?.stats.totalRegistrations || 0}
-                  </p>
-                </div>
-                <Users className="text-neon-blue text-2xl" />
+          <div className="brutal-card p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-mono text-sm text-black/60 uppercase tracking-wide mb-2">Total Registrations</p>
+                <p className="text-4xl text-bold text-black" data-testid="stat-total-registrations">
+                  {data?.stats.totalRegistrations || 0}
+                </p>
               </div>
-            </CardContent>
-          </Card>
-
-          <Card className="border-l-4 border-neon-green">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-500 uppercase tracking-wide">Paid</p>
-                  <p className="text-3xl font-bold text-gray-800" data-testid="stat-paid-registrations">
-                    {data?.stats.paidRegistrations || 0}
-                  </p>
-                </div>
-                <CreditCard className="text-neon-green text-2xl" />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="border-l-4 border-neon-pink">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-500 uppercase tracking-wide">Checked In</p>
-                  <p className="text-3xl font-bold text-gray-800" data-testid="stat-checked-in">
-                    {data?.stats.checkedIn || 0}
-                  </p>
-                </div>
-                <UserCheck className="text-neon-pink text-2xl" />
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="border-l-4 border-neon-orange">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-gray-500 uppercase tracking-wide">Revenue</p>
-                  <p className="text-3xl font-bold text-gray-800" data-testid="stat-revenue">
-                    ₹{data?.stats.revenue?.toLocaleString('en-IN') || 0}
-                  </p>
-                </div>
-                <IndianRupee className="text-neon-orange text-2xl" />
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Filters and Actions */}
-        <Card className="mb-6">
-          <CardContent className="p-6">
-            <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center space-y-4 lg:space-y-0">
-              <div className="flex flex-wrap gap-4">
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-                  <Input
-                    placeholder="Search by name, email, phone..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10 w-64"
-                    data-testid="input-search-registrations"
-                  />
-                </div>
-                
-                <Select value={paymentFilter} onValueChange={setPaymentFilter}>
-                  <SelectTrigger className="w-48" data-testid="select-payment-filter">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Payment Status</SelectItem>
-                    <SelectItem value="paid">Paid</SelectItem>
-                    <SelectItem value="pending">Pending</SelectItem>
-                    <SelectItem value="failed">Failed</SelectItem>
-                  </SelectContent>
-                </Select>
-
-                <Select value={checkinFilter} onValueChange={setCheckinFilter}>
-                  <SelectTrigger className="w-48" data-testid="select-checkin-filter">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">All Check-in Status</SelectItem>
-                    <SelectItem value="true">Checked In</SelectItem>
-                    <SelectItem value="false">Not Checked In</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div className="flex gap-2">
-                <Button 
-                  onClick={downloadCSV}
-                  className="bg-neon-blue hover:bg-neon-blue/80 text-white"
-                  data-testid="button-export-csv"
-                >
-                  <FileText className="mr-2 h-4 w-4" />
-                  Export CSV
-                </Button>
-                <Button 
-                  onClick={downloadAllBadges}
-                  className="bg-neon-pink hover:bg-neon-pink/80 text-white"
-                  data-testid="button-download-all-badges"
-                >
-                  <Download className="mr-2 h-4 w-4" />
-                  Download All Badges
-                </Button>
+              <div className="w-12 h-12 bg-electric-blue flex items-center justify-center">
+                <Users className="text-white text-xl" />
               </div>
             </div>
-          </CardContent>
-        </Card>
+          </div>
 
-        {/* Registrations Table */}
-        <Card>
-          <CardHeader>
-            <CardTitle data-testid="heading-registrations-table">Registrations</CardTitle>
-          </CardHeader>
-          <CardContent>
+          <div className="brutal-card p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-mono text-sm text-black/60 uppercase tracking-wide mb-2">Paid</p>
+                <p className="text-4xl text-bold text-black" data-testid="stat-paid-registrations">
+                  {data?.stats.paidRegistrations || 0}
+                </p>
+              </div>
+              <div className="w-12 h-12 bg-neon-green flex items-center justify-center">
+                <CreditCard className="text-black text-xl" />
+              </div>
+            </div>
+          </div>
+
+          <div className="brutal-card p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-mono text-sm text-black/60 uppercase tracking-wide mb-2">Checked In</p>
+                <p className="text-4xl text-bold text-black" data-testid="stat-checked-in">
+                  {data?.stats.checkedIn || 0}
+                </p>
+              </div>
+              <div className="w-12 h-12 bg-hot-pink flex items-center justify-center">
+                <UserCheck className="text-white text-xl" />
+              </div>
+            </div>
+          </div>
+
+          <div className="brutal-card p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-mono text-sm text-black/60 uppercase tracking-wide mb-2">Revenue</p>
+                <p className="text-4xl text-bold text-black" data-testid="stat-revenue">
+                  ₹{data?.stats.revenue?.toLocaleString('en-IN') || 0}
+                </p>
+              </div>
+              <div className="w-12 h-12 bg-cyber-yellow flex items-center justify-center">
+                <IndianRupee className="text-black text-xl" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Filters and Actions - Brutalist */}
+        <div className="brutal-card p-6 mb-8">
+          <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center space-y-4 lg:space-y-0">
+            <div className="flex flex-wrap gap-4">
+              <div className="relative">
+                <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-black/60 h-5 w-5" />
+                <Input
+                  placeholder="Search by name, email, phone..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-12 w-64 h-12 border-4 border-black rounded-none text-mono font-bold"
+                  data-testid="input-search-registrations"
+                />
+              </div>
+              
+              <Select value={paymentFilter} onValueChange={setPaymentFilter}>
+                <SelectTrigger className="w-48 h-12 border-4 border-black rounded-none text-mono font-bold" data-testid="select-payment-filter">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">ALL PAYMENT STATUS</SelectItem>
+                  <SelectItem value="paid">PAID</SelectItem>
+                  <SelectItem value="pending">PENDING</SelectItem>
+                  <SelectItem value="failed">FAILED</SelectItem>
+                </SelectContent>
+              </Select>
+
+              <Select value={checkinFilter} onValueChange={setCheckinFilter}>
+                <SelectTrigger className="w-48 h-12 border-4 border-black rounded-none text-mono font-bold" data-testid="select-checkin-filter">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">ALL CHECK-IN STATUS</SelectItem>
+                  <SelectItem value="true">CHECKED IN</SelectItem>
+                  <SelectItem value="false">NOT CHECKED IN</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="flex gap-4">
+              <Button 
+                onClick={downloadCSV}
+                className="brutal-button"
+                data-testid="button-export-csv"
+              >
+                <FileText className="mr-2 h-4 w-4" />
+                EXPORT CSV
+              </Button>
+              <Button 
+                onClick={downloadAllBadges}
+                className="brutal-button-secondary"
+                data-testid="button-download-all-badges"
+              >
+                <Download className="mr-2 h-4 w-4" />
+                DOWNLOAD BADGES
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        {/* Registrations Table - Brutalist */}
+        <div className="brutal-card">
+          <div className="p-6 border-b-4 border-black">
+            <h2 className="text-3xl text-display text-black" data-testid="heading-registrations-table">REGISTRATIONS</h2>
+          </div>
+          <div className="p-6">
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
-                  <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Age</TableHead>
-                    <TableHead>Contact</TableHead>
-                    <TableHead>JITO Status</TableHead>
-                    <TableHead>Payment</TableHead>
-                    <TableHead>Check-in</TableHead>
-                    <TableHead>Actions</TableHead>
+                  <TableRow className="border-b-4 border-black">
+                    <TableHead className="text-mono font-bold text-black uppercase tracking-wider">Name</TableHead>
+                    <TableHead className="text-mono font-bold text-black uppercase tracking-wider">Age</TableHead>
+                    <TableHead className="text-mono font-bold text-black uppercase tracking-wider">Contact</TableHead>
+                    <TableHead className="text-mono font-bold text-black uppercase tracking-wider">JITO Status</TableHead>
+                    <TableHead className="text-mono font-bold text-black uppercase tracking-wider">Payment</TableHead>
+                    <TableHead className="text-mono font-bold text-black uppercase tracking-wider">Check-in</TableHead>
+                    <TableHead className="text-mono font-bold text-black uppercase tracking-wider">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {data?.registrations.map((registration) => (
-                    <TableRow key={registration.id} data-testid={`row-registration-${registration.id}`}>
-                      <TableCell>
+                    <TableRow key={registration.id} className="border-b-2 border-gray-200 hover:bg-gray-50" data-testid={`row-registration-${registration.id}`}>
+                      <TableCell className="py-4">
                         <div>
-                          <div className="font-medium text-gray-900" data-testid={`name-${registration.id}`}>
+                          <div className="text-mono font-bold text-black" data-testid={`name-${registration.id}`}>
                             {registration.fullName}
                           </div>
-                          <div className="text-sm text-gray-500" data-testid={`email-${registration.id}`}>
+                          <div className="text-mono text-sm text-black/60" data-testid={`email-${registration.id}`}>
                             {registration.email}
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell data-testid={`age-${registration.id}`}>{registration.age}</TableCell>
-                      <TableCell data-testid={`phone-${registration.id}`}>{registration.whatsapp}</TableCell>
-                      <TableCell>
-                        <div className="text-sm" data-testid={`jito-status-${registration.id}`}>
+                      <TableCell className="py-4 text-mono font-bold text-black" data-testid={`age-${registration.id}`}>{registration.age}</TableCell>
+                      <TableCell className="py-4 text-mono font-bold text-black" data-testid={`phone-${registration.id}`}>{registration.whatsapp}</TableCell>
+                      <TableCell className="py-4">
+                        <div className="text-mono font-bold text-black" data-testid={`jito-status-${registration.id}`}>
                           {registration.jitoMemberStatus}
                         </div>
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="py-4">
                         {getPaymentStatusBadge(registration.paymentStatus)}
                         {registration.paidAt && (
-                          <div className="text-xs text-gray-500 mt-1" data-testid={`paid-date-${registration.id}`}>
+                          <div className="text-mono text-xs text-black/60 mt-1" data-testid={`paid-date-${registration.id}`}>
                             {formatDate(registration.paidAt?.toString() || null)}
                           </div>
                         )}
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="py-4">
                         {registration.checkedInAt ? (
                           <div>
-                            <Badge className="bg-blue-100 text-blue-800" data-testid={`checkin-status-${registration.id}`}>
-                              Checked In
-                            </Badge>
-                            <div className="text-xs text-gray-500 mt-1" data-testid={`checkin-date-${registration.id}`}>
+                            <div className="px-3 py-1 bg-electric-blue text-white text-mono text-xs font-bold uppercase" data-testid={`checkin-status-${registration.id}`}>
+                              CHECKED IN
+                            </div>
+                            <div className="text-mono text-xs text-black/60 mt-1" data-testid={`checkin-date-${registration.id}`}>
                               {formatDate(registration.checkedInAt?.toString() || null)}
                             </div>
                           </div>
                         ) : (
-                          <Badge variant="secondary" data-testid={`checkin-status-${registration.id}`}>
-                            Not Checked In
-                          </Badge>
+                          <div className="px-3 py-1 bg-gray-200 text-black text-mono text-xs font-bold uppercase" data-testid={`checkin-status-${registration.id}`}>
+                            NOT CHECKED IN
+                          </div>
                         )}
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="py-4">
                         <div className="flex space-x-2">
                           {registration.paymentStatus === 'paid' && (
                             <Button 
                               size="sm" 
-                              variant="outline"
+                              className="brutal-button-small"
                               onClick={() => window.open(`/api/badge/${registration.id}`, '_blank')}
                               data-testid={`button-download-badge-${registration.id}`}
                             >
-                              Badge
+                              BADGE
                             </Button>
                           )}
                         </div>
@@ -354,19 +355,21 @@ export default function Admin() {
               </Table>
 
               {(!data?.registrations || data.registrations.length === 0) && (
-                <div className="text-center py-12" data-testid="empty-registrations">
-                  <Users className="mx-auto h-12 w-12 text-gray-400 mb-4" />
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">No registrations found</h3>
-                  <p className="text-gray-600">
+                <div className="text-center py-16 border-4 border-black bg-gray-50" data-testid="empty-registrations">
+                  <div className="w-16 h-16 bg-electric-blue flex items-center justify-center mx-auto mb-6">
+                    <Users className="h-8 w-8 text-white" />
+                  </div>
+                  <h3 className="text-2xl text-display text-black mb-4">NO REGISTRATIONS FOUND</h3>
+                  <p className="text-mono text-black/70 uppercase tracking-wide">
                     {searchTerm || paymentFilter !== 'all' || checkinFilter !== 'all' 
-                      ? "Try adjusting your filters to see more results." 
-                      : "No registrations have been submitted yet."}
+                      ? "TRY ADJUSTING YOUR FILTERS TO SEE MORE RESULTS." 
+                      : "NO REGISTRATIONS HAVE BEEN SUBMITTED YET."}
                   </p>
                 </div>
               )}
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </div>
     </div>
   );

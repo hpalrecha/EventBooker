@@ -42,85 +42,81 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neon-blue/5 via-neon-pink/5 to-neon-green/5 flex items-center justify-center p-4">
-      {/* Geometric Background Elements */}
-      <div className="geometric-bg w-64 h-64 top-20 right-20 animate-pulse-slow" style={{borderRadius: '20px'}}></div>
-      <div className="geometric-bg w-48 h-48 bottom-20 left-20 animate-float" style={{borderRadius: '60% 40% 30% 70%'}}></div>
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4 noise-texture">
+      {/* Brutalist Background Elements */}
+      <div className="absolute top-20 right-20 w-32 h-8 bg-electric-blue opacity-80"></div>
+      <div className="absolute bottom-20 left-20 w-24 h-24 bg-hot-pink opacity-70 rotate-45"></div>
+      <div className="accent-bar absolute top-0 left-0 w-full"></div>
 
       <div className="relative z-10 w-full max-w-md">
         {/* Back to Home */}
         <Button 
-          variant="ghost" 
           onClick={() => setLocation('/')} 
-          className="mb-6"
+          className="brutal-button-secondary mb-8"
           data-testid="button-back-home-admin"
         >
           <ArrowLeft className="mr-2 h-4 w-4" />
-          Back to Home
+          BACK TO HOME
         </Button>
 
-        <Card className="bg-white/90 backdrop-blur-sm shadow-2xl border-2 border-transparent">
-          <CardHeader className="text-center">
-            <div className="w-16 h-16 bg-gradient-to-r from-neon-blue to-neon-pink rounded-full mx-auto mb-4 flex items-center justify-center">
-              <Lock className="text-white text-2xl" />
+        <div className="brutal-card p-8">
+          <div className="text-center mb-8">
+            <div className="w-20 h-20 bg-electric-blue flex items-center justify-center mb-6 mx-auto">
+              <Lock className="text-white text-3xl" />
             </div>
-            <CardTitle className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-neon-blue to-neon-pink" data-testid="heading-admin-login">
-              Admin Login
-            </CardTitle>
-          </CardHeader>
+            <h1 className="text-4xl text-display text-black mb-4" data-testid="heading-admin-login">
+              ADMIN LOGIN
+            </h1>
+            <div className="w-16 h-1 bg-hot-pink mx-auto"></div>
+          </div>
           
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div>
-                <Label htmlFor="password" className="text-sm font-semibold text-gray-700">
-                  Admin Password
-                </Label>
-                <Input
-                  id="password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter admin password"
-                  className="mt-2 h-12"
-                  required
-                  data-testid="input-admin-password"
-                />
-              </div>
-
-              {loginMutation.error && (
-                <Alert variant="destructive" data-testid="alert-login-error">
-                  <AlertDescription>
-                    Invalid password. Please try again.
-                  </AlertDescription>
-                </Alert>
-              )}
-
-              <Button
-                type="submit"
-                disabled={loginMutation.isPending || !password.trim()}
-                className="w-full bg-gradient-to-r from-neon-blue to-neon-pink text-white h-12 font-semibold hover:scale-105 transition-transform"
-                data-testid="button-admin-login"
-              >
-                {loginMutation.isPending ? (
-                  <div className="flex items-center">
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
-                    Logging in...
-                  </div>
-                ) : (
-                  "Login to Dashboard"
-                )}
-              </Button>
-            </form>
-
-            <div className="mt-6 p-4 bg-gray-50 rounded-lg">
-              <p className="text-sm text-gray-600 text-center" data-testid="text-admin-info">
-                <strong>Admin Access:</strong> This dashboard allows you to manage registrations, 
-                scan QR codes for check-ins, and export data. Contact the system administrator 
-                for access credentials.
-              </p>
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div>
+              <Label htmlFor="password" className="text-mono text-sm text-black/70 uppercase tracking-wide mb-3 block">
+                Admin Password
+              </Label>
+              <Input
+                id="password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter admin password"
+                className="h-14 border-4 border-black rounded-none text-lg font-bold"
+                required
+                data-testid="input-admin-password"
+              />
             </div>
-          </CardContent>
-        </Card>
+
+            {loginMutation.error && (
+              <div className="p-4 bg-hot-pink text-white border-4 border-black" data-testid="alert-login-error">
+                <p className="text-mono font-bold uppercase">Invalid password. Please try again.</p>
+              </div>
+            )}
+
+            <Button
+              type="submit"
+              disabled={loginMutation.isPending || !password.trim()}
+              className="w-full brutal-button text-xl py-6"
+              data-testid="button-admin-login"
+            >
+              {loginMutation.isPending ? (
+                <div className="flex items-center">
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+                  LOGGING IN...
+                </div>
+              ) : (
+                "LOGIN TO DASHBOARD"
+              )}
+            </Button>
+          </form>
+
+          <div className="mt-8 p-6 bg-gray-100 border-4 border-black">
+            <p className="text-mono text-black/80 text-center" data-testid="text-admin-info">
+              <span className="text-bold uppercase">Admin Access:</span> This dashboard allows you to manage registrations, 
+              scan QR codes for check-ins, and export data.
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   );

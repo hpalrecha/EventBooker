@@ -138,6 +138,26 @@
   .brutal-button-secondary:hover {
     background: var(--cyber-yellow);
   }
+
+  .brutal-button-small {
+    background: var(--electric-blue);
+    color: var(--white);
+    border: 2px solid var(--black);
+    border-radius: 0;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 0.75rem;
+    padding: 0.5rem 1rem;
+    box-shadow: 2px 2px 0 var(--black);
+    transition: all 0.15s ease;
+  }
+
+  .brutal-button-small:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 var(--black);
+    background: var(--hot-pink);
+  }
   
   /* Grid System */
   .grid-brutalist {
