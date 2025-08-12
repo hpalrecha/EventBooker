@@ -301,30 +301,38 @@ export default function AdminScan() {
       setUseDirectCamera(true);
       console.log("Starting direct camera approach...");
       
-      // Step 1: Request camera permission first
+      // Step 1: Request camera permission with explicit back camera preference
       let permissionGranted = false;
       try {
+        // Try to get permission with back camera constraint first
         const stream = await navigator.mediaDevices.getUserMedia({ 
           video: { 
-            facingMode: { ideal: "environment" },
-            width: { ideal: 1280 },
-            height: { ideal: 720 }
+            facingMode: { exact: "environment" }
           } 
         });
-        console.log("Camera permission granted");
+        console.log("Back camera permission granted");
         // Stop the stream immediately after getting permission
         stream.getTracks().forEach(track => track.stop());
         permissionGranted = true;
-      } catch (permError) {
-        console.error("Camera permission denied:", permError);
-        toast({
-          title: "Camera Permission Required",
-          description: "Please allow camera access in your browser settings to scan QR codes.",
-          variant: "destructive",
-        });
-        setIsScanning(false);
-        setUseDirectCamera(false);
-        return;
+      } catch (backCameraError) {
+        console.log("Back camera permission failed, trying general permission:", backCameraError);
+        try {
+          // Fallback to general camera permission
+          const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+          console.log("General camera permission granted");
+          stream.getTracks().forEach(track => track.stop());
+          permissionGranted = true;
+        } catch (permError) {
+          console.error("Camera permission denied:", permError);
+          toast({
+            title: "Camera Permission Required",
+            description: "Please allow camera access in your browser settings to scan QR codes.",
+            variant: "destructive",
+          });
+          setIsScanning(false);
+          setUseDirectCamera(false);
+          return;
+        }
       }
 
       if (!permissionGranted) {
@@ -407,51 +415,53 @@ export default function AdminScan() {
           throw new Error("No cameras available on this device");
         }
         
-        // On mobile, prioritize device selection over facingMode for better compatibility
+        // For mobile devices, be more aggressive in selecting back camera
         let selectedCamera = devices[0]; // Default to first camera
         
-        // Look for back camera by label (more reliable on mobile)
+        // Multiple strategies to find back camera (mobile devices have different naming)
         const backCamera = devices.find(device => {
           const label = device.label.toLowerCase();
           return label.includes('back') || 
                  label.includes('rear') ||
                  label.includes('environment') ||
-                 label.includes('camera 1') || // Common back camera naming
+                 label.includes('camera 0') ||  // Often back camera on Android
+                 label.includes('camera 1') ||  // Sometimes back camera
+                 label.includes('main') ||      // Main camera usually back
+                 label.includes('world') ||     // World-facing camera
                  (label.includes('camera') && 
                   !label.includes('front') && 
                   !label.includes('user') && 
+                  !label.includes('selfie') &&
                   !label.includes('face'));
-        });
+        }) || 
+        // If no clear back camera found, prefer cameras with higher index (usually back)
+        (devices.length > 1 ? devices[devices.length - 1] : null);
         
-        if (backCamera) {
+        if (backCamera && backCamera !== devices[0]) {
           selectedCamera = backCamera;
-          console.log("✓ Using back camera:", backCamera.label);
+          console.log("✓ Found back camera:", backCamera.label);
         } else if (devices.length > 1) {
-          // If multiple cameras and no obvious back camera, use the last one (usually back)
+          // Force use of last camera (most likely back on mobile)
           selectedCamera = devices[devices.length - 1];
-          console.log("⚠ Using last camera (likely back):", selectedCamera.label);
+          console.log("⚠ Using last camera (forcing back):", selectedCamera.label);
+        } else {
+          console.log("⚠ Only one camera available:", selectedCamera.label);
         }
         
-        try {
-          // Try with specific camera ID first (more reliable on mobile)
-          await html5QrCode.start(
-            selectedCamera.id,
-            config,
-            onScanSuccess,
-            onScanError
-          );
-          console.log("✓ Camera started with device ID:", selectedCamera.id);
-        } catch (deviceError) {
-          console.log("Device ID failed, trying facingMode:", deviceError);
-          // Fallback to facingMode constraint
-          await html5QrCode.start(
-            { facingMode: { exact: "environment" } },
-            config,
-            onScanSuccess,
-            onScanError
-          );
-          console.log("✓ Camera started with exact environment facing mode");
-        }
+        // Force start with specific camera device ID (most reliable method)
+        console.log("🎯 Attempting to start camera with ID:", selectedCamera.id, "Label:", selectedCamera.label);
+        
+        await html5QrCode.start(
+          selectedCamera.id,  // Use specific device ID, not constraints
+          {
+            ...config,
+            // Force back camera settings
+            aspectRatio: 1.0
+          },
+          onScanSuccess,
+          onScanError
+        );
+        console.log("✓ Camera started successfully with device ID:", selectedCamera.id);
         
         toast({
           title: "Camera Ready",
