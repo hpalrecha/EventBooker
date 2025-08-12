@@ -7,8 +7,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ArrowLeft, Camera, CheckCircle, XCircle, AlertCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-
-// Mock QR scanner for demo - in real app would use html5-qrcode
+import { Html5QrcodeScanner } from "html5-qrcode";
 interface ScanResult {
   success: boolean;
   name?: string;

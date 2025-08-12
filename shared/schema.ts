@@ -16,6 +16,9 @@ export const registrations = pgTable("registrations", {
   occupationOther: text("occupation_other"),
   motivations: jsonb("motivations").$type<string[]>().notNull(),
   accommodation: boolean("accommodation").notNull(),
+  accommodationAllocated: boolean("accommodation_allocated").default(false),
+  accommodationDetails: text("accommodation_details"), // Hotel name, room number, etc.
+  accommodationAllocationDate: timestamp("accommodation_allocation_date"),
   paymentStatus: text("payment_status").notNull().default("pending"), // "pending" | "paid" | "failed" | "refunded"
   paymentGateway: text("payment_gateway"), // "razorpay" | "stripe"
   paymentRef: text("payment_ref"), // order/charge id
