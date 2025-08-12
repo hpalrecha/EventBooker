@@ -42,17 +42,19 @@
   --font-mono: Menlo, monospace;
   --radius: 1.3rem;
   
-  /* Neon colors for the youth theme */
-  --neon-blue: hsl(192, 100%, 50%);
-  --neon-pink: hsl(320, 100%, 50%);
-  --neon-green: hsl(108, 100%, 54%);
-  --neon-orange: hsl(16, 100%, 60%);
-  --electric-purple: hsl(271, 76%, 53%);
+  /* Bold bright colors for the youth theme */
+  --bright-blue: hsl(220, 100%, 55%);
+  --bright-pink: hsl(330, 100%, 60%);
+  --bright-green: hsl(120, 100%, 45%);
+  --bright-orange: hsl(25, 100%, 55%);
+  --bright-purple: hsl(280, 100%, 60%);
+  --bright-yellow: hsl(50, 100%, 55%);
+  --bright-red: hsl(0, 100%, 60%);
   
   /* Shadows and effects */
-  --shadow-neon: 0 0 20px hsl(192, 100%, 50%, 0.5);
-  --shadow-neon-pink: 0 0 20px hsl(320, 100%, 50%, 0.5);
-  --shadow-neon-green: 0 0 20px hsl(108, 100%, 54%, 0.5);
+  --shadow-bright: 0 8px 32px rgba(0, 0, 0, 0.12);
+  --shadow-bold: 0 12px 48px rgba(0, 0, 0, 0.15);
+  --shadow-pop: 0 4px 16px rgba(0, 0, 0, 0.1);
 }
 
 @layer base {
@@ -70,19 +72,30 @@
   }
   
   .geometric-bg {
-    background: linear-gradient(135deg, var(--neon-blue) 0%, var(--neon-pink) 50%, var(--neon-green) 100%);
-    opacity: 0.1;
+    background: var(--bright-blue);
+    opacity: 0.08;
     position: absolute;
     border-radius: 50%;
   }
   
-  .card-glow {
+  .card-hover {
     transition: all 0.3s ease;
   }
   
-  .card-glow:hover {
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1), 0 0 0 1px hsl(192, 100%, 50%, 0.2);
-    transform: translateY(-5px);
+  .card-hover:hover {
+    box-shadow: var(--shadow-bold);
+    transform: translateY(-8px);
+  }
+  
+  .text-bold {
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  
+  .text-display {
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: -0.025em;
   }
 }
 

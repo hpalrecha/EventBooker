@@ -69,16 +69,16 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center">
-              <div className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-neon-blue to-neon-pink">
+              <div className="text-2xl font-black text-bright-blue">
                 IGNITE
               </div>
             </div>
             <div className="hidden md:flex items-center space-x-8">
-              <a href="#about" className="text-gray-700 hover:text-neon-blue transition-colors font-semibold" data-testid="nav-about">About</a>
-              <a href="#speakers" className="text-gray-700 hover:text-neon-blue transition-colors font-semibold" data-testid="nav-speakers">Speakers</a>
-              <a href="#venue" className="text-gray-700 hover:text-neon-blue transition-colors font-semibold" data-testid="nav-venue">Venue</a>
-              <a href="#faq" className="text-gray-700 hover:text-neon-blue transition-colors font-semibold" data-testid="nav-faq">FAQ</a>
-              <a href="/admin" className="text-gray-500 hover:text-gray-700 transition-colors text-sm" data-testid="nav-admin">Admin</a>
+              <a href="#about" className="text-gray-700 hover:text-bright-blue transition-colors font-bold" data-testid="nav-about">About</a>
+              <a href="#speakers" className="text-gray-700 hover:text-bright-pink transition-colors font-bold" data-testid="nav-speakers">Speakers</a>
+              <a href="#venue" className="text-gray-700 hover:text-bright-green transition-colors font-bold" data-testid="nav-venue">Venue</a>
+              <a href="#faq" className="text-gray-700 hover:text-bright-orange transition-colors font-bold" data-testid="nav-faq">FAQ</a>
+              <a href="/admin" className="text-gray-500 hover:text-gray-700 transition-colors text-sm font-medium" data-testid="nav-admin">Admin</a>
             </div>
           </div>
         </div>
@@ -93,11 +93,11 @@ export default function Home() {
         
         <div className="relative z-10 text-center max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Main Title */}
-          <h1 className="text-6xl sm:text-7xl md:text-8xl lg:text-9xl font-black mb-6" data-testid="hero-title">
-            <span className="block text-transparent bg-clip-text bg-gradient-to-r from-neon-blue via-neon-pink to-neon-green neon-text">
+          <h1 className="text-6xl sm:text-7xl md:text-8xl lg:text-9xl text-display mb-6" data-testid="hero-title">
+            <span className="block text-bright-blue">
               IGNITE
             </span>
-            <span className="block text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-gray-800 mt-2">
+            <span className="block text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-gray-800 text-bold mt-2">
               Youth Conclave
             </span>
           </h1>
@@ -107,30 +107,30 @@ export default function Home() {
             <p className="text-xl md:text-2xl text-gray-600 font-semibold mb-2" data-testid="hero-organizer">
               Organized by JITO Bangalore North
             </p>
-            <p className="text-2xl md:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-neon-pink to-neon-orange" data-testid="hero-tagline">
+            <p className="text-2xl md:text-3xl font-bold text-bright-pink" data-testid="hero-tagline">
               Learn. Network. Ignite your journey.
             </p>
           </div>
           
           {/* Event Details */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12 max-w-4xl mx-auto">
-            <Card className="bg-white/80 backdrop-blur-sm border-2 border-transparent bg-gradient-to-br from-neon-blue/10 to-neon-pink/10 card-glow transition-all duration-300">
+            <Card className="bg-white shadow-pop border border-bright-blue/20 card-hover transition-all duration-300">
               <CardContent className="p-6 text-center">
-                <Calendar className="text-3xl text-neon-blue mb-3 mx-auto" />
+                <Calendar className="text-3xl text-bright-blue mb-3 mx-auto" />
                 <h3 className="font-bold text-gray-800 mb-1" data-testid="event-date-label">Date</h3>
                 <p className="text-gray-600" data-testid="event-date">March 15, 2025</p>
               </CardContent>
             </Card>
-            <Card className="bg-white/80 backdrop-blur-sm border-2 border-transparent bg-gradient-to-br from-neon-pink/10 to-neon-green/10 card-glow transition-all duration-300">
+            <Card className="bg-white shadow-pop border border-bright-pink/20 card-hover transition-all duration-300">
               <CardContent className="p-6 text-center">
-                <Clock className="text-3xl text-neon-pink mb-3 mx-auto" />
+                <Clock className="text-3xl text-bright-pink mb-3 mx-auto" />
                 <h3 className="font-bold text-gray-800 mb-1" data-testid="event-time-label">Time</h3>
                 <p className="text-gray-600" data-testid="event-time">9:00 AM - 6:00 PM</p>
               </CardContent>
             </Card>
-            <Card className="bg-white/80 backdrop-blur-sm border-2 border-transparent bg-gradient-to-br from-neon-green/10 to-neon-blue/10 card-glow transition-all duration-300">
+            <Card className="bg-white shadow-pop border border-bright-green/20 card-hover transition-all duration-300">
               <CardContent className="p-6 text-center">
-                <MapPin className="text-3xl text-neon-green mb-3 mx-auto" />
+                <MapPin className="text-3xl text-bright-green mb-3 mx-auto" />
                 <h3 className="font-bold text-gray-800 mb-1" data-testid="event-venue-label">Venue</h3>
                 <p className="text-gray-600" data-testid="event-venue">Tripura Vasini, Palace Grounds</p>
               </CardContent>
@@ -141,7 +141,7 @@ export default function Home() {
           <div className="space-y-4">
             <Button 
               onClick={scrollToRegister}
-              className="bg-gradient-to-r from-neon-pink to-neon-orange text-white px-12 py-4 rounded-2xl text-xl font-bold hover:shadow-neon-pink hover:scale-105 transition-all duration-300 neon-text h-auto"
+              className="bg-bright-pink text-white px-12 py-4 rounded-2xl text-xl font-black hover:shadow-bold hover:scale-105 transition-all duration-300 h-auto"
               data-testid="button-register-cta"
             >
               Register Now - ₹299
@@ -152,12 +152,12 @@ export default function Home() {
       </section>
 
       {/* Why Attend Section */}
-      <section id="about" className="py-20 bg-gradient-to-br from-gray-50 to-gray-100 relative">
+      <section id="about" className="py-20 bg-gray-50 relative">
         <div className="geometric-bg w-72 h-72 top-10 right-10 animate-pulse-slow" style={{borderRadius: '30% 70% 20% 80%'}}></div>
         
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center mb-16">
-            <h2 className="text-5xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-neon-blue to-neon-pink mb-6" data-testid="heading-why-attend">
+            <h2 className="text-5xl md:text-6xl text-display text-bright-blue mb-6" data-testid="heading-why-attend">
               Why Attend?
             </h2>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto" data-testid="text-why-attend-description">
@@ -166,42 +166,42 @@ export default function Home() {
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            <Card className="group bg-white rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-500 border-2 border-transparent hover:border-neon-blue/20 card-glow">
+            <Card className="group bg-white rounded-3xl shadow-bright hover:shadow-bold transition-all duration-500 border-2 border-bright-blue/20 card-hover">
               <CardContent className="p-8 text-center">
-                <div className="w-16 h-16 bg-gradient-to-br from-neon-blue to-neon-pink rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 mx-auto">
+                <div className="w-16 h-16 bg-bright-blue rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 mx-auto">
                   <Users className="text-white text-2xl" />
                 </div>
-                <h3 className="text-2xl font-bold text-gray-800 mb-4" data-testid="card-speakers-title">10+ Speakers</h3>
+                <h3 className="text-2xl text-bold text-gray-800 mb-4" data-testid="card-speakers-title">10+ Speakers</h3>
                 <p className="text-gray-600 leading-relaxed" data-testid="card-speakers-description">Industry leaders and successful entrepreneurs sharing their journey and insights.</p>
               </CardContent>
             </Card>
             
-            <Card className="group bg-white rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-500 border-2 border-transparent hover:border-neon-pink/20 card-glow">
+            <Card className="group bg-white rounded-3xl shadow-bright hover:shadow-bold transition-all duration-500 border-2 border-bright-pink/20 card-hover">
               <CardContent className="p-8 text-center">
-                <div className="w-16 h-16 bg-gradient-to-br from-neon-pink to-neon-green rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 mx-auto">
+                <div className="w-16 h-16 bg-bright-pink rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 mx-auto">
                   <Zap className="text-white text-2xl" />
                 </div>
-                <h3 className="text-2xl font-bold text-gray-800 mb-4" data-testid="card-sessions-title">Power-Packed Sessions</h3>
+                <h3 className="text-2xl text-bold text-gray-800 mb-4" data-testid="card-sessions-title">Power-Packed Sessions</h3>
                 <p className="text-gray-600 leading-relaxed" data-testid="card-sessions-description">Interactive workshops and sessions designed to accelerate your personal and professional growth.</p>
               </CardContent>
             </Card>
             
-            <Card className="group bg-white rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-500 border-2 border-transparent hover:border-neon-green/20 card-glow">
+            <Card className="group bg-white rounded-3xl shadow-bright hover:shadow-bold transition-all duration-500 border-2 border-bright-green/20 card-hover">
               <CardContent className="p-8 text-center">
-                <div className="w-16 h-16 bg-gradient-to-br from-neon-green to-neon-orange rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 mx-auto">
+                <div className="w-16 h-16 bg-bright-green rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 mx-auto">
                   <Network className="text-white text-2xl" />
                 </div>
-                <h3 className="text-2xl font-bold text-gray-800 mb-4" data-testid="card-network-title">Network with the Best</h3>
+                <h3 className="text-2xl text-bold text-gray-800 mb-4" data-testid="card-network-title">Network with the Best</h3>
                 <p className="text-gray-600 leading-relaxed" data-testid="card-network-description">Connect with like-minded individuals and build meaningful relationships that last.</p>
               </CardContent>
             </Card>
             
-            <Card className="group bg-white rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-500 border-2 border-transparent hover:border-neon-orange/20 card-glow">
+            <Card className="group bg-white rounded-3xl shadow-bright hover:shadow-bold transition-all duration-500 border-2 border-bright-orange/20 card-hover">
               <CardContent className="p-8 text-center">
-                <div className="w-16 h-16 bg-gradient-to-br from-neon-orange to-electric-purple rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 mx-auto">
+                <div className="w-16 h-16 bg-bright-orange rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 mx-auto">
                   <PartyPopper className="text-white text-2xl" />
                 </div>
-                <h3 className="text-2xl font-bold text-gray-800 mb-4" data-testid="card-gala-title">Gala Evening</h3>
+                <h3 className="text-2xl text-bold text-gray-800 mb-4" data-testid="card-gala-title">Gala Evening</h3>
                 <p className="text-gray-600 leading-relaxed" data-testid="card-gala-description">End the day with entertainment, dinner, and celebration with fellow attendees.</p>
               </CardContent>
             </Card>
@@ -215,7 +215,7 @@ export default function Home() {
         
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center mb-16">
-            <h2 className="text-5xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-neon-green to-neon-pink mb-6" data-testid="heading-speakers">
+            <h2 className="text-5xl md:text-6xl text-display text-bright-green mb-6" data-testid="heading-speakers">
               Featured Speakers
             </h2>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto" data-testid="text-speakers-description">
@@ -265,12 +265,12 @@ export default function Home() {
       </section>
 
       {/* Registration Section */}
-      <section id="register" className="py-20 bg-gradient-to-br from-neon-blue/5 via-neon-pink/5 to-neon-green/5 relative">
+      <section id="register" className="py-20 bg-gray-50 relative">
         <div className="geometric-bg w-64 h-64 top-20 right-20 animate-pulse-slow" style={{borderRadius: '20px'}}></div>
         
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center mb-16">
-            <h2 className="text-5xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-neon-pink to-neon-green mb-6" data-testid="heading-register">
+            <h2 className="text-5xl md:text-6xl text-display text-bright-pink mb-6" data-testid="heading-register">
               Register Now
             </h2>
             <p className="text-xl text-gray-600" data-testid="text-register-description">
@@ -288,7 +288,7 @@ export default function Home() {
         
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center mb-16">
-            <h2 className="text-5xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-neon-orange to-neon-blue mb-6" data-testid="heading-venue">
+            <h2 className="text-5xl md:text-6xl text-display text-bright-purple mb-6" data-testid="heading-venue">
               Venue
             </h2>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto" data-testid="text-venue-description">
@@ -301,27 +301,27 @@ export default function Home() {
               <h3 className="text-3xl font-bold text-gray-800 mb-6" data-testid="venue-name">Tripura Vasini, Palace Grounds</h3>
               <div className="space-y-4 mb-8">
                 <div className="flex items-center">
-                  <MapPin className="text-neon-pink text-xl mr-4" />
+                  <MapPin className="text-bright-pink text-xl mr-4" />
                   <span className="text-gray-700" data-testid="venue-address">Palace Grounds, Bengaluru, Karnataka 560080</span>
                 </div>
                 <div className="flex items-center">
-                  <Car className="text-neon-blue text-xl mr-4" />
+                  <Car className="text-bright-blue text-xl mr-4" />
                   <span className="text-gray-700" data-testid="venue-parking">Ample parking available</span>
                 </div>
                 <div className="flex items-center">
-                  <TrainFront className="text-neon-green text-xl mr-4" />
+                  <TrainFront className="text-bright-green text-xl mr-4" />
                   <span className="text-gray-700" data-testid="venue-metro">Easy metro connectivity</span>
                 </div>
                 <div className="flex items-center">
-                  <Wifi className="text-neon-orange text-xl mr-4" />
+                  <Wifi className="text-bright-orange text-xl mr-4" />
                   <span className="text-gray-700" data-testid="venue-wifi">High-speed WiFi throughout</span>
                 </div>
               </div>
-              <Card className="bg-gradient-to-r from-neon-blue/10 to-neon-pink/10 rounded-2xl">
+              <Card className="bg-white border border-bright-blue/20 rounded-2xl shadow-pop">
                 <CardContent className="p-6">
                   <h4 className="font-bold text-gray-800 mb-3" data-testid="venue-directions-title">Getting There</h4>
                   <p className="text-gray-600 mb-4" data-testid="venue-directions-description">Palace Grounds is easily accessible by metro, bus, and private transport. Detailed directions will be shared with registered participants.</p>
-                  <Button variant="link" className="text-neon-blue font-semibold hover:text-neon-pink transition-colors p-0" data-testid="button-google-maps">
+                  <Button variant="link" className="text-bright-blue font-semibold hover:text-bright-pink transition-colors p-0" data-testid="button-google-maps">
                     <ExternalLink className="mr-2 h-4 w-4" />
                     View on Google Maps
                   </Button>
@@ -345,12 +345,12 @@ export default function Home() {
       </section>
 
       {/* FAQ Section */}
-      <section id="faq" className="py-20 bg-gradient-to-br from-gray-50 to-gray-100 relative">
+      <section id="faq" className="py-20 bg-gray-50 relative">
         <div className="geometric-bg w-56 h-56 bottom-20 right-20 animate-pulse-slow" style={{borderRadius: '30% 70% 70% 30%'}}></div>
         
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center mb-16">
-            <h2 className="text-5xl md:text-6xl font-black text-transparent bg-clip-text bg-gradient-to-r from-neon-green to-neon-orange mb-6" data-testid="heading-faq">
+            <h2 className="text-5xl md:text-6xl text-display text-bright-orange mb-6" data-testid="heading-faq">
               FAQ
             </h2>
             <p className="text-xl text-gray-600" data-testid="text-faq-description">
@@ -370,7 +370,7 @@ export default function Home() {
                     <div className="flex justify-between items-center">
                       <h3 className="text-lg font-semibold text-gray-800" data-testid={`faq-question-${index}`}>{faq.question}</h3>
                       <ChevronDown 
-                        className={`text-neon-blue transition-transform duration-300 ${
+                        className={`text-bright-blue transition-transform duration-300 ${
                           expandedFaq === index ? 'rotate-180' : ''
                         }`} 
                       />
@@ -393,9 +393,9 @@ export default function Home() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-4xl md:text-5xl font-black text-gray-800 mb-12" data-testid="heading-organized-by">Organized By</h2>
           <div className="flex flex-col items-center space-y-8">
-            <Card className="bg-gradient-to-br from-neon-blue/10 to-neon-pink/10 rounded-3xl max-w-2xl">
+            <Card className="bg-white border border-bright-blue/20 rounded-3xl max-w-2xl shadow-pop">
               <CardContent className="p-12">
-                <div className="w-32 h-32 bg-gradient-to-br from-neon-blue to-neon-pink rounded-full mx-auto mb-6 flex items-center justify-center">
+                <div className="w-32 h-32 bg-bright-blue rounded-full mx-auto mb-6 flex items-center justify-center">
                   <span className="text-white font-black text-3xl" data-testid="jito-logo">JITO</span>
                 </div>
                 <h3 className="text-3xl font-bold text-gray-800 mb-4" data-testid="jito-chapter">JITO Bangalore North</h3>
@@ -413,17 +413,17 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div>
-              <div className="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-neon-blue to-neon-pink mb-4" data-testid="footer-logo">
+              <div className="text-3xl font-black text-bright-blue mb-4" data-testid="footer-logo">
                 IGNITE
               </div>
               <p className="text-gray-400 mb-6" data-testid="footer-tagline">
                 Join Bangalore's most exciting youth conclave and ignite your entrepreneurial journey.
               </p>
               <div className="flex space-x-4">
-                <Instagram className="text-neon-pink text-2xl hover:scale-110 transition-transform cursor-pointer" data-testid="social-instagram" />
-                <Linkedin className="text-neon-blue text-2xl hover:scale-110 transition-transform cursor-pointer" data-testid="social-linkedin" />
-                <Twitter className="text-neon-green text-2xl hover:scale-110 transition-transform cursor-pointer" data-testid="social-twitter" />
-                <Facebook className="text-neon-orange text-2xl hover:scale-110 transition-transform cursor-pointer" data-testid="social-facebook" />
+                <Instagram className="text-bright-pink text-2xl hover:scale-110 transition-transform cursor-pointer" data-testid="social-instagram" />
+                <Linkedin className="text-bright-blue text-2xl hover:scale-110 transition-transform cursor-pointer" data-testid="social-linkedin" />
+                <Twitter className="text-bright-green text-2xl hover:scale-110 transition-transform cursor-pointer" data-testid="social-twitter" />
+                <Facebook className="text-bright-orange text-2xl hover:scale-110 transition-transform cursor-pointer" data-testid="social-facebook" />
               </div>
             </div>
             

@@ -61,11 +61,13 @@ export default {
           border: "var(--sidebar-border)",
           ring: "var(--sidebar-ring)",
         },
-        'neon-blue': 'var(--neon-blue)',
-        'neon-pink': 'var(--neon-pink)',
-        'neon-green': 'var(--neon-green)',
-        'neon-orange': 'var(--neon-orange)',
-        'electric-purple': 'var(--electric-purple)',
+        'bright-blue': 'var(--bright-blue)',
+        'bright-pink': 'var(--bright-pink)',
+        'bright-green': 'var(--bright-green)',
+        'bright-orange': 'var(--bright-orange)',
+        'bright-purple': 'var(--bright-purple)',
+        'bright-yellow': 'var(--bright-yellow)',
+        'bright-red': 'var(--bright-red)',
       },
       fontFamily: {
         sans: ["var(--font-sans)"],
@@ -74,9 +76,9 @@ export default {
         inter: ['Inter', 'sans-serif'],
       },
       boxShadow: {
-        'neon': 'var(--shadow-neon)',
-        'neon-pink': 'var(--shadow-neon-pink)',
-        'neon-green': 'var(--shadow-neon-green)',
+        'bright': 'var(--shadow-bright)',
+        'bold': 'var(--shadow-bold)',
+        'pop': 'var(--shadow-pop)',
       },
       keyframes: {
         "accordion-down": {
