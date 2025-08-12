@@ -91,23 +91,29 @@ export default function AdminScan() {
       setIsScanning(true);
       setLastScanResult(null);
 
-      const html5QrcodeScanner = new Html5QrcodeScanner(
-        "qr-reader",
-        { 
-          fps: 10,
-          qrbox: { width: 250, height: 250 },
-          aspectRatio: 1.0,
-          showTorchButtonIfSupported: true,
-          showZoomSliderIfSupported: true,
-          defaultZoomValueIfSupported: 2,
-          rememberLastUsedCamera: true,
-          useBarCodeDetectorIfSupported: true,
-          experimentalFeatures: {
+      // Wait for DOM to be ready
+      setTimeout(() => {
+        const element = document.getElementById("qr-reader");
+        if (!element) {
+          console.error("QR reader element not found");
+          setIsScanning(false);
+          return;
+        }
+
+        const html5QrcodeScanner = new Html5QrcodeScanner(
+          "qr-reader",
+          { 
+            fps: 10,
+            qrbox: { width: 250, height: 250 },
+            aspectRatio: 1.0,
+            showTorchButtonIfSupported: true,
+            showZoomSliderIfSupported: true,
+            defaultZoomValueIfSupported: 2,
+            rememberLastUsedCamera: true,
             useBarCodeDetectorIfSupported: true
-          }
-        },
-        false
-      );
+          },
+          false
+        );
 
       const onScanSuccess = (decodedText: string) => {
         console.log("QR Code scanned:", decodedText);
@@ -160,12 +166,13 @@ export default function AdminScan() {
         console.log("QR scan error:", error);
       };
 
-      html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+        html5QrcodeScanner.render(onScanSuccess, onScanFailure);
 
-      toast({
-        title: "Scanner Ready",
-        description: "Use the camera button in the scanner or 'Scan using camera directly' to start",
-      });
+        toast({
+          title: "Scanner Ready",
+          description: "Click 'Scan using camera directly' to start scanning",
+        });
+      }, 100);
     } catch (error: any) {
       console.error("Scanner startup error:", error);
       toast({
