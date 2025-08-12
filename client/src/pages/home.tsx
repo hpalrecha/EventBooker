@@ -91,11 +91,12 @@ export default function Home() {
         
         <div className="relative z-10 text-center max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Main Title */}
-          <h1 className="text-6xl sm:text-7xl md:text-8xl lg:text-9xl text-display mb-6" data-testid="hero-title">
-            <span className="block text-ink relative">
+          <h1 className="text-6xl sm:text-7xl md:text-8xl lg:text-9xl text-display mb-6 relative" data-testid="hero-title">
+            <span className="block text-ink relative animate-float">
               IGNITE
+              <div className="absolute -inset-2 bg-gradient-to-r from-red-500/20 via-orange-500/20 to-yellow-500/20 rounded-2xl -z-10 animate-pulse"></div>
             </span>
-            <span className="block text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-ink text-bold mt-2">
+            <span className="block text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-ink text-bold mt-2 animate-bounce-slow">
               Youth Conclave
             </span>
           </h1>
@@ -112,26 +113,29 @@ export default function Home() {
           
           {/* Event Details */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12 max-w-4xl mx-auto">
-            <Card className="bg-white shadow-pop border border-c1/20 card-hover transition-all duration-300">
+            <Card className="bg-white shadow-pop border-2 border-red-200 card-hover transition-all duration-300 relative animate-float">
               <CardContent className="p-6 text-center">
-                <Calendar className="text-3xl text-c1 mb-3 mx-auto" />
+                <Calendar className="text-3xl text-red-500 mb-3 mx-auto animate-pulse" />
                 <h3 className="font-bold text-ink mb-1" data-testid="event-date-label">Date</h3>
                 <p className="text-ink" data-testid="event-date">March 15, 2025</p>
               </CardContent>
+              <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-400 rounded-full animate-bounce"></div>
             </Card>
-            <Card className="bg-white shadow-pop border border-c2/20 card-hover transition-all duration-300">
+            <Card className="bg-white shadow-pop border-2 border-orange-200 card-hover transition-all duration-300 relative animate-bounce-slow">
               <CardContent className="p-6 text-center">
-                <Clock className="text-3xl text-c2 mb-3 mx-auto" />
+                <Clock className="text-3xl text-orange-500 mb-3 mx-auto animate-wiggle" />
                 <h3 className="font-bold text-ink mb-1" data-testid="event-time-label">Time</h3>
                 <p className="text-ink" data-testid="event-time">9:00 AM - 6:00 PM</p>
               </CardContent>
+              <div className="absolute -top-1 -right-1 w-3 h-3 bg-orange-400 rounded-full animate-pulse"></div>
             </Card>
-            <Card className="bg-white shadow-pop border border-c3/20 card-hover transition-all duration-300">
+            <Card className="bg-white shadow-pop border-2 border-green-200 card-hover transition-all duration-300 relative animate-wiggle">
               <CardContent className="p-6 text-center">
-                <MapPin className="text-3xl text-c3 mb-3 mx-auto" />
+                <MapPin className="text-3xl text-green-500 mb-3 mx-auto animate-float-reverse" />
                 <h3 className="font-bold text-ink mb-1" data-testid="event-venue-label">Venue</h3>
                 <p className="text-ink" data-testid="event-venue">Tripura Vasini, Palace Grounds</p>
               </CardContent>
+              <div className="absolute -top-1 -right-1 w-3 h-3 bg-green-400 rounded-full animate-spin-slow"></div>
             </Card>
           </div>
           
@@ -139,12 +143,13 @@ export default function Home() {
           <div className="space-y-4">
             <Button 
               onClick={scrollToRegister}
-              className="bg-c2 text-ink px-12 py-4 rounded-2xl text-xl font-black hover:brightness-90 hover:shadow-bold hover:scale-105 transition-all duration-300 h-auto relative overflow-hidden glow"
+              className="bg-gradient-to-r from-red-500 via-orange-500 to-yellow-500 text-white px-12 py-4 rounded-2xl text-xl font-black hover:from-red-600 hover:via-orange-600 hover:to-yellow-600 hover:shadow-2xl hover:scale-105 transition-all duration-300 h-auto relative overflow-hidden animate-pulse"
               data-testid="button-register-cta"
             >
-              Register Now - ₹299
+              <span className="relative z-10">Register Now - ₹299</span>
+              <div className="absolute inset-0 bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 opacity-0 hover:opacity-100 transition-opacity duration-300"></div>
             </Button>
-            <p className="text-sm text-ink" data-testid="text-limited-seats">Limited seats available • Early bird pricing</p>
+            <p className="text-sm text-ink font-semibold animate-bounce-slow" data-testid="text-limited-seats">✨ Limited seats available • Early bird pricing ✨</p>
           </div>
         </div>
       </section>
