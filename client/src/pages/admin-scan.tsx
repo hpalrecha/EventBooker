@@ -25,6 +25,28 @@ export default function AdminScan() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const { toast } = useToast();
 
+  // Check authentication on mount
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const response = await fetch('/api/admin/dashboard');
+        if (!response.ok) {
+          toast({
+            title: "Login Required",
+            description: "Please login to access the QR scanner",
+            variant: "destructive",
+          });
+          setLocation('/admin/login');
+        }
+      } catch (error) {
+        console.error("Auth check error:", error);
+        setLocation('/admin/login');
+      }
+    };
+    
+    checkAuth();
+  }, [setLocation, toast]);
+
   const checkinMutation = useMutation({
     mutationFn: (token: string) => 
       apiRequest("POST", `/api/admin/checkin?token=${token}`, {}),
@@ -52,6 +74,17 @@ export default function AdminScan() {
       };
       setLastScanResult(result);
       setScanHistory(prev => [{ ...result, timestamp: new Date() }, ...prev.slice(0, 9)]);
+      
+      // Check if it's an auth error
+      if (error.message === "Unauthorized") {
+        toast({
+          title: "Session Expired",
+          description: "Please login again to continue scanning",
+          variant: "destructive",
+        });
+        setLocation('/admin/login');
+        return;
+      }
       
       toast({
         title: "Check-in Failed",
@@ -288,46 +321,92 @@ export default function AdminScan() {
           console.log("Using last available camera (likely back):", devices[devices.length - 1].label);
         }
         
-        await html5QrCode.start(
-          cameraId,
-          {
-            fps: 10,
-            qrbox: { width: 250, height: 250 }
-          },
-          (decodedText, decodedResult) => {
-            console.log("Direct camera scan result:", decodedText);
-            // Extract token from the decoded text
-            let token = null;
-            
-            // Try to find a token pattern in the QR code text
-            const tokenMatch = decodedText.match(/token=([a-f0-9-]+)/i);
-            if (tokenMatch) {
-              token = tokenMatch[1];
+        // Try to start with back camera constraints first
+        try {
+          await html5QrCode.start(
+            { facingMode: "environment" }, // Force back camera
+            {
+              fps: 10,
+              qrbox: { width: 250, height: 250 }
+            },
+            (decodedText, decodedResult) => {
+              console.log("Direct camera scan result:", decodedText);
+              // Extract token from the decoded text
+              let token = null;
+              
+              // Try to find a token pattern in the QR code text
+              const tokenMatch = decodedText.match(/token=([a-f0-9-]+)/i);
+              if (tokenMatch) {
+                token = tokenMatch[1];
+              }
+              
+              // Try URL pattern
+              const urlMatch = decodedText.match(/\/success\?token=([a-f0-9-]+)/);
+              if (urlMatch) {
+                token = urlMatch[1];
+              }
+              
+              // If no token pattern found, check if the entire string is a token
+              if (!token && decodedText.length > 10 && decodedText.length < 100 && !decodedText.includes(' ')) {
+                token = decodedText;
+              }
+              
+              if (token) {
+                console.log("Extracted token:", token);
+                checkinMutation.mutate(token);
+                html5QrCode.stop();
+                setIsScanning(false);
+                setUseDirectCamera(false);
+              }
+            },
+            (errorMessage) => {
+              // Ignore scan errors
             }
-            
-            // Try URL pattern
-            const urlMatch = decodedText.match(/\/success\?token=([a-f0-9-]+)/);
-            if (urlMatch) {
-              token = urlMatch[1];
+          );
+        } catch (backCameraError) {
+          console.log("Back camera failed, trying specific camera:", backCameraError);
+          // Fallback to specific camera ID
+          await html5QrCode.start(
+            cameraId,
+            {
+              fps: 10,
+              qrbox: { width: 250, height: 250 }
+            },
+            (decodedText, decodedResult) => {
+              console.log("Direct camera scan result:", decodedText);
+              // Extract token from the decoded text
+              let token = null;
+              
+              // Try to find a token pattern in the QR code text
+              const tokenMatch = decodedText.match(/token=([a-f0-9-]+)/i);
+              if (tokenMatch) {
+                token = tokenMatch[1];
+              }
+              
+              // Try URL pattern
+              const urlMatch = decodedText.match(/\/success\?token=([a-f0-9-]+)/);
+              if (urlMatch) {
+                token = urlMatch[1];
+              }
+              
+              // If no token pattern found, check if the entire string is a token
+              if (!token && decodedText.length > 10 && decodedText.length < 100 && !decodedText.includes(' ')) {
+                token = decodedText;
+              }
+              
+              if (token) {
+                console.log("Extracted token:", token);
+                checkinMutation.mutate(token);
+                html5QrCode.stop();
+                setIsScanning(false);
+                setUseDirectCamera(false);
+              }
+            },
+            (errorMessage) => {
+              // Ignore scan errors
             }
-            
-            // If no token pattern found, check if the entire string is a token
-            if (!token && decodedText.length > 10 && decodedText.length < 100 && !decodedText.includes(' ')) {
-              token = decodedText;
-            }
-            
-            if (token) {
-              console.log("Extracted token:", token);
-              checkinMutation.mutate(token);
-              html5QrCode.stop();
-              setIsScanning(false);
-              setUseDirectCamera(false);
-            }
-          },
-          (errorMessage) => {
-            // Ignore scan errors
-          }
-        );
+          );
+        }
         
         toast({
           title: "Direct Camera Started",
