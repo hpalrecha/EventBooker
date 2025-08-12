@@ -240,7 +240,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Check-in endpoint
+  // Admin check-in endpoint  
+  app.post("/api/admin/checkin", requireAdmin, async (req, res) => {
+    try {
+      const { token } = req.query;
+      if (!token) {
+        return res.status(400).json({ message: "Token required" });
+      }
+      
+      const registration = await storage.checkInRegistration(token as string);
+      if (!registration) {
+        return res.status(404).json({ message: "Registration not found" });
+      }
+      
+      res.json({
+        success: true,
+        name: registration.fullName,
+        ticketCode: registration.ticketCode,
+      });
+    } catch (error) {
+      console.error("Check-in error:", error);
+      res.status(500).json({ message: "Check-in failed" });
+    }
+  });
+
+  // Legacy check-in endpoint for backwards compatibility
   app.post("/api/checkin", requireAdmin, async (req, res) => {
     try {
       const { token } = req.query;

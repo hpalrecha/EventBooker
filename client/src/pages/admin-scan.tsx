@@ -27,7 +27,7 @@ export default function AdminScan() {
 
   const checkinMutation = useMutation({
     mutationFn: (token: string) => 
-      apiRequest("POST", `/api/checkin?token=${token}`, {}),
+      apiRequest("POST", `/api/admin/checkin?token=${token}`, {}),
     onSuccess: (data: any) => {
       const result: ScanResult = {
         success: true,
@@ -263,10 +263,30 @@ export default function AdminScan() {
 
       const html5QrCode = new Html5Qrcode("qr-reader");
       
-      // Get cameras
+      // Get cameras and prefer back camera
       const devices = await Html5Qrcode.getCameras();
       if (devices && devices.length) {
-        const cameraId = devices[0].id;
+        console.log("Available cameras:", devices.map(d => ({ id: d.id, label: d.label })));
+        
+        // Look for back camera first, fallback to first available
+        let cameraId = devices[0].id;
+        const backCamera = devices.find(device => {
+          const label = device.label.toLowerCase();
+          return label.includes('back') || 
+                 label.includes('rear') ||
+                 label.includes('environment') ||
+                 label.includes('camera2') ||
+                 (label.includes('camera') && !label.includes('front') && !label.includes('user'));
+        });
+        
+        if (backCamera) {
+          cameraId = backCamera.id;
+          console.log("Using back camera:", backCamera.label);
+        } else {
+          // If we can't find a back camera, use the last camera (often back camera)
+          cameraId = devices[devices.length - 1].id;
+          console.log("Using last available camera (likely back):", devices[devices.length - 1].label);
+        }
         
         await html5QrCode.start(
           cameraId,
@@ -313,14 +333,25 @@ export default function AdminScan() {
           title: "Direct Camera Started",
           description: "Camera is now active for QR scanning",
         });
+      } else {
+        console.error("No cameras found");
+        toast({
+          title: "No Cameras Found",
+          description: "No cameras available on this device",
+          variant: "destructive",
+        });
+        setIsScanning(false);
+        setUseDirectCamera(false);
       }
     } catch (err) {
       console.error("Direct camera error:", err);
+      const errorMessage = err instanceof Error ? err.message : "Unknown camera error";
       toast({
         title: "Direct Camera Failed",
-        description: "Could not start direct camera access",
+        description: `Camera error: ${errorMessage}`,
         variant: "destructive",
       });
+      setIsScanning(false);
       setUseDirectCamera(false);
     }
   };
