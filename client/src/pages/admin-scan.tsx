@@ -91,14 +91,27 @@ export default function AdminScan() {
       setIsScanning(true);
       setLastScanResult(null);
 
-      // Wait for DOM to be ready
+      // Clear any existing scanner first
+      const element = document.getElementById("qr-reader");
+      if (element) {
+        element.innerHTML = "";
+      }
+
+      // Wait for DOM to be ready and initialize scanner
       setTimeout(() => {
-        const element = document.getElementById("qr-reader");
-        if (!element) {
+        const scannerElement = document.getElementById("qr-reader");
+        if (!scannerElement) {
           console.error("QR reader element not found");
+          toast({
+            title: "Scanner Error",
+            description: "Could not find scanner element. Please refresh the page.",
+            variant: "destructive",
+          });
           setIsScanning(false);
           return;
         }
+
+        console.log("Initializing QR scanner...");
 
         const html5QrcodeScanner = new Html5QrcodeScanner(
           "qr-reader",
@@ -166,13 +179,24 @@ export default function AdminScan() {
         console.log("QR scan error:", error);
       };
 
-        html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+        try {
+          html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+          console.log("QR scanner rendered successfully");
 
-        toast({
-          title: "Scanner Ready",
-          description: "Click 'Scan using camera directly' to start scanning",
-        });
-      }, 100);
+          toast({
+            title: "Scanner Ready",
+            description: "Click 'Scan using camera directly' to start scanning",
+          });
+        } catch (renderError) {
+          console.error("Scanner render error:", renderError);
+          toast({
+            title: "Scanner Error",
+            description: "Failed to initialize camera scanner. Please check camera permissions.",
+            variant: "destructive",
+          });
+          setIsScanning(false);
+        }
+      }, 200);
     } catch (error: any) {
       console.error("Scanner startup error:", error);
       toast({
@@ -193,6 +217,11 @@ export default function AdminScan() {
       if (element) {
         element.innerHTML = "";
       }
+      
+      toast({
+        title: "Scanner Stopped",
+        description: "QR scanner has been stopped",
+      });
     } catch (error) {
       console.log("Error stopping scanner:", error);
     }
@@ -246,11 +275,10 @@ export default function AdminScan() {
             <CardContent>
               <div className="space-y-4">
                 {/* QR Scanner */}
-                <div className="relative bg-gray-900 rounded-xl overflow-hidden aspect-square">
-                  {isScanning ? (
-                    <div id="qr-reader" className="w-full h-full"></div>
-                  ) : (
-                    <div className="flex items-center justify-center h-full">
+                <div className="relative bg-gray-900 rounded-xl overflow-hidden min-h-[400px]">
+                  <div id="qr-reader" className="w-full h-full min-h-[400px]"></div>
+                  {!isScanning && (
+                    <div className="absolute inset-0 flex items-center justify-center">
                       <div className="text-center text-gray-400">
                         <Camera className="mx-auto h-16 w-16 mb-4" />
                         <p data-testid="text-camera-placeholder">QR Scanner will appear here</p>
