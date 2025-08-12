@@ -1,0 +1,152 @@
+import { registrations, type Registration, type InsertRegistration } from "@shared/schema";
+import { db } from "./db";
+import { eq, desc, or, ilike, sql } from "drizzle-orm";
+
+export interface IStorage {
+  createRegistration(registration: InsertRegistration): Promise<Registration>;
+  getRegistration(id: string): Promise<Registration | undefined>;
+  getRegistrationByQrToken(token: string): Promise<Registration | undefined>;
+  getRegistrationByEmailAndPhone(email: string, phone: string): Promise<Registration | undefined>;
+  updateRegistrationPayment(id: string, updates: {
+    paymentStatus: string;
+    paymentGateway?: string;
+    paymentRef?: string;
+    ticketCode?: string;
+    qrToken?: string;
+    paidAt?: Date;
+  }): Promise<void>;
+  checkInRegistration(token: string): Promise<Registration | undefined>;
+  getAllRegistrations(filters?: {
+    paymentStatus?: string;
+    checkedIn?: boolean;
+    search?: string;
+  }): Promise<Registration[]>;
+  getRegistrationStats(): Promise<{
+    totalRegistrations: number;
+    paidRegistrations: number;
+    checkedIn: number;
+    revenue: number;
+  }>;
+}
+
+export class DatabaseStorage implements IStorage {
+  async createRegistration(insertRegistration: InsertRegistration): Promise<Registration> {
+    const [registration] = await db
+      .insert(registrations)
+      .values(insertRegistration)
+      .returning();
+    return registration;
+  }
+
+  async getRegistration(id: string): Promise<Registration | undefined> {
+    const [registration] = await db
+      .select()
+      .from(registrations)
+      .where(eq(registrations.id, id));
+    return registration || undefined;
+  }
+
+  async getRegistrationByQrToken(token: string): Promise<Registration | undefined> {
+    const [registration] = await db
+      .select()
+      .from(registrations)
+      .where(eq(registrations.qrToken, token));
+    return registration || undefined;
+  }
+
+  async getRegistrationByEmailAndPhone(email: string, phone: string): Promise<Registration | undefined> {
+    const [registration] = await db
+      .select()
+      .from(registrations)
+      .where(or(
+        eq(registrations.email, email),
+        eq(registrations.whatsapp, phone)
+      ));
+    return registration || undefined;
+  }
+
+  async updateRegistrationPayment(id: string, updates: {
+    paymentStatus: string;
+    paymentGateway?: string;
+    paymentRef?: string;
+    ticketCode?: string;
+    qrToken?: string;
+    paidAt?: Date;
+  }): Promise<void> {
+    await db
+      .update(registrations)
+      .set(updates)
+      .where(eq(registrations.id, id));
+  }
+
+  async checkInRegistration(token: string): Promise<Registration | undefined> {
+    const [registration] = await db
+      .update(registrations)
+      .set({ checkedInAt: new Date() })
+      .where(eq(registrations.qrToken, token))
+      .returning();
+    return registration || undefined;
+  }
+
+  async getAllRegistrations(filters?: {
+    paymentStatus?: string;
+    checkedIn?: boolean;
+    search?: string;
+  }): Promise<Registration[]> {
+    let query = db.select().from(registrations);
+    
+    if (filters?.paymentStatus) {
+      query = query.where(eq(registrations.paymentStatus, filters.paymentStatus));
+    }
+    
+    if (filters?.checkedIn !== undefined) {
+      if (filters.checkedIn) {
+        query = query.where(sql`${registrations.checkedInAt} IS NOT NULL`);
+      } else {
+        query = query.where(sql`${registrations.checkedInAt} IS NULL`);
+      }
+    }
+    
+    if (filters?.search) {
+      const searchTerm = `%${filters.search}%`;
+      query = query.where(or(
+        ilike(registrations.fullName, searchTerm),
+        ilike(registrations.email, searchTerm),
+        ilike(registrations.whatsapp, searchTerm)
+      ));
+    }
+
+    const results = await query.orderBy(desc(registrations.createdAt));
+    return results;
+  }
+
+  async getRegistrationStats(): Promise<{
+    totalRegistrations: number;
+    paidRegistrations: number;
+    checkedIn: number;
+    revenue: number;
+  }> {
+    const [totalResult] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(registrations);
+
+    const [paidResult] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(registrations)
+      .where(eq(registrations.paymentStatus, 'paid'));
+
+    const [checkedInResult] = await db
+      .select({ count: sql<number>`count(*)` })
+      .from(registrations)
+      .where(sql`${registrations.checkedInAt} IS NOT NULL`);
+
+    return {
+      totalRegistrations: totalResult.count,
+      paidRegistrations: paidResult.count,
+      checkedIn: checkedInResult.count,
+      revenue: paidResult.count * 299, // ₹299 per registration
+    };
+  }
+}
+
+export const storage = new DatabaseStorage();

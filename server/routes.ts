@@ -1,0 +1,375 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { insertRegistrationSchema } from "@shared/schema";
+import { ZodError } from "zod";
+import { nanoid } from "nanoid";
+import crypto from "crypto";
+import QRCode from "qrcode";
+import PDFDocument from "pdfkit";
+
+const PRICE_INR = 299;
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "change-me";
+const RAZORPAY_KEY_ID = process.env.RAZORPAY_KEY_ID || "rzp_test_xxx";
+const RAZORPAY_KEY_SECRET = process.env.RAZORPAY_KEY_SECRET || "xxx";
+const APP_URL = process.env.APP_URL || "http://localhost:5000";
+
+// Simple session store for admin authentication
+const adminSessions = new Set<string>();
+
+function generateTicketCode(): string {
+  return `IGN25-${nanoid(4).toUpperCase()}`;
+}
+
+function generateQrToken(): string {
+  return crypto.randomUUID();
+}
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  // Registration endpoint
+  app.post("/api/register", async (req, res) => {
+    try {
+      const validatedData = insertRegistrationSchema.parse(req.body);
+      
+      // Check for duplicate registration
+      const existing = await storage.getRegistrationByEmailAndPhone(
+        validatedData.email,
+        validatedData.whatsapp
+      );
+      
+      if (existing && existing.paymentStatus === "paid") {
+        return res.status(400).json({
+          message: "Registration already exists with this email or phone number"
+        });
+      }
+
+      // Create registration
+      const registration = await storage.createRegistration(validatedData);
+
+      // Create Razorpay order (mock implementation - in real app would use Razorpay SDK)
+      const orderId = `order_${nanoid()}`;
+      
+      res.json({
+        registrationId: registration.id,
+        orderId,
+        amount: PRICE_INR * 100, // Razorpay expects amount in paise
+        currency: "INR",
+        razorpayKeyId: RAZORPAY_KEY_ID,
+      });
+    } catch (error) {
+      if (error instanceof ZodError) {
+        return res.status(400).json({
+          message: "Validation error",
+          errors: error.errors
+        });
+      }
+      console.error("Registration error:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Payment webhook (Razorpay)
+  app.post("/api/webhooks/razorpay", async (req, res) => {
+    try {
+      // In real implementation, verify Razorpay signature here
+      const { order_id, payment_id, status } = req.body;
+      
+      if (status === "captured") {
+        // Find registration by order ID (you'd store this during order creation)
+        // For demo, we'll use a mock approach
+        const registrationId = req.body.notes?.registrationId;
+        
+        if (registrationId) {
+          const ticketCode = generateTicketCode();
+          const qrToken = generateQrToken();
+          
+          await storage.updateRegistrationPayment(registrationId, {
+            paymentStatus: "paid",
+            paymentGateway: "razorpay",
+            paymentRef: payment_id,
+            ticketCode,
+            qrToken,
+            paidAt: new Date(),
+          });
+        }
+      }
+      
+      res.json({ status: "ok" });
+    } catch (error) {
+      console.error("Webhook error:", error);
+      res.status(500).json({ message: "Webhook processing failed" });
+    }
+  });
+
+  // Mock payment success (for testing without actual Razorpay)
+  app.post("/api/mock-payment-success/:registrationId", async (req, res) => {
+    try {
+      const { registrationId } = req.params;
+      const ticketCode = generateTicketCode();
+      const qrToken = generateQrToken();
+      
+      await storage.updateRegistrationPayment(registrationId, {
+        paymentStatus: "paid",
+        paymentGateway: "razorpay",
+        paymentRef: `pay_${nanoid()}`,
+        ticketCode,
+        qrToken,
+        paidAt: new Date(),
+      });
+      
+      res.json({ success: true, ticketCode, qrToken });
+    } catch (error) {
+      console.error("Mock payment error:", error);
+      res.status(500).json({ message: "Payment processing failed" });
+    }
+  });
+
+  // Get registration details
+  app.get("/api/registration/:id", async (req, res) => {
+    try {
+      const registration = await storage.getRegistration(req.params.id);
+      if (!registration) {
+        return res.status(404).json({ message: "Registration not found" });
+      }
+      res.json(registration);
+    } catch (error) {
+      console.error("Get registration error:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // QR code validation
+  app.get("/api/validate", async (req, res) => {
+    try {
+      const { token } = req.query;
+      if (!token) {
+        return res.status(400).json({ message: "Token required" });
+      }
+      
+      const registration = await storage.getRegistrationByQrToken(token as string);
+      if (!registration) {
+        return res.status(404).json({ message: "Invalid token" });
+      }
+      
+      res.json({
+        valid: true,
+        name: registration.fullName,
+        ticketCode: registration.ticketCode,
+        checkedIn: !!registration.checkedInAt,
+      });
+    } catch (error) {
+      console.error("QR validation error:", error);
+      res.status(500).json({ message: "Validation failed" });
+    }
+  });
+
+  // Admin login
+  app.post("/api/admin/login", async (req, res) => {
+    try {
+      const { password } = req.body;
+      if (password !== ADMIN_PASSWORD) {
+        return res.status(401).json({ message: "Invalid password" });
+      }
+      
+      const sessionId = crypto.randomUUID();
+      adminSessions.add(sessionId);
+      
+      res.cookie("adminSession", sessionId, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        maxAge: 24 * 60 * 60 * 1000, // 24 hours
+      });
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Admin login error:", error);
+      res.status(500).json({ message: "Login failed" });
+    }
+  });
+
+  // Admin middleware
+  const requireAdmin = (req: any, res: any, next: any) => {
+    const sessionId = req.cookies?.adminSession;
+    if (!sessionId || !adminSessions.has(sessionId)) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+    next();
+  };
+
+  // Admin dashboard data
+  app.get("/api/admin/dashboard", requireAdmin, async (req, res) => {
+    try {
+      const stats = await storage.getRegistrationStats();
+      const registrations = await storage.getAllRegistrations({
+        paymentStatus: req.query.paymentStatus as string,
+        checkedIn: req.query.checkedIn === "true" ? true : req.query.checkedIn === "false" ? false : undefined,
+        search: req.query.search as string,
+      });
+      
+      res.json({ stats, registrations });
+    } catch (error) {
+      console.error("Admin dashboard error:", error);
+      res.status(500).json({ message: "Dashboard data fetch failed" });
+    }
+  });
+
+  // Check-in endpoint
+  app.post("/api/checkin", requireAdmin, async (req, res) => {
+    try {
+      const { token } = req.query;
+      if (!token) {
+        return res.status(400).json({ message: "Token required" });
+      }
+      
+      const registration = await storage.checkInRegistration(token as string);
+      if (!registration) {
+        return res.status(404).json({ message: "Registration not found" });
+      }
+      
+      res.json({
+        success: true,
+        name: registration.fullName,
+        ticketCode: registration.ticketCode,
+      });
+    } catch (error) {
+      console.error("Check-in error:", error);
+      res.status(500).json({ message: "Check-in failed" });
+    }
+  });
+
+  // Individual badge PDF
+  app.get("/api/badge/:id", async (req, res) => {
+    try {
+      const registration = await storage.getRegistration(req.params.id);
+      if (!registration || registration.paymentStatus !== "paid") {
+        return res.status(404).json({ message: "Registration not found or not paid" });
+      }
+
+      // Generate QR code
+      const qrCodeUrl = `${APP_URL}/api/validate?token=${registration.qrToken}`;
+      const qrCodeDataUrl = await QRCode.toDataURL(qrCodeUrl);
+
+      // Create PDF
+      const doc = new PDFDocument({ size: [252, 396] }); // 3.5" x 5.5" at 72 DPI
+      
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", `attachment; filename="badge-${registration.ticketCode}.pdf"`);
+      
+      doc.pipe(res);
+
+      // Badge design
+      doc.roundedRect(10, 10, 232, 376, 10).stroke();
+      
+      // Event title
+      doc.fontSize(20).font("Helvetica-Bold").text("IGNITE", 20, 30, { align: "center" });
+      doc.fontSize(14).text("Youth Conclave", 20, 55, { align: "center" });
+      
+      // Participant name
+      doc.fontSize(18).font("Helvetica-Bold").text(registration.fullName, 20, 100, { align: "center" });
+      
+      // JITO info
+      doc.fontSize(12).font("Helvetica").text("JITO Bangalore North", 20, 140, { align: "center" });
+      doc.text(registration.jitoMemberStatus, 20, 160, { align: "center" });
+      
+      // QR Code (bottom right)
+      const qrCodeBuffer = Buffer.from(qrCodeDataUrl.split(",")[1], "base64");
+      doc.image(qrCodeBuffer, 162, 280, { width: 80, height: 80 });
+      
+      // Ticket code
+      doc.fontSize(10).text(registration.ticketCode || "", 20, 370, { align: "center" });
+      
+      doc.end();
+    } catch (error) {
+      console.error("Badge generation error:", error);
+      res.status(500).json({ message: "Badge generation failed" });
+    }
+  });
+
+  // Bulk badges PDF
+  app.get("/api/badges.pdf", requireAdmin, async (req, res) => {
+    try {
+      const registrations = await storage.getAllRegistrations({ paymentStatus: "paid" });
+      
+      if (registrations.length === 0) {
+        return res.status(404).json({ message: "No paid registrations found" });
+      }
+
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", "attachment; filename=\"all-badges.pdf\"");
+
+      const doc = new PDFDocument({ size: [252, 396] });
+      doc.pipe(res);
+
+      for (let i = 0; i < registrations.length; i++) {
+        const registration = registrations[i];
+        
+        if (i > 0) doc.addPage();
+
+        // Generate QR code for each registration
+        const qrCodeUrl = `${APP_URL}/api/validate?token=${registration.qrToken}`;
+        const qrCodeDataUrl = await QRCode.toDataURL(qrCodeUrl);
+
+        // Badge design (same as individual)
+        doc.roundedRect(10, 10, 232, 376, 10).stroke();
+        doc.fontSize(20).font("Helvetica-Bold").text("IGNITE", 20, 30, { align: "center" });
+        doc.fontSize(14).text("Youth Conclave", 20, 55, { align: "center" });
+        doc.fontSize(18).font("Helvetica-Bold").text(registration.fullName, 20, 100, { align: "center" });
+        doc.fontSize(12).font("Helvetica").text("JITO Bangalore North", 20, 140, { align: "center" });
+        doc.text(registration.jitoMemberStatus, 20, 160, { align: "center" });
+        
+        const qrCodeBuffer = Buffer.from(qrCodeDataUrl.split(",")[1], "base64");
+        doc.image(qrCodeBuffer, 162, 280, { width: 80, height: 80 });
+        doc.fontSize(10).text(registration.ticketCode || "", 20, 370, { align: "center" });
+      }
+
+      doc.end();
+    } catch (error) {
+      console.error("Bulk badge generation error:", error);
+      res.status(500).json({ message: "Bulk badge generation failed" });
+    }
+  });
+
+  // CSV export
+  app.get("/api/export/csv", requireAdmin, async (req, res) => {
+    try {
+      const registrations = await storage.getAllRegistrations();
+      
+      const csvHeader = "Name,Age,Gender,WhatsApp,Email,JITO Status,Occupation,Payment Status,Paid At,Checked In At,Ticket Code\n";
+      const csvRows = registrations.map(reg => {
+        return [
+          reg.fullName,
+          reg.age,
+          reg.gender,
+          reg.whatsapp,
+          reg.email,
+          reg.jitoMemberStatus,
+          reg.occupation,
+          reg.paymentStatus,
+          reg.paidAt?.toISOString() || "",
+          reg.checkedInAt?.toISOString() || "",
+          reg.ticketCode || ""
+        ].map(field => `"${field}"`).join(",");
+      }).join("\n");
+
+      res.setHeader("Content-Type", "text/csv");
+      res.setHeader("Content-Disposition", "attachment; filename=\"registrations.csv\"");
+      res.send(csvHeader + csvRows);
+    } catch (error) {
+      console.error("CSV export error:", error);
+      res.status(500).json({ message: "CSV export failed" });
+    }
+  });
+
+  // Admin logout
+  app.post("/api/admin/logout", (req, res) => {
+    const sessionId = req.cookies?.adminSession;
+    if (sessionId) {
+      adminSessions.delete(sessionId);
+    }
+    res.clearCookie("adminSession");
+    res.json({ success: true });
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}

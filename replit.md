@@ -1,0 +1,82 @@
+# Overview
+
+This is a full-stack event landing and booking application for "Ignite – Youth Conclave (JITO Bangalore North)". The app provides a modern, youth-focused landing page where users can register for the event, make payments, receive auto-generated tickets with QR codes, and includes admin functionality for managing registrations, bulk downloading badge PDFs, and scanning QR codes for check-ins.
+
+The application features a vibrant, poster-style design with neon gradients and geometric elements targeting a youthful demographic. It includes comprehensive registration management, payment processing, PDF badge generation, and QR code-based check-in functionality.
+
+# User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+# System Architecture
+
+## Frontend Architecture
+- **Framework**: React with TypeScript using Vite as the build tool
+- **Routing**: Wouter for client-side routing (lightweight alternative to React Router)
+- **State Management**: TanStack Query (React Query) for server state management
+- **UI Components**: Radix UI primitives with shadcn/ui component library
+- **Styling**: Tailwind CSS with custom CSS variables for theming
+- **Forms**: React Hook Form with Zod validation for type-safe form handling
+
+## Backend Architecture
+- **Framework**: Express.js with TypeScript
+- **Database ORM**: Drizzle ORM for type-safe database operations
+- **API Design**: RESTful API with organized route handlers
+- **Session Management**: Simple in-memory session store for admin authentication
+- **File Generation**: PDFKit for badge PDF generation, qrcode library for QR code creation
+
+## Database Design
+- **Primary Entity**: `registrations` table containing user information, payment status, and event-specific data
+- **Key Fields**: Personal details (name, age, gender), contact info (email, WhatsApp), JITO membership status, occupation, motivations, accommodation needs
+- **Unique Identifiers**: `ticketCode` for human-readable tickets, `qrToken` for secure QR operations
+- **Payment Tracking**: Status tracking (pending/paid/failed/refunded), gateway information, payment references
+- **Event Management**: Check-in timestamps, creation and payment dates
+
+## Authentication & Authorization
+- **Admin Authentication**: Password-based authentication with session management
+- **Security Model**: Simple admin/user distinction - no complex role-based access control
+- **Session Storage**: In-memory session store (suitable for single-instance deployment)
+
+## Payment Integration
+- **Primary Gateway**: Razorpay (test mode) for Indian market
+- **Fallback Option**: Stripe integration behind feature flag
+- **Payment Flow**: Create order → redirect to gateway → webhook/callback verification → status update
+
+## File Generation & QR Codes
+- **PDF Generation**: PDFKit for creating event badges with embedded QR codes
+- **QR Code Creation**: `qrcode` library generating PNG/SVG formats
+- **QR Scanner**: HTML5 QR code scanning for browser-based check-ins
+- **Badge Design**: Multi-page PDF support with vector text and embedded graphics
+
+## Development & Build Setup
+- **Development Server**: Vite dev server with hot module replacement
+- **Build Process**: Vite for frontend bundling, esbuild for backend compilation
+- **Type Safety**: Shared schema definitions between frontend and backend
+- **Path Aliases**: Configured for clean imports (@/, @shared/, @assets/)
+
+# External Dependencies
+
+## Database
+- **Neon Serverless PostgreSQL**: Cloud-hosted PostgreSQL with serverless scaling
+- **Connection**: WebSocket-based connection pooling via @neondatabase/serverless
+
+## Payment Gateways
+- **Razorpay**: Primary payment processor for Indian market (test environment)
+- **Stripe**: Alternative payment processor with feature flag control (test environment)
+
+## UI Component Libraries
+- **Radix UI**: Comprehensive set of unstyled, accessible UI primitives
+- **shadcn/ui**: Pre-styled components built on Radix UI with Tailwind CSS
+- **Lucide React**: Icon library for consistent iconography
+
+## Development Tools
+- **Replit Integration**: Development environment integration with runtime error overlay
+- **Vite Plugins**: React plugin, runtime error modal, and Replit-specific tooling
+
+## Font Services
+- **Google Fonts**: Inter font family for modern typography
+- **Font Loading**: Preconnect optimization for performance
+
+## Email (Optional/Scaffolded)
+- **Nodemailer**: Email sending capability with JSON transport for development
+- **HTML Rendering**: Email templates using the same branding and styling system

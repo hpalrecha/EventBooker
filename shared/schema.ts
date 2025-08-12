@@ -1,0 +1,49 @@
+import { sql } from "drizzle-orm";
+import { pgTable, text, varchar, integer, boolean, timestamp, jsonb } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod";
+
+export const registrations = pgTable("registrations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  fullName: text("full_name").notNull(),
+  age: integer("age").notNull(),
+  gender: text("gender").notNull(), // "Male" | "Female" | "Other"
+  whatsapp: text("whatsapp").notNull(), // E.164 format
+  email: text("email").notNull(),
+  jitoMemberStatus: text("jito_member_status").notNull(),
+  jitoChapter: text("jito_chapter"),
+  occupation: text("occupation").notNull(),
+  occupationOther: text("occupation_other"),
+  motivations: jsonb("motivations").$type<string[]>().notNull(),
+  accommodation: boolean("accommodation").notNull(),
+  paymentStatus: text("payment_status").notNull().default("pending"), // "pending" | "paid" | "failed" | "refunded"
+  paymentGateway: text("payment_gateway"), // "razorpay" | "stripe"
+  paymentRef: text("payment_ref"), // order/charge id
+  ticketCode: text("ticket_code").unique(), // short human code e.g., IGN25-7DF4
+  qrToken: text("qr_token").unique(), // opaque UUID used in QR
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  paidAt: timestamp("paid_at"),
+  checkedInAt: timestamp("checked_in_at"),
+});
+
+export const insertRegistrationSchema = createInsertSchema(registrations, {
+  age: z.number().min(13).max(35),
+  email: z.string().email(),
+  whatsapp: z.string().regex(/^\+[1-9]\d{1,14}$/, "Invalid phone number format"),
+  motivations: z.array(z.string()).min(1, "Select at least one motivation"),
+}).pick({
+  fullName: true,
+  age: true,
+  gender: true,
+  whatsapp: true,
+  email: true,
+  jitoMemberStatus: true,
+  jitoChapter: true,
+  occupation: true,
+  occupationOther: true,
+  motivations: true,
+  accommodation: true,
+});
+
+export type InsertRegistration = z.infer<typeof insertRegistrationSchema>;
+export type Registration = typeof registrations.$inferSelect;
