@@ -1,6 +1,6 @@
 import { registrations, type Registration, type InsertRegistration } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, or, ilike, sql } from "drizzle-orm";
+import { eq, desc, or, ilike, sql, and } from "drizzle-orm";
 
 export interface IStorage {
   createRegistration(registration: InsertRegistration): Promise<Registration>;
@@ -93,27 +93,37 @@ export class DatabaseStorage implements IStorage {
     checkedIn?: boolean;
     search?: string;
   }): Promise<Registration[]> {
-    let query = db.select().from(registrations);
+    let whereConditions: any[] = [];
     
     if (filters?.paymentStatus) {
-      query = query.where(eq(registrations.paymentStatus, filters.paymentStatus));
+      whereConditions.push(eq(registrations.paymentStatus, filters.paymentStatus));
     }
     
     if (filters?.checkedIn !== undefined) {
       if (filters.checkedIn) {
-        query = query.where(sql`${registrations.checkedInAt} IS NOT NULL`);
+        whereConditions.push(sql`${registrations.checkedInAt} IS NOT NULL`);
       } else {
-        query = query.where(sql`${registrations.checkedInAt} IS NULL`);
+        whereConditions.push(sql`${registrations.checkedInAt} IS NULL`);
       }
     }
     
     if (filters?.search) {
       const searchTerm = `%${filters.search}%`;
-      query = query.where(or(
+      whereConditions.push(or(
         ilike(registrations.fullName, searchTerm),
         ilike(registrations.email, searchTerm),
         ilike(registrations.whatsapp, searchTerm)
       ));
+    }
+
+    let query = db.select().from(registrations);
+    
+    if (whereConditions.length > 0) {
+      if (whereConditions.length === 1) {
+        query = query.where(whereConditions[0]);
+      } else {
+        query = query.where(and(...whereConditions));
+      }
     }
 
     const results = await query.orderBy(desc(registrations.createdAt));

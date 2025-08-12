@@ -314,7 +314,7 @@ export default function Admin() {
                         {getPaymentStatusBadge(registration.paymentStatus)}
                         {registration.paidAt && (
                           <div className="text-xs text-gray-500 mt-1" data-testid={`paid-date-${registration.id}`}>
-                            {formatDate(registration.paidAt)}
+                            {formatDate(registration.paidAt?.toString() || null)}
                           </div>
                         )}
                       </TableCell>
@@ -325,7 +325,7 @@ export default function Admin() {
                               Checked In
                             </Badge>
                             <div className="text-xs text-gray-500 mt-1" data-testid={`checkin-date-${registration.id}`}>
-                              {formatDate(registration.checkedInAt)}
+                              {formatDate(registration.checkedInAt?.toString() || null)}
                             </div>
                           </div>
                         ) : (
