@@ -509,11 +509,11 @@ export default function RegistrationForm({ onSuccess }: RegistrationFormProps) {
             )}
 
             {/* Submit Button */}
-            <div className="text-center pt-6">
+            <div className="text-center pt-8 pb-4">
               <Button
                 type="submit"
                 disabled={registerMutation.isPending}
-                className="bg-gradient-to-r from-neon-pink to-neon-orange text-white px-12 py-4 rounded-2xl text-xl font-bold hover:shadow-neon-pink hover:scale-105 transition-all duration-300 neon-text h-auto"
+                className="brutal-button w-full md:w-auto text-2xl py-6 px-16"
                 data-testid="button-register-submit"
               >
                 {registerMutation.isPending ? (
@@ -524,12 +524,12 @@ export default function RegistrationForm({ onSuccess }: RegistrationFormProps) {
                 ) : (
                   <>
                     <CreditCard className="mr-2 h-5 w-5" />
-                    Register & Pay ₹299
+                    Register Now (Test Mode)
                   </>
                 )}
               </Button>
               <p className="text-sm text-gray-500 mt-3" data-testid="text-payment-info">
-                Secure payment via Razorpay • Get instant ticket
+                Test mode - No payment required • Get instant ticket
               </p>
             </div>
           </form>
