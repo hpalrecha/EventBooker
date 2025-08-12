@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>QR Code Test Generator</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+</head>
+<body>
+    <h1>QR Code Test Generator</h1>
+    <p>Generate test QR codes for the event check-in system</p>
+    
+    <div>
+        <label>Token: </label>
+        <input type="text" id="tokenInput" value="test-token-123" />
+        <button onclick="generateQR()">Generate QR Code</button>
+    </div>
+    
+    <div style="margin-top: 20px;">
+        <canvas id="qrCanvas"></canvas>
+    </div>
+    
+    <div style="margin-top: 20px;">
+        <h3>Test URLs:</h3>
+        <ul>
+            <li>Format 1: <span id="url1"></span></li>
+            <li>Format 2: <span id="url2"></span></li>
+            <li>Format 3: <span id="url3"></span></li>
+        </ul>
+    </div>
+
+    <script>
+        function generateQR() {
+            const token = document.getElementById('tokenInput').value;
+            const baseUrl = window.location.origin;
+            
+            // Different URL formats to test
+            const url1 = `${baseUrl}/scan?token=${token}`;
+            const url2 = `${baseUrl}/scan/${token}`;
+            const url3 = `qr_token:${token}`;
+            
+            document.getElementById('url1').textContent = url1;
+            document.getElementById('url2').textContent = url2;
+            document.getElementById('url3').textContent = url3;
+            
+            // Generate QR code (using first format)
+            QRCode.toCanvas(document.getElementById('qrCanvas'), url1, function (error) {
+                if (error) console.error(error);
+                console.log('QR code generated successfully!');
+            });
+        }
+        
+        // Generate initial QR code
+        generateQR();
+    </script>
+</body>
+</html>

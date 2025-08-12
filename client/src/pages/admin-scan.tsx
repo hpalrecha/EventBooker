@@ -90,6 +90,20 @@ export default function AdminScan() {
       setIsScanning(true);
       setLastScanResult(null);
 
+      // Check if camera permissions are available
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error("Camera access is not supported in this browser");
+      }
+
+      // Request camera permission first
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        // Stop the stream immediately as html5-qrcode will handle it
+        stream.getTracks().forEach(track => track.stop());
+      } catch (permissionError) {
+        throw new Error("Camera permission denied. Please allow camera access and try again.");
+      }
+
       const html5QrcodeScanner = new Html5QrcodeScanner(
         "qr-reader",
         { 
@@ -99,30 +113,57 @@ export default function AdminScan() {
           showTorchButtonIfSupported: true,
           showZoomSliderIfSupported: true,
           defaultZoomValueIfSupported: 2,
+          rememberLastUsedCamera: true
         },
         false
       );
 
       const onScanSuccess = (decodedText: string) => {
-        // Extract token from QR code URL
-        const urlMatch = decodedText.match(/token=([^&]+)/);
-        if (urlMatch) {
-          const token = urlMatch[1];
+        console.log("QR Code scanned:", decodedText);
+        
+        // Extract token from QR code URL (handles various URL formats)
+        let token = null;
+        
+        // Try different patterns for token extraction
+        const patterns = [
+          /token=([^&]+)/,           // ?token=abc
+          /\/scan\/([^\/\?]+)/,      // /scan/abc
+          /qr[_-]?token[=:]([^&\s]+)/i  // qr_token= or qrtoken:
+        ];
+        
+        for (const pattern of patterns) {
+          const match = decodedText.match(pattern);
+          if (match) {
+            token = match[1];
+            break;
+          }
+        }
+        
+        // If no token pattern found, check if the entire string is a token (fallback)
+        if (!token && decodedText.length > 10 && decodedText.length < 100) {
+          token = decodedText;
+        }
+        
+        if (token) {
+          console.log("Extracted token:", token);
           checkinMutation.mutate(token);
           html5QrcodeScanner.clear();
           setIsScanning(false);
         } else {
           toast({
             title: "Invalid QR Code",
-            description: "This QR code is not from a valid event ticket",
+            description: "This QR code is not from a valid event ticket. Scanned: " + decodedText.substring(0, 50),
             variant: "destructive",
           });
         }
       };
 
       const onScanFailure = (error: string) => {
-        // Ignore scan failures - they happen constantly while scanning
-        console.log("QR scan attempt:", error);
+        // Ignore frequent scan failures during continuous scanning
+        if (error.includes("No QR code found") || error.includes("QR code parse error")) {
+          return;
+        }
+        console.log("QR scan error:", error);
       };
 
       html5QrcodeScanner.render(onScanSuccess, onScanFailure);
@@ -131,10 +172,11 @@ export default function AdminScan() {
         title: "Scanner Started",
         description: "Point the camera at a QR code on the event ticket",
       });
-    } catch (error) {
+    } catch (error: any) {
+      console.error("Scanner startup error:", error);
       toast({
         title: "Scanner Error",
-        description: "Could not start QR scanner. Please check camera permissions.",
+        description: error.message || "Could not start QR scanner. Please check camera permissions.",
         variant: "destructive",
       });
       setIsScanning(false);
@@ -248,6 +290,8 @@ export default function AdminScan() {
                   <AlertDescription>
                     <strong>How to use:</strong> Point your camera at the QR code on event tickets. 
                     The scanner will automatically detect and process valid QR codes for check-in.
+                    <br />
+                    <strong>Note:</strong> Make sure to allow camera permissions when prompted by your browser.
                   </AlertDescription>
                 </Alert>
               </div>
