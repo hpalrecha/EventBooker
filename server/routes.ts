@@ -214,6 +214,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Admin middleware
   const requireAdmin = (req: any, res: any, next: any) => {
     const sessionId = req.cookies?.adminSession;
+    console.log("Admin auth check:", { sessionId, hasSession: sessionId ? adminSessions.has(sessionId) : false, totalSessions: adminSessions.size });
     if (!sessionId || !adminSessions.has(sessionId)) {
       return res.status(401).json({ message: "Unauthorized" });
     }

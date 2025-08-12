@@ -41,11 +41,17 @@ export default function Admin() {
   const { toast } = useToast();
 
   const { data, isLoading, refetch } = useQuery<DashboardData>({
-    queryKey: ['/api/admin/dashboard', { 
-      search: searchTerm, 
-      paymentStatus: paymentFilter === 'all' ? undefined : paymentFilter,
-      checkedIn: checkinFilter === 'all' ? undefined : checkinFilter === 'true'
-    }],
+    queryKey: ['admin-dashboard', searchTerm, paymentFilter, checkinFilter],
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      if (searchTerm) params.append('search', searchTerm);
+      if (paymentFilter !== 'all') params.append('paymentStatus', paymentFilter);
+      if (checkinFilter !== 'all') params.append('checkedIn', checkinFilter === 'true' ? 'true' : 'false');
+      
+      const url = `/api/admin/dashboard${params.toString() ? '?' + params.toString() : ''}`;
+      const response = await apiRequest('GET', url);
+      return response.json();
+    },
   });
 
   const logoutMutation = useMutation({
