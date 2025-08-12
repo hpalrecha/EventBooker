@@ -69,8 +69,9 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center">
-              <div className="text-2xl font-black text-bright-blue">
+              <div className="text-2xl font-black text-bright-blue relative">
                 IGNITE
+                <div className="color-strip absolute -bottom-1 left-0 right-0"></div>
               </div>
             </div>
             <div className="hidden md:flex items-center space-x-8">
@@ -94,8 +95,9 @@ export default function Home() {
         <div className="relative z-10 text-center max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Main Title */}
           <h1 className="text-6xl sm:text-7xl md:text-8xl lg:text-9xl text-display mb-6" data-testid="hero-title">
-            <span className="block text-bright-blue">
+            <span className="block text-bright-blue relative">
               IGNITE
+              <div className="color-strip absolute -bottom-2 left-0 right-0 rounded-full"></div>
             </span>
             <span className="block text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-gray-800 text-bold mt-2">
               Youth Conclave
@@ -141,10 +143,11 @@ export default function Home() {
           <div className="space-y-4">
             <Button 
               onClick={scrollToRegister}
-              className="bg-bright-pink text-white px-12 py-4 rounded-2xl text-xl font-black hover:shadow-bold hover:scale-105 transition-all duration-300 h-auto"
+              className="bg-bright-pink text-white px-12 py-4 rounded-2xl text-xl font-black hover:shadow-bold hover:scale-105 transition-all duration-300 h-auto relative overflow-hidden"
               data-testid="button-register-cta"
             >
               Register Now - ₹299
+              <div className="color-strip absolute bottom-0 left-0 right-0"></div>
             </Button>
             <p className="text-sm text-gray-500" data-testid="text-limited-seats">Limited seats available • Early bird pricing</p>
           </div>
@@ -157,8 +160,9 @@ export default function Home() {
         
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center mb-16">
-            <h2 className="text-5xl md:text-6xl text-display text-bright-blue mb-6" data-testid="heading-why-attend">
+            <h2 className="text-5xl md:text-6xl text-display text-bright-blue mb-6 relative" data-testid="heading-why-attend">
               Why Attend?
+              <div className="color-strip absolute -bottom-1 left-0 right-0 rounded-full"></div>
             </h2>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto" data-testid="text-why-attend-description">
               Join hundreds of young entrepreneurs and professionals for a day of learning, networking, and inspiration.
@@ -166,44 +170,52 @@ export default function Home() {
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            <Card className="group bg-white rounded-3xl shadow-bright hover:shadow-bold transition-all duration-500 border-2 border-bright-blue/20 card-hover">
+            <Card className="group bg-white rounded-3xl shadow-bright hover:shadow-bold transition-all duration-500 border-2 border-bright-blue/20 card-hover relative overflow-hidden">
               <CardContent className="p-8 text-center">
-                <div className="w-16 h-16 bg-bright-blue rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 mx-auto">
+                <div className="w-16 h-16 bg-bright-blue rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 mx-auto relative">
                   <Users className="text-white text-2xl" />
+                  <div className="absolute -bottom-1 left-0 right-0 h-1 bg-bright-pink"></div>
                 </div>
                 <h3 className="text-2xl text-bold text-gray-800 mb-4" data-testid="card-speakers-title">10+ Speakers</h3>
                 <p className="text-gray-600 leading-relaxed" data-testid="card-speakers-description">Industry leaders and successful entrepreneurs sharing their journey and insights.</p>
               </CardContent>
+              <div className="color-strip absolute bottom-0 left-0 right-0"></div>
             </Card>
             
-            <Card className="group bg-white rounded-3xl shadow-bright hover:shadow-bold transition-all duration-500 border-2 border-bright-pink/20 card-hover">
+            <Card className="group bg-white rounded-3xl shadow-bright hover:shadow-bold transition-all duration-500 border-2 border-bright-pink/20 card-hover relative overflow-hidden">
               <CardContent className="p-8 text-center">
-                <div className="w-16 h-16 bg-bright-pink rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 mx-auto">
+                <div className="w-16 h-16 bg-bright-pink rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 mx-auto relative">
                   <Zap className="text-white text-2xl" />
+                  <div className="absolute -bottom-1 left-0 right-0 h-1 bg-bright-green"></div>
                 </div>
                 <h3 className="text-2xl text-bold text-gray-800 mb-4" data-testid="card-sessions-title">Power-Packed Sessions</h3>
                 <p className="text-gray-600 leading-relaxed" data-testid="card-sessions-description">Interactive workshops and sessions designed to accelerate your personal and professional growth.</p>
               </CardContent>
+              <div className="color-strip absolute bottom-0 left-0 right-0"></div>
             </Card>
             
-            <Card className="group bg-white rounded-3xl shadow-bright hover:shadow-bold transition-all duration-500 border-2 border-bright-green/20 card-hover">
+            <Card className="group bg-white rounded-3xl shadow-bright hover:shadow-bold transition-all duration-500 border-2 border-bright-green/20 card-hover relative overflow-hidden">
               <CardContent className="p-8 text-center">
-                <div className="w-16 h-16 bg-bright-green rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 mx-auto">
+                <div className="w-16 h-16 bg-bright-green rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 mx-auto relative">
                   <Network className="text-white text-2xl" />
+                  <div className="absolute -bottom-1 left-0 right-0 h-1 bg-bright-orange"></div>
                 </div>
                 <h3 className="text-2xl text-bold text-gray-800 mb-4" data-testid="card-network-title">Network with the Best</h3>
                 <p className="text-gray-600 leading-relaxed" data-testid="card-network-description">Connect with like-minded individuals and build meaningful relationships that last.</p>
               </CardContent>
+              <div className="color-strip absolute bottom-0 left-0 right-0"></div>
             </Card>
             
-            <Card className="group bg-white rounded-3xl shadow-bright hover:shadow-bold transition-all duration-500 border-2 border-bright-orange/20 card-hover">
+            <Card className="group bg-white rounded-3xl shadow-bright hover:shadow-bold transition-all duration-500 border-2 border-bright-orange/20 card-hover relative overflow-hidden">
               <CardContent className="p-8 text-center">
-                <div className="w-16 h-16 bg-bright-orange rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 mx-auto">
+                <div className="w-16 h-16 bg-bright-orange rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 mx-auto relative">
                   <PartyPopper className="text-white text-2xl" />
+                  <div className="absolute -bottom-1 left-0 right-0 h-1 bg-bright-purple"></div>
                 </div>
                 <h3 className="text-2xl text-bold text-gray-800 mb-4" data-testid="card-gala-title">Gala Evening</h3>
                 <p className="text-gray-600 leading-relaxed" data-testid="card-gala-description">End the day with entertainment, dinner, and celebration with fellow attendees.</p>
               </CardContent>
+              <div className="color-strip absolute bottom-0 left-0 right-0"></div>
             </Card>
           </div>
         </div>
@@ -215,8 +227,9 @@ export default function Home() {
         
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center mb-16">
-            <h2 className="text-5xl md:text-6xl text-display text-bright-green mb-6" data-testid="heading-speakers">
+            <h2 className="text-5xl md:text-6xl text-display text-bright-green mb-6 relative" data-testid="heading-speakers">
               Featured Speakers
+              <div className="color-strip absolute -bottom-1 left-0 right-0 rounded-full"></div>
             </h2>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto" data-testid="text-speakers-description">
               Learn from industry pioneers who have built successful ventures and transformed lives.
@@ -270,8 +283,9 @@ export default function Home() {
         
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center mb-16">
-            <h2 className="text-5xl md:text-6xl text-display text-bright-pink mb-6" data-testid="heading-register">
+            <h2 className="text-5xl md:text-6xl text-display text-bright-pink mb-6 relative" data-testid="heading-register">
               Register Now
+              <div className="color-strip absolute -bottom-1 left-0 right-0 rounded-full"></div>
             </h2>
             <p className="text-xl text-gray-600" data-testid="text-register-description">
               Secure your spot at Bangalore's most exciting youth event
@@ -288,8 +302,9 @@ export default function Home() {
         
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center mb-16">
-            <h2 className="text-5xl md:text-6xl text-display text-bright-purple mb-6" data-testid="heading-venue">
+            <h2 className="text-5xl md:text-6xl text-display text-bright-purple mb-6 relative" data-testid="heading-venue">
               Venue
+              <div className="color-strip absolute -bottom-1 left-0 right-0 rounded-full"></div>
             </h2>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto" data-testid="text-venue-description">
               Join us at one of Bangalore's most prestigious venues
@@ -350,8 +365,9 @@ export default function Home() {
         
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center mb-16">
-            <h2 className="text-5xl md:text-6xl text-display text-bright-orange mb-6" data-testid="heading-faq">
+            <h2 className="text-5xl md:text-6xl text-display text-bright-orange mb-6 relative" data-testid="heading-faq">
               FAQ
+              <div className="color-strip absolute -bottom-1 left-0 right-0 rounded-full"></div>
             </h2>
             <p className="text-xl text-gray-600" data-testid="text-faq-description">
               Everything you need to know about the event
@@ -413,8 +429,9 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div>
-              <div className="text-3xl font-black text-bright-blue mb-4" data-testid="footer-logo">
+              <div className="text-3xl font-black text-bright-blue mb-4 relative" data-testid="footer-logo">
                 IGNITE
+                <div className="color-strip absolute -bottom-1 left-0 right-0"></div>
               </div>
               <p className="text-gray-400 mb-6" data-testid="footer-tagline">
                 Join Bangalore's most exciting youth conclave and ignite your entrepreneurial journey.

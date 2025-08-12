@@ -51,6 +51,12 @@
   --bright-yellow: hsl(50, 100%, 55%);
   --bright-red: hsl(0, 100%, 60%);
   
+  /* Multi-color combinations */
+  --color-mix-1: var(--bright-blue);
+  --color-mix-2: var(--bright-pink);
+  --color-mix-3: var(--bright-green);
+  --color-mix-4: var(--bright-orange);
+  
   /* Shadows and effects */
   --shadow-bright: 0 8px 32px rgba(0, 0, 0, 0.12);
   --shadow-bold: 0 12px 48px rgba(0, 0, 0, 0.15);
@@ -97,6 +103,48 @@
     line-height: 0.9;
     letter-spacing: -0.025em;
   }
+  
+  .color-strip {
+    background: linear-gradient(to right, 
+      var(--bright-blue) 0%, 
+      var(--bright-blue) 25%, 
+      var(--bright-pink) 25%, 
+      var(--bright-pink) 50%, 
+      var(--bright-green) 50%, 
+      var(--bright-green) 75%, 
+      var(--bright-orange) 75%, 
+      var(--bright-orange) 100%);
+    height: 4px;
+  }
+  
+  .color-blocks {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2px;
+  }
+  
+  .color-mosaic {
+    background-image: 
+      repeating-linear-gradient(
+        45deg,
+        var(--bright-blue) 0px,
+        var(--bright-blue) 10px,
+        var(--bright-pink) 10px,
+        var(--bright-pink) 20px,
+        var(--bright-green) 20px,
+        var(--bright-green) 30px,
+        var(--bright-orange) 30px,
+        var(--bright-orange) 40px
+      );
+    opacity: 0.1;
+  }
+  
+  .block-blue { background: var(--bright-blue); }
+  .block-pink { background: var(--bright-pink); }
+  .block-green { background: var(--bright-green); }
+  .block-orange { background: var(--bright-orange); }
+  .block-purple { background: var(--bright-purple); }
+  .block-yellow { background: var(--bright-yellow); }
 }
 
 @keyframes float {
