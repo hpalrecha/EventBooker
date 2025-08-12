@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -37,6 +37,28 @@ export default function Home() {
   const toggleFaq = (index: number) => {
     setExpandedFaq(expandedFaq === index ? null : index);
   };
+
+  // Scroll animation observer
+  useEffect(() => {
+    const animateOnScroll = (entries: IntersectionObserverEntry[]) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('animate');
+        }
+      });
+    };
+
+    const observer = new IntersectionObserver(animateOnScroll, {
+      threshold: 0.1,
+      rootMargin: '0px 0px -50px 0px'
+    });
+
+    // Observe all animation elements
+    const elements = document.querySelectorAll('.fade-in-up, .fade-in-left, .fade-in-right');
+    elements.forEach((el) => observer.observe(el));
+
+    return () => observer.disconnect();
+  }, []);
 
   const faqs = [
     {
@@ -81,7 +103,7 @@ export default function Home() {
               <a href="#speakers" className="text-black hover:text-hot-pink transition-colors font-bold text-mono uppercase text-sm" data-testid="nav-speakers">Speakers</a>
               <a href="#venue" className="text-black hover:text-neon-green transition-colors font-bold text-mono uppercase text-sm" data-testid="nav-venue">Venue</a>
               <a href="#faq" className="text-black hover:text-cyber-yellow transition-colors font-bold text-mono uppercase text-sm" data-testid="nav-faq">FAQ</a>
-              <a href="/admin" className="text-gray-600 hover:text-black transition-colors text-xs font-medium text-mono" data-testid="nav-admin">[ADMIN]</a>
+
             </div>
           </div>
         </div>
@@ -166,11 +188,11 @@ export default function Home() {
       </section>
 
       {/* Why Attend Section - Brutalist */}
-      <section id="about" className="py-24 bg-gray-100 relative">
+      <section id="about" className="py-16 bg-gray-100 relative">
         <PosterWall variant="section" />
         
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="text-center mb-20">
+          <div className="text-center mb-16 fade-in-up">
             <h2 className="text-6xl md:text-7xl text-display text-black mb-8" data-testid="heading-why-attend">
               WHY ATTEND?
             </h2>
@@ -181,7 +203,7 @@ export default function Home() {
           </div>
           
           <div className="grid-brutalist">
-            <div className="brutal-card p-10 text-center">
+            <div className="brutal-card p-10 text-center fade-in-up stagger-animation">
               <div className="w-20 h-20 bg-electric-blue flex items-center justify-center mb-8 mx-auto">
                 <Users className="text-white text-3xl" />
               </div>
@@ -189,7 +211,7 @@ export default function Home() {
               <p className="text-black/80 leading-relaxed text-mono" data-testid="card-speakers-description">Industry leaders and successful entrepreneurs sharing their journey and insights.</p>
             </div>
             
-            <div className="brutal-card p-10 text-center">
+            <div className="brutal-card p-10 text-center fade-in-up stagger-animation">
               <div className="w-20 h-20 bg-hot-pink flex items-center justify-center mb-8 mx-auto">
                 <Zap className="text-white text-3xl" />
               </div>
@@ -197,7 +219,7 @@ export default function Home() {
               <p className="text-black/80 leading-relaxed text-mono" data-testid="card-sessions-description">Interactive workshops designed to accelerate your personal and professional growth.</p>
             </div>
             
-            <div className="brutal-card p-10 text-center">
+            <div className="brutal-card p-10 text-center fade-in-up stagger-animation">
               <div className="w-20 h-20 bg-neon-green flex items-center justify-center mb-8 mx-auto">
                 <Network className="text-black text-3xl" />
               </div>
@@ -205,7 +227,7 @@ export default function Home() {
               <p className="text-black/80 leading-relaxed text-mono" data-testid="card-network-description">Connect with like-minded individuals and build meaningful relationships that last.</p>
             </div>
             
-            <div className="brutal-card p-10 text-center">
+            <div className="brutal-card p-10 text-center fade-in-up stagger-animation">
               <div className="w-20 h-20 bg-cyber-yellow flex items-center justify-center mb-8 mx-auto">
                 <PartyPopper className="text-black text-3xl" />
               </div>
@@ -217,76 +239,77 @@ export default function Home() {
       </section>
 
       {/* Speakers Section */}
-      <section id="speakers" className="py-20 bg-white relative">
+      <section id="speakers" className="py-16 bg-white relative">
         <PosterWall variant="section" />
         
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="text-center mb-16">
-            <h2 className="text-5xl md:text-6xl text-display text-ink mb-6 relative" data-testid="heading-speakers">
-              Featured Speakers
+          <div className="text-center mb-16 fade-in-up">
+            <h2 className="text-6xl md:text-7xl text-display text-black mb-8" data-testid="heading-speakers">
+              SPEAKERS
             </h2>
-            <p className="text-xl text-ink max-w-3xl mx-auto" data-testid="text-speakers-description">
-              Learn from industry pioneers who have built successful ventures and transformed lives.
+            <div className="w-32 h-2 bg-hot-pink mx-auto mb-8"></div>
+            <p className="text-xl text-black/80 max-w-4xl mx-auto text-mono" data-testid="text-speakers-description">
+              LEARN FROM INDUSTRY PIONEERS WHO HAVE BUILT SUCCESSFUL VENTURES AND TRANSFORMED LIVES.
             </p>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <Card className="group bg-gradient-to-br from-gray-50 to-gray-100 rounded-3xl hover:shadow-2xl transition-all duration-500 card-glow">
-              <CardContent className="p-8 text-center">
-                <div className="w-32 h-32 bg-gradient-to-br from-neon-blue to-neon-pink rounded-full mx-auto mb-6 flex items-center justify-center">
-                  <Users className="text-white text-4xl" />
-                </div>
-                <h3 className="text-2xl font-bold text-gray-800 mb-2" data-testid="speaker-1-name">Speaker TBD</h3>
-                <Badge className="mb-4 bg-neon-pink/10 text-neon-pink" data-testid="speaker-1-role">Entrepreneur & Investor</Badge>
-                <p className="text-gray-600" data-testid="speaker-1-description">Industry expert with 15+ years of experience building successful startups.</p>
-              </CardContent>
-            </Card>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="brutal-card p-8 text-center fade-in-up stagger-animation">
+              <div className="w-24 h-24 bg-electric-blue flex items-center justify-center mb-6 mx-auto">
+                <Users className="text-white text-3xl" />
+              </div>
+              <h3 className="text-2xl text-bold text-black mb-4 text-display" data-testid="speaker-1-name">SPEAKER TBD</h3>
+              <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide" data-testid="speaker-1-role">ENTREPRENEUR & INVESTOR</div>
+              <p className="text-black/80 text-mono" data-testid="speaker-1-description">Industry expert with 15+ years of experience building successful startups.</p>
+            </div>
             
-            <Card className="group bg-gradient-to-br from-gray-50 to-gray-100 rounded-3xl hover:shadow-2xl transition-all duration-500 card-glow">
-              <CardContent className="p-8 text-center">
-                <div className="w-32 h-32 bg-gradient-to-br from-neon-pink to-neon-green rounded-full mx-auto mb-6 flex items-center justify-center">
-                  <Users className="text-white text-4xl" />
-                </div>
-                <h3 className="text-2xl font-bold text-gray-800 mb-2" data-testid="speaker-2-name">Speaker TBD</h3>
-                <Badge className="mb-4 bg-neon-green/10 text-neon-green" data-testid="speaker-2-role">Tech Innovator</Badge>
-                <p className="text-gray-600" data-testid="speaker-2-description">Leading technology transformation across multiple industries and sectors.</p>
-              </CardContent>
-            </Card>
+            <div className="brutal-card p-8 text-center fade-in-up stagger-animation">
+              <div className="w-24 h-24 bg-hot-pink flex items-center justify-center mb-6 mx-auto">
+                <Users className="text-white text-3xl" />
+              </div>
+              <h3 className="text-2xl text-bold text-black mb-4 text-display" data-testid="speaker-2-name">SPEAKER TBD</h3>
+              <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide" data-testid="speaker-2-role">TECH INNOVATOR</div>
+              <p className="text-black/80 text-mono" data-testid="speaker-2-description">Leading technology transformation across multiple industries and sectors.</p>
+            </div>
             
-            <Card className="group bg-gradient-to-br from-gray-50 to-gray-100 rounded-3xl hover:shadow-2xl transition-all duration-500 card-glow md:col-span-2 lg:col-span-1">
-              <CardContent className="p-8 text-center">
-                <div className="w-32 h-32 bg-gradient-to-br from-neon-green to-neon-orange rounded-full mx-auto mb-6 flex items-center justify-center">
-                  <Users className="text-white text-4xl" />
-                </div>
-                <h3 className="text-2xl font-bold text-gray-800 mb-2" data-testid="speaker-3-name">Speaker TBD</h3>
-                <Badge className="mb-4 bg-neon-orange/10 text-neon-orange" data-testid="speaker-3-role">Social Impact Leader</Badge>
-                <p className="text-gray-600" data-testid="speaker-3-description">Driving positive change through innovative social entrepreneurship initiatives.</p>
-              </CardContent>
-            </Card>
+            <div className="brutal-card p-8 text-center fade-in-up stagger-animation">
+              <div className="w-24 h-24 bg-neon-green flex items-center justify-center mb-6 mx-auto">
+                <Users className="text-black text-3xl" />
+              </div>
+              <h3 className="text-2xl text-bold text-black mb-4 text-display" data-testid="speaker-3-name">SPEAKER TBD</h3>
+              <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide" data-testid="speaker-3-role">SOCIAL IMPACT LEADER</div>
+              <p className="text-black/80 text-mono" data-testid="speaker-3-description">Driving positive change through innovative social entrepreneurship initiatives.</p>
+            </div>
           </div>
           
-          <div className="text-center mt-12">
-            <p className="text-lg text-gray-600" data-testid="text-more-speakers">And many more exciting speakers to be announced!</p>
+          <div className="text-center mt-12 fade-in-up">
+            <div className="flex items-center justify-center gap-4">
+              <div className="w-8 h-1 bg-cyber-yellow"></div>
+              <p className="text-mono text-black/80 uppercase tracking-wider" data-testid="text-more-speakers">More Exciting Speakers Coming Soon</p>
+              <div className="w-8 h-1 bg-cyber-yellow"></div>
+            </div>
           </div>
         </div>
       </section>
 
       {/* Registration Section */}
-      <section id="register" className="py-20 bg-gray-50 relative">
-        <div className="geometric-bg w-64 h-64 top-20 right-20 animate-pulse-slow" style={{borderRadius: '20px'}}></div>
+      <section id="register" className="py-16 bg-gray-100 relative">
+        <PosterWall variant="section" />
         
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="text-center mb-16">
-            <h2 className="text-5xl md:text-6xl text-display text-bright-pink mb-6 relative" data-testid="heading-register">
-              Register Now
-              <div className="color-strip absolute -bottom-1 left-0 right-0 rounded-full"></div>
+          <div className="text-center mb-16 fade-in-up">
+            <h2 className="text-6xl md:text-7xl text-display text-black mb-8" data-testid="heading-register">
+              REGISTER
             </h2>
+            <div className="w-32 h-2 bg-deep-purple mx-auto mb-8"></div>
             <p className="text-xl text-gray-600" data-testid="text-register-description">
               Secure your spot at Bangalore's most exciting youth event
             </p>
           </div>
           
-          <RegistrationForm onSuccess={() => setShowConfetti(true)} />
+          <div className="fade-in-up">
+            <RegistrationForm onSuccess={() => setShowConfetti(true)} />
+          </div>
         </div>
       </section>
 

@@ -184,6 +184,56 @@
       box-shadow: 0 0 30px rgba(0, 102, 255, 0.8);
     }
   }
+  
+  /* Scroll Animations */
+  .fade-in-up {
+    opacity: 0;
+    transform: translateY(60px);
+    transition: all 0.8s ease-out;
+  }
+  
+  .fade-in-up.animate {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  
+  .fade-in-left {
+    opacity: 0;
+    transform: translateX(-60px);
+    transition: all 0.8s ease-out;
+  }
+  
+  .fade-in-left.animate {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  
+  .fade-in-right {
+    opacity: 0;
+    transform: translateX(60px);
+    transition: all 0.8s ease-out;
+  }
+  
+  .fade-in-right.animate {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  
+  .stagger-animation {
+    transition-delay: 0.1s;
+  }
+  
+  .stagger-animation:nth-child(2) {
+    transition-delay: 0.2s;
+  }
+  
+  .stagger-animation:nth-child(3) {
+    transition-delay: 0.3s;
+  }
+  
+  .stagger-animation:nth-child(4) {
+    transition-delay: 0.4s;
+  }
 }
 
 @keyframes float {
