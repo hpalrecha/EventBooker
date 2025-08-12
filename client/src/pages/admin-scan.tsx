@@ -288,7 +288,37 @@ export default function AdminScan() {
       setUseDirectCamera(true);
       console.log("Starting direct camera approach...");
       
-      // Clear previous scanner
+      // Step 1: Request camera permission first
+      let permissionGranted = false;
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ 
+          video: { 
+            facingMode: { ideal: "environment" },
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+          } 
+        });
+        console.log("Camera permission granted");
+        // Stop the stream immediately after getting permission
+        stream.getTracks().forEach(track => track.stop());
+        permissionGranted = true;
+      } catch (permError) {
+        console.error("Camera permission denied:", permError);
+        toast({
+          title: "Camera Permission Required",
+          description: "Please allow camera access in your browser settings to scan QR codes.",
+          variant: "destructive",
+        });
+        setIsScanning(false);
+        setUseDirectCamera(false);
+        return;
+      }
+
+      if (!permissionGranted) {
+        return;
+      }
+
+      // Step 2: Clear previous scanner
       const element = document.getElementById("qr-reader");
       if (element) {
         element.innerHTML = "";
@@ -296,142 +326,153 @@ export default function AdminScan() {
 
       const html5QrCode = new Html5Qrcode("qr-reader");
       
-      // Get cameras and prefer back camera
-      const devices = await Html5Qrcode.getCameras();
-      if (devices && devices.length) {
-        console.log("Available cameras:", devices.map(d => ({ id: d.id, label: d.label })));
+      const onScanSuccess = (decodedText: string) => {
+        console.log("QR Code scanned:", decodedText);
         
-        // Look for back camera first, fallback to first available
-        let cameraId = devices[0].id;
-        const backCamera = devices.find(device => {
-          const label = device.label.toLowerCase();
-          return label.includes('back') || 
-                 label.includes('rear') ||
-                 label.includes('environment') ||
-                 label.includes('camera2') ||
-                 (label.includes('camera') && !label.includes('front') && !label.includes('user'));
-        });
+        // Extract token from the decoded text
+        let token = null;
         
-        if (backCamera) {
-          cameraId = backCamera.id;
-          console.log("Using back camera:", backCamera.label);
+        // Try to find a token pattern in the QR code text
+        const tokenMatch = decodedText.match(/token=([a-f0-9-]+)/i);
+        if (tokenMatch) {
+          token = tokenMatch[1];
+        }
+        
+        // Try URL pattern  
+        const urlMatch = decodedText.match(/\/success\?token=([a-f0-9-]+)/);
+        if (urlMatch) {
+          token = urlMatch[1];
+        }
+        
+        // If no token pattern found, check if the entire string is a token-like format
+        if (!token && /^[a-f0-9-]{10,}$/i.test(decodedText)) {
+          token = decodedText;
+        }
+        
+        if (token) {
+          console.log("Extracted token:", token);
+          // Stop scanner first, then process
+          html5QrCode.stop().then(() => {
+            setIsScanning(false);
+            setUseDirectCamera(false);
+            checkinMutation.mutate(token);
+          }).catch(console.error);
         } else {
-          // If we can't find a back camera, use the last camera (often back camera)
-          cameraId = devices[devices.length - 1].id;
-          console.log("Using last available camera (likely back):", devices[devices.length - 1].label);
+          toast({
+            title: "Invalid QR Code", 
+            description: "This QR code doesn't contain a valid event ticket.",
+            variant: "destructive",
+          });
         }
+      };
+
+      const onScanError = (errorMessage: string) => {
+        // Silently ignore scan errors - they happen frequently during scanning
+      };
+
+      const config = {
+        fps: 10,
+        qrbox: { width: 280, height: 280 },
+        aspectRatio: 1.0,
+        disableFlip: false
+      };
+      
+      // Step 3: Try environment facing mode first (back camera)
+      try {
+        console.log("Attempting to start with back camera (environment facing)");
+        await html5QrCode.start(
+          { facingMode: "environment" },
+          config,
+          onScanSuccess,
+          onScanError
+        );
+        console.log("✓ Camera started successfully with environment facing mode");
         
-        // Try to start with back camera constraints first
+        toast({
+          title: "Camera Ready",
+          description: "Point your camera at the QR code to scan",
+          variant: "default",
+        });
+        
+      } catch (envError) {
+        console.log("Environment facing failed, trying device selection:", envError);
+        
+        // Step 4: Fallback to device selection  
         try {
+          const devices = await Html5Qrcode.getCameras();
+          console.log("Available cameras:", devices.map(d => ({ id: d.id, label: d.label })));
+          
+          if (!devices || devices.length === 0) {
+            throw new Error("No cameras available on this device");
+          }
+          
+          // Look for back camera by label
+          let selectedCamera = devices[0]; // Default to first camera
+          
+          const backCamera = devices.find(device => {
+            const label = device.label.toLowerCase();
+            return label.includes('back') || 
+                   label.includes('rear') ||
+                   label.includes('environment') ||
+                   (label.includes('camera') && 
+                    !label.includes('front') && 
+                    !label.includes('user') && 
+                    !label.includes('face'));
+          });
+          
+          if (backCamera) {
+            selectedCamera = backCamera;
+            console.log("✓ Found back camera:", backCamera.label);
+          } else {
+            // Use the last camera (often the back camera on mobile)
+            selectedCamera = devices[devices.length - 1];
+            console.log("⚠ Using last available camera (likely back):", selectedCamera.label);
+          }
+          
           await html5QrCode.start(
-            { facingMode: "environment" }, // Force back camera
-            {
-              fps: 10,
-              qrbox: { width: 250, height: 250 }
-            },
-            (decodedText, decodedResult) => {
-              console.log("Direct camera scan result:", decodedText);
-              // Extract token from the decoded text
-              let token = null;
-              
-              // Try to find a token pattern in the QR code text
-              const tokenMatch = decodedText.match(/token=([a-f0-9-]+)/i);
-              if (tokenMatch) {
-                token = tokenMatch[1];
-              }
-              
-              // Try URL pattern
-              const urlMatch = decodedText.match(/\/success\?token=([a-f0-9-]+)/);
-              if (urlMatch) {
-                token = urlMatch[1];
-              }
-              
-              // If no token pattern found, check if the entire string is a token
-              if (!token && decodedText.length > 10 && decodedText.length < 100 && !decodedText.includes(' ')) {
-                token = decodedText;
-              }
-              
-              if (token) {
-                console.log("Extracted token:", token);
-                checkinMutation.mutate(token);
-                html5QrCode.stop();
-                setIsScanning(false);
-                setUseDirectCamera(false);
-              }
-            },
-            (errorMessage) => {
-              // Ignore scan errors
-            }
+            selectedCamera.id,
+            config,
+            onScanSuccess,
+            onScanError
           );
-        } catch (backCameraError) {
-          console.log("Back camera failed, trying specific camera:", backCameraError);
-          // Fallback to specific camera ID
-          await html5QrCode.start(
-            cameraId,
-            {
-              fps: 10,
-              qrbox: { width: 250, height: 250 }
-            },
-            (decodedText, decodedResult) => {
-              console.log("Direct camera scan result:", decodedText);
-              // Extract token from the decoded text
-              let token = null;
-              
-              // Try to find a token pattern in the QR code text
-              const tokenMatch = decodedText.match(/token=([a-f0-9-]+)/i);
-              if (tokenMatch) {
-                token = tokenMatch[1];
-              }
-              
-              // Try URL pattern
-              const urlMatch = decodedText.match(/\/success\?token=([a-f0-9-]+)/);
-              if (urlMatch) {
-                token = urlMatch[1];
-              }
-              
-              // If no token pattern found, check if the entire string is a token
-              if (!token && decodedText.length > 10 && decodedText.length < 100 && !decodedText.includes(' ')) {
-                token = decodedText;
-              }
-              
-              if (token) {
-                console.log("Extracted token:", token);
-                checkinMutation.mutate(token);
-                html5QrCode.stop();
-                setIsScanning(false);
-                setUseDirectCamera(false);
-              }
-            },
-            (errorMessage) => {
-              // Ignore scan errors
-            }
-          );
+          
+          console.log("✓ Camera started successfully with device ID:", selectedCamera.id);
+          
+          toast({
+            title: "Camera Ready",
+            description: `Using ${selectedCamera.label || 'selected camera'}. Point at QR code to scan.`,
+            variant: "default",
+          });
+          
+        } catch (deviceError) {
+          console.error("Device selection failed:", deviceError);
+          throw new Error("Could not start camera with any available method");
         }
-        
-        toast({
-          title: "Direct Camera Started",
-          description: "Camera is now active for QR scanning",
-        });
-      } else {
-        console.error("No cameras found");
-        toast({
-          title: "No Cameras Found",
-          description: "No cameras available on this device",
-          variant: "destructive",
-        });
-        setIsScanning(false);
-        setUseDirectCamera(false);
       }
-    } catch (err) {
-      console.error("Direct camera error:", err);
-      const errorMessage = err instanceof Error ? err.message : "Unknown camera error";
-      toast({
-        title: "Direct Camera Failed",
-        description: `Camera error: ${errorMessage}`,
-        variant: "destructive",
-      });
+      
+    } catch (err: any) {
+      console.error("Camera initialization failed:", err);
       setIsScanning(false);
       setUseDirectCamera(false);
+      
+      let errorMessage = "Could not start camera. ";
+      if (err.name === 'NotAllowedError') {
+        errorMessage = "Camera access was denied. Please allow camera access in your browser settings and refresh the page.";
+      } else if (err.name === 'NotFoundError') {
+        errorMessage = "No camera found on this device. Please ensure your device has a working camera.";
+      } else if (err.name === 'NotReadableError') {
+        errorMessage = "Camera is being used by another application. Please close other apps using the camera.";
+      } else if (err.name === 'OverconstrainedError') {
+        errorMessage = "Camera constraints not supported. Try using a different device.";
+      } else {
+        errorMessage += err.message || "Please check camera permissions and try again.";
+      }
+      
+      toast({
+        title: "Camera Error",
+        description: errorMessage,
+        variant: "destructive",
+      });
     }
   };
 
