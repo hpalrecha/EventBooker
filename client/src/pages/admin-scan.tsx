@@ -7,7 +7,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ArrowLeft, Camera, CheckCircle, XCircle, AlertCircle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { Html5QrcodeScanner } from "html5-qrcode";
+import { Html5QrcodeScanner, Html5Qrcode } from "html5-qrcode";
 interface ScanResult {
   success: boolean;
   name?: string;
@@ -21,6 +21,7 @@ export default function AdminScan() {
   const [lastScanResult, setLastScanResult] = useState<ScanResult | null>(null);
   const [scanHistory, setScanHistory] = useState<Array<ScanResult & { timestamp: Date }>>([]);
   const [manualToken, setManualToken] = useState("");
+  const [useDirectCamera, setUseDirectCamera] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const { toast } = useToast();
 
@@ -91,6 +92,23 @@ export default function AdminScan() {
       setIsScanning(true);
       setLastScanResult(null);
 
+      // Request camera permission first
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        // Stop the stream immediately as we just needed permission
+        stream.getTracks().forEach(track => track.stop());
+        console.log("Camera permission granted");
+      } catch (permissionError) {
+        console.error("Camera permission denied:", permissionError);
+        toast({
+          title: "Camera Permission Required",
+          description: "Please allow camera access to use the QR scanner. Check your browser settings.",
+          variant: "destructive",
+        });
+        setIsScanning(false);
+        return;
+      }
+
       // Clear any existing scanner first
       const element = document.getElementById("qr-reader");
       if (element) {
@@ -98,7 +116,7 @@ export default function AdminScan() {
       }
 
       // Wait for DOM to be ready and initialize scanner
-      setTimeout(() => {
+      setTimeout(async () => {
         const scannerElement = document.getElementById("qr-reader");
         if (!scannerElement) {
           console.error("QR reader element not found");
@@ -123,7 +141,9 @@ export default function AdminScan() {
             showZoomSliderIfSupported: true,
             defaultZoomValueIfSupported: 2,
             rememberLastUsedCamera: true,
-            useBarCodeDetectorIfSupported: true
+            useBarCodeDetectorIfSupported: true,
+            // Force camera mode only
+            supportedScanTypes: [0] // 0 = camera scan, 1 = file scan
           },
           false
         );
@@ -183,9 +203,31 @@ export default function AdminScan() {
           html5QrcodeScanner.render(onScanSuccess, onScanFailure);
           console.log("QR scanner rendered successfully");
 
+          // Wait a bit more and try to trigger camera automatically
+          setTimeout(() => {
+            const cameraButton = document.querySelector('#qr-reader__camera_selection button');
+            const startCameraButton = document.querySelector('#qr-reader button');
+            const scanButton = document.querySelector('[data-action="start"]');
+            
+            if (cameraButton) {
+              console.log("Auto-clicking camera selection button");
+              (cameraButton as HTMLButtonElement).click();
+            } else if (startCameraButton) {
+              console.log("Auto-clicking start camera button");
+              (startCameraButton as HTMLButtonElement).click();
+            } else if (scanButton) {
+              console.log("Auto-clicking scan button");
+              (scanButton as HTMLButtonElement).click();
+            } else {
+              console.log("No camera button found, trying direct camera approach");
+              setUseDirectCamera(true);
+              startDirectCamera();
+            }
+          }, 1000);
+
           toast({
             title: "Scanner Ready",
-            description: "Click 'Scan using camera directly' to start scanning",
+            description: "Camera should start automatically. If not, try the Direct Camera option below.",
           });
         } catch (renderError) {
           console.error("Scanner render error:", renderError);
@@ -196,7 +238,7 @@ export default function AdminScan() {
           });
           setIsScanning(false);
         }
-      }, 200);
+      }, 500);
     } catch (error: any) {
       console.error("Scanner startup error:", error);
       toast({
@@ -208,8 +250,84 @@ export default function AdminScan() {
     }
   };
 
+  const startDirectCamera = async () => {
+    try {
+      setUseDirectCamera(true);
+      console.log("Starting direct camera approach...");
+      
+      // Clear previous scanner
+      const element = document.getElementById("qr-reader");
+      if (element) {
+        element.innerHTML = "";
+      }
+
+      const html5QrCode = new Html5Qrcode("qr-reader");
+      
+      // Get cameras
+      const devices = await Html5Qrcode.getCameras();
+      if (devices && devices.length) {
+        const cameraId = devices[0].id;
+        
+        await html5QrCode.start(
+          cameraId,
+          {
+            fps: 10,
+            qrbox: { width: 250, height: 250 }
+          },
+          (decodedText, decodedResult) => {
+            console.log("Direct camera scan result:", decodedText);
+            // Extract token from the decoded text
+            let token = null;
+            
+            // Try to find a token pattern in the QR code text
+            const tokenMatch = decodedText.match(/token=([a-f0-9-]+)/i);
+            if (tokenMatch) {
+              token = tokenMatch[1];
+            }
+            
+            // Try URL pattern
+            const urlMatch = decodedText.match(/\/success\?token=([a-f0-9-]+)/);
+            if (urlMatch) {
+              token = urlMatch[1];
+            }
+            
+            // If no token pattern found, check if the entire string is a token
+            if (!token && decodedText.length > 10 && decodedText.length < 100 && !decodedText.includes(' ')) {
+              token = decodedText;
+            }
+            
+            if (token) {
+              console.log("Extracted token:", token);
+              checkinMutation.mutate(token);
+              html5QrCode.stop();
+              setIsScanning(false);
+              setUseDirectCamera(false);
+            }
+          },
+          (errorMessage) => {
+            // Ignore scan errors
+          }
+        );
+        
+        toast({
+          title: "Direct Camera Started",
+          description: "Camera is now active for QR scanning",
+        });
+      }
+    } catch (err) {
+      console.error("Direct camera error:", err);
+      toast({
+        title: "Direct Camera Failed",
+        description: "Could not start direct camera access",
+        variant: "destructive",
+      });
+      setUseDirectCamera(false);
+    }
+  };
+
   const stopScanning = () => {
     setIsScanning(false);
+    setUseDirectCamera(false);
     
     try {
       // Clear the html5-qrcode scanner
@@ -291,16 +409,26 @@ export default function AdminScan() {
                 </div>
 
                 {/* Controls */}
-                <div className="flex justify-center space-x-4">
+                <div className="flex justify-center space-x-4 flex-wrap gap-2">
                   {!isScanning ? (
-                    <Button 
-                      onClick={startScanning}
-                      className="bg-gradient-to-r from-neon-green to-neon-blue text-white px-8 py-3 font-semibold"
-                      data-testid="button-start-scanning"
-                    >
-                      <Camera className="mr-2 h-4 w-4" />
-                      Start Scanning
-                    </Button>
+                    <>
+                      <Button 
+                        onClick={startScanning}
+                        className="bg-gradient-to-r from-neon-green to-neon-blue text-white px-6 py-3 font-semibold"
+                        data-testid="button-start-scanning"
+                      >
+                        <Camera className="mr-2 h-4 w-4" />
+                        Start Scanning
+                      </Button>
+                      <Button 
+                        onClick={startDirectCamera}
+                        className="bg-gradient-to-r from-neon-pink to-neon-purple text-white px-6 py-3 font-semibold"
+                        data-testid="button-direct-camera"
+                      >
+                        <Camera className="mr-2 h-4 w-4" />
+                        Direct Camera
+                      </Button>
+                    </>
                   ) : (
                     <Button 
                       onClick={stopScanning}
