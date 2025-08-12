@@ -90,11 +90,20 @@ export default function AdminScan() {
         return;
       }
       
-      toast({
-        title: "Check-in Failed",
-        description: error.message || "Invalid QR code",
-        variant: "destructive",
-      });
+      // Check if it's a duplicate scan
+      if (error.message && error.message.includes("already been checked in")) {
+        toast({
+          title: "Already Checked In",
+          description: error.message,
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Check-in Failed",
+          description: error.message || "Invalid QR code",
+          variant: "destructive",
+        });
+      }
 
       // Play error sound (if available)
       playSound('error');
@@ -353,6 +362,14 @@ export default function AdminScan() {
           token = decodedText;
         }
         
+        // Also try to extract from full URLs
+        if (!token) {
+          const fullUrlMatch = decodedText.match(/token=([a-f0-9-]+)/i);
+          if (fullUrlMatch) {
+            token = fullUrlMatch[1];
+          }
+        }
+        
         if (token) {
           console.log("Extracted token:", token);
           // Stop scanner first, then process
@@ -381,77 +398,70 @@ export default function AdminScan() {
         disableFlip: false
       };
       
-      // Step 3: Try environment facing mode first (back camera)
+      // Step 3: Try to get cameras first for mobile compatibility
       try {
-        console.log("Attempting to start with back camera (environment facing)");
-        await html5QrCode.start(
-          { facingMode: "environment" },
-          config,
-          onScanSuccess,
-          onScanError
-        );
-        console.log("✓ Camera started successfully with environment facing mode");
+        const devices = await Html5Qrcode.getCameras();
+        console.log("Available cameras:", devices.map(d => ({ id: d.id, label: d.label })));
         
-        toast({
-          title: "Camera Ready",
-          description: "Point your camera at the QR code to scan",
-          variant: "default",
+        if (!devices || devices.length === 0) {
+          throw new Error("No cameras available on this device");
+        }
+        
+        // On mobile, prioritize device selection over facingMode for better compatibility
+        let selectedCamera = devices[0]; // Default to first camera
+        
+        // Look for back camera by label (more reliable on mobile)
+        const backCamera = devices.find(device => {
+          const label = device.label.toLowerCase();
+          return label.includes('back') || 
+                 label.includes('rear') ||
+                 label.includes('environment') ||
+                 label.includes('camera 1') || // Common back camera naming
+                 (label.includes('camera') && 
+                  !label.includes('front') && 
+                  !label.includes('user') && 
+                  !label.includes('face'));
         });
         
-      } catch (envError) {
-        console.log("Environment facing failed, trying device selection:", envError);
+        if (backCamera) {
+          selectedCamera = backCamera;
+          console.log("✓ Using back camera:", backCamera.label);
+        } else if (devices.length > 1) {
+          // If multiple cameras and no obvious back camera, use the last one (usually back)
+          selectedCamera = devices[devices.length - 1];
+          console.log("⚠ Using last camera (likely back):", selectedCamera.label);
+        }
         
-        // Step 4: Fallback to device selection  
         try {
-          const devices = await Html5Qrcode.getCameras();
-          console.log("Available cameras:", devices.map(d => ({ id: d.id, label: d.label })));
-          
-          if (!devices || devices.length === 0) {
-            throw new Error("No cameras available on this device");
-          }
-          
-          // Look for back camera by label
-          let selectedCamera = devices[0]; // Default to first camera
-          
-          const backCamera = devices.find(device => {
-            const label = device.label.toLowerCase();
-            return label.includes('back') || 
-                   label.includes('rear') ||
-                   label.includes('environment') ||
-                   (label.includes('camera') && 
-                    !label.includes('front') && 
-                    !label.includes('user') && 
-                    !label.includes('face'));
-          });
-          
-          if (backCamera) {
-            selectedCamera = backCamera;
-            console.log("✓ Found back camera:", backCamera.label);
-          } else {
-            // Use the last camera (often the back camera on mobile)
-            selectedCamera = devices[devices.length - 1];
-            console.log("⚠ Using last available camera (likely back):", selectedCamera.label);
-          }
-          
+          // Try with specific camera ID first (more reliable on mobile)
           await html5QrCode.start(
             selectedCamera.id,
             config,
             onScanSuccess,
             onScanError
           );
-          
-          console.log("✓ Camera started successfully with device ID:", selectedCamera.id);
-          
-          toast({
-            title: "Camera Ready",
-            description: `Using ${selectedCamera.label || 'selected camera'}. Point at QR code to scan.`,
-            variant: "default",
-          });
-          
+          console.log("✓ Camera started with device ID:", selectedCamera.id);
         } catch (deviceError) {
-          console.error("Device selection failed:", deviceError);
-          throw new Error("Could not start camera with any available method");
+          console.log("Device ID failed, trying facingMode:", deviceError);
+          // Fallback to facingMode constraint
+          await html5QrCode.start(
+            { facingMode: { exact: "environment" } },
+            config,
+            onScanSuccess,
+            onScanError
+          );
+          console.log("✓ Camera started with exact environment facing mode");
         }
+        
+        toast({
+          title: "Camera Ready",
+          description: `Using ${selectedCamera.label || 'back camera'}. Point at QR code to scan.`,
+          variant: "default",
+        });
+        
+      } catch (cameraError) {
+        console.error("All camera methods failed:", cameraError);
+        throw new Error("Could not start camera. Please check camera permissions and try again.");
       }
       
     } catch (err: any) {

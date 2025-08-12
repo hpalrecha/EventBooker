@@ -80,6 +80,22 @@ export class DatabaseStorage implements IStorage {
   }
 
   async checkInRegistration(token: string): Promise<Registration | undefined> {
+    // First check if registration exists and if already checked in
+    const [existingRegistration] = await db
+      .select()
+      .from(registrations)
+      .where(eq(registrations.qrToken, token));
+
+    if (!existingRegistration) {
+      return undefined; // Registration not found
+    }
+
+    if (existingRegistration.checkedInAt) {
+      // Already checked in, throw error to prevent duplicate
+      throw new Error(`${existingRegistration.fullName} has already been checked in`);
+    }
+
+    // Perform check-in
     const [registration] = await db
       .update(registrations)
       .set({ checkedInAt: new Date() })
