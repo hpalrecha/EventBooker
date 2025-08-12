@@ -48,9 +48,13 @@ export default function AdminScan() {
   }, [setLocation, toast]);
 
   const checkinMutation = useMutation({
-    mutationFn: (token: string) => 
-      apiRequest("POST", `/api/admin/checkin?token=${token}`, {}),
+    mutationFn: async (token: string) => {
+      const response = await apiRequest("POST", `/api/admin/checkin?token=${token}`, {});
+      const data = await response.json();
+      return data;
+    },
     onSuccess: (data: any) => {
+      console.log("Check-in response data:", data);
       const result: ScanResult = {
         success: true,
         name: data.name,
@@ -61,7 +65,7 @@ export default function AdminScan() {
       
       toast({
         title: "Check-in Successful",
-        description: `${data.name} has been checked in`,
+        description: `${data.name || 'Participant'} has been checked in`,
       });
 
       // Play success sound (if available)
