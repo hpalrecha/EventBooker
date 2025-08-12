@@ -7,6 +7,9 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 import { 
   QrCode, 
   Download, 
@@ -17,7 +20,10 @@ import {
   IndianRupee,
   Search,
   LogOut,
-  ArrowLeft
+  ArrowLeft,
+  Hotel,
+  Mail,
+  MessageSquare
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -38,6 +44,8 @@ export default function Admin() {
   const [searchTerm, setSearchTerm] = useState("");
   const [paymentFilter, setPaymentFilter] = useState("all");
   const [checkinFilter, setCheckinFilter] = useState("all");
+  const [accommodationDialog, setAccommodationDialog] = useState<{open: boolean, registration: Registration | null}>({open: false, registration: null});
+  const [accommodationDetails, setAccommodationDetails] = useState("");
   const { toast } = useToast();
 
   const { data, isLoading, refetch } = useQuery<DashboardData>({
@@ -81,6 +89,36 @@ export default function Admin() {
     });
   };
 
+  const allocateAccommodationMutation = useMutation({
+    mutationFn: (data: {registrationId: string, details: string}) => 
+      apiRequest("POST", "/api/allocate-accommodation", data),
+    onSuccess: () => {
+      toast({
+        title: "Accommodation Allocated",
+        description: "Participant has been notified via email and WhatsApp",
+      });
+      setAccommodationDialog({open: false, registration: null});
+      setAccommodationDetails("");
+      refetch();
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Allocation Failed",
+        description: error.message || "Failed to allocate accommodation",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleAllocateAccommodation = () => {
+    if (accommodationDialog.registration && accommodationDetails.trim()) {
+      allocateAccommodationMutation.mutate({
+        registrationId: accommodationDialog.registration.id,
+        details: accommodationDetails.trim()
+      });
+    }
+  };
+
   const formatDate = (dateString: string | null) => {
     if (!dateString) return "—";
     return new Date(dateString).toLocaleDateString('en-IN', {
@@ -122,23 +160,25 @@ export default function Admin() {
       <div className="bg-white border-b-4 border-black">
         <div className="accent-bar"></div>
         <div className="max-w-7xl mx-auto px-6 py-6">
-          <div className="flex justify-between items-center">
-            <div className="flex items-center space-x-6">
+          <div className="flex flex-col md:flex-row md:justify-between md:items-center space-y-4 md:space-y-0">
+            <div className="flex flex-col md:flex-row md:items-center space-y-4 md:space-y-0 md:space-x-6">
               <Button 
                 onClick={() => setLocation('/')} 
-                className="brutal-button-secondary"
+                className="brutal-button-secondary w-full md:w-auto"
                 data-testid="button-back-home-admin-dashboard"
               >
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 HOME
               </Button>
-              <h1 className="text-4xl text-display text-black" data-testid="heading-admin-dashboard">ADMIN DASHBOARD</h1>
-              <div className="w-2 h-8 bg-electric-blue"></div>
+              <div className="flex items-center space-x-4">
+                <h1 className="text-2xl md:text-4xl text-display text-black" data-testid="heading-admin-dashboard">ADMIN DASHBOARD</h1>
+                <div className="w-2 h-8 bg-electric-blue"></div>
+              </div>
             </div>
-            <div className="flex items-center space-x-4">
+            <div className="flex flex-col md:flex-row items-stretch md:items-center space-y-2 md:space-y-0 md:space-x-4">
               <Button 
                 onClick={() => setLocation("/admin/scan")}
-                className="brutal-button"
+                className="brutal-button w-full md:w-auto"
                 data-testid="button-scan-checkin"
               >
                 <QrCode className="mr-2 h-4 w-4" />
@@ -147,7 +187,7 @@ export default function Admin() {
               <Button 
                 onClick={() => logoutMutation.mutate()}
                 disabled={logoutMutation.isPending}
-                className="brutal-button-secondary"
+                className="brutal-button-secondary w-full md:w-auto"
                 data-testid="button-admin-logout"
               >
                 <LogOut className="mr-2 h-4 w-4" />
@@ -158,9 +198,9 @@ export default function Admin() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto p-6">
+      <div className="max-w-7xl mx-auto p-4 md:p-6">
         {/* Stats Cards - Brutalist */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-8">
           <div className="brutal-card p-6">
             <div className="flex items-center justify-between">
               <div>
@@ -294,6 +334,7 @@ export default function Admin() {
                     <TableHead className="text-mono font-bold text-black uppercase tracking-wider">JITO Status</TableHead>
                     <TableHead className="text-mono font-bold text-black uppercase tracking-wider">Payment</TableHead>
                     <TableHead className="text-mono font-bold text-black uppercase tracking-wider">Check-in</TableHead>
+                    <TableHead className="text-mono font-bold text-black uppercase tracking-wider">Accommodation</TableHead>
                     <TableHead className="text-mono font-bold text-black uppercase tracking-wider">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -342,16 +383,62 @@ export default function Admin() {
                         )}
                       </TableCell>
                       <TableCell className="py-4">
-                        <div className="flex space-x-2">
+                        {registration.accommodation ? (
+                          registration.accommodationAllocated ? (
+                            <div>
+                              <div className="px-3 py-1 bg-green-500 text-white text-mono text-xs font-bold uppercase">
+                                ALLOCATED
+                              </div>
+                              <div className="text-mono text-xs text-black/60 mt-1">
+                                {registration.accommodationDetails}
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="px-3 py-1 bg-orange-400 text-white text-mono text-xs font-bold uppercase">
+                              NEEDS ALLOCATION
+                            </div>
+                          )
+                        ) : (
+                          <div className="px-3 py-1 bg-gray-200 text-black text-mono text-xs font-bold uppercase">
+                            NOT REQUIRED
+                          </div>
+                        )}
+                      </TableCell>
+                      <TableCell className="py-4">
+                        <div className="flex flex-col md:flex-row space-y-1 md:space-y-0 md:space-x-2">
                           {registration.paymentStatus === 'paid' && (
                             <Button 
                               size="sm" 
-                              className="brutal-button-small"
+                              className="brutal-button-small text-xs"
                               onClick={() => window.open(`/api/badge/${registration.id}`, '_blank')}
                               data-testid={`button-download-badge-${registration.id}`}
                             >
                               BADGE
                             </Button>
+                          )}
+                          {registration.accommodation && !registration.accommodationAllocated && (
+                            <Button 
+                              size="sm" 
+                              className="brutal-button-small text-xs bg-orange-500 hover:bg-orange-600 text-white"
+                              onClick={() => {
+                                setAccommodationDialog({open: true, registration});
+                                setAccommodationDetails("");
+                              }}
+                              data-testid={`button-allocate-accommodation-${registration.id}`}
+                            >
+                              <Hotel className="mr-1 h-3 w-3" />
+                              ALLOCATE
+                            </Button>
+                          )}
+                          {registration.accommodationAllocated && (
+                            <div className="flex items-center space-x-1">
+                              <div className="px-2 py-1 bg-green-500 text-white text-xs font-bold rounded">
+                                ALLOCATED
+                              </div>
+                              <div className="text-xs text-gray-600">
+                                {registration.accommodationDetails}
+                              </div>
+                            </div>
                           )}
                         </div>
                       </TableCell>
@@ -376,6 +463,65 @@ export default function Admin() {
             </div>
           </div>
         </div>
+
+        {/* Accommodation Allocation Dialog */}
+        <Dialog open={accommodationDialog.open} onOpenChange={(open) => setAccommodationDialog({open, registration: null})}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle className="text-xl font-bold">
+                Allocate Accommodation
+              </DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div>
+                <p className="text-sm text-gray-600 mb-2">
+                  Participant: <strong>{accommodationDialog.registration?.fullName}</strong>
+                </p>
+                <p className="text-sm text-gray-600 mb-4">
+                  Email: {accommodationDialog.registration?.email} | WhatsApp: {accommodationDialog.registration?.whatsapp}
+                </p>
+              </div>
+              <div>
+                <Label htmlFor="accommodation-details" className="text-sm font-medium">
+                  Accommodation Details
+                </Label>
+                <Textarea
+                  id="accommodation-details"
+                  placeholder="Enter hotel name, room number, check-in instructions, etc."
+                  value={accommodationDetails}
+                  onChange={(e) => setAccommodationDetails(e.target.value)}
+                  rows={3}
+                  className="mt-1"
+                />
+              </div>
+              <div className="flex justify-end space-x-3">
+                <Button
+                  variant="outline"
+                  onClick={() => setAccommodationDialog({open: false, registration: null})}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  onClick={handleAllocateAccommodation}
+                  disabled={!accommodationDetails.trim() || allocateAccommodationMutation.isPending}
+                  className="bg-blue-600 hover:bg-blue-700"
+                >
+                  {allocateAccommodationMutation.isPending ? (
+                    <>
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                      Allocating...
+                    </>
+                  ) : (
+                    <>
+                      <Mail className="mr-2 h-4 w-4" />
+                      Allocate & Notify
+                    </>
+                  )}
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );

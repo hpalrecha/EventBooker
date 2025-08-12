@@ -88,6 +88,19 @@ export class DatabaseStorage implements IStorage {
     return registration || undefined;
   }
 
+  async allocateAccommodation(registrationId: string, details: string): Promise<Registration | undefined> {
+    const [registration] = await db
+      .update(registrations)
+      .set({ 
+        accommodationAllocated: true,
+        accommodationDetails: details,
+        accommodationAllocationDate: new Date()
+      })
+      .where(eq(registrations.id, registrationId))
+      .returning();
+    return registration || undefined;
+  }
+
   async getAllRegistrations(filters?: {
     paymentStatus?: string;
     checkedIn?: boolean;

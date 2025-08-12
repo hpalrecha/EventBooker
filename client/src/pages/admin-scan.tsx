@@ -90,34 +90,51 @@ export default function AdminScan() {
       setIsScanning(true);
       setLastScanResult(null);
 
-      // Request camera access
-      const stream = await navigator.mediaDevices.getUserMedia({ 
-        video: { facingMode: 'environment' } // Use back camera if available
-      });
-      
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        videoRef.current.play();
-      }
+      const html5QrcodeScanner = new Html5QrcodeScanner(
+        "qr-reader",
+        { 
+          fps: 10,
+          qrbox: { width: 250, height: 250 },
+          aspectRatio: 1.0,
+          showTorchButtonIfSupported: true,
+          showZoomSliderIfSupported: true,
+          defaultZoomValueIfSupported: 2,
+        },
+        false
+      );
 
-      // In real implementation, this would initialize html5-qrcode
-      // For demo, we'll simulate scanning with a mock QR code after 3 seconds
-      setTimeout(() => {
-        if (isScanning) {
-          // Simulate scanning a valid QR token
-          const mockToken = "mock-qr-token-123";
-          checkinMutation.mutate(mockToken);
+      const onScanSuccess = (decodedText: string) => {
+        // Extract token from QR code URL
+        const urlMatch = decodedText.match(/token=([^&]+)/);
+        if (urlMatch) {
+          const token = urlMatch[1];
+          checkinMutation.mutate(token);
+          html5QrcodeScanner.clear();
+          setIsScanning(false);
+        } else {
+          toast({
+            title: "Invalid QR Code",
+            description: "This QR code is not from a valid event ticket",
+            variant: "destructive",
+          });
         }
-      }, 3000);
+      };
+
+      const onScanFailure = (error: string) => {
+        // Ignore scan failures - they happen constantly while scanning
+        console.log("QR scan attempt:", error);
+      };
+
+      html5QrcodeScanner.render(onScanSuccess, onScanFailure);
 
       toast({
-        title: "Camera Started",
-        description: "Point the camera at a QR code to scan",
+        title: "Scanner Started",
+        description: "Point the camera at a QR code on the event ticket",
       });
     } catch (error) {
       toast({
-        title: "Camera Error",
-        description: "Could not access camera. Please check permissions.",
+        title: "Scanner Error",
+        description: "Could not start QR scanner. Please check camera permissions.",
         variant: "destructive",
       });
       setIsScanning(false);
@@ -127,11 +144,14 @@ export default function AdminScan() {
   const stopScanning = () => {
     setIsScanning(false);
     
-    // Stop camera stream
-    if (videoRef.current?.srcObject) {
-      const stream = videoRef.current.srcObject as MediaStream;
-      stream.getTracks().forEach(track => track.stop());
-      videoRef.current.srcObject = null;
+    try {
+      // Clear the html5-qrcode scanner
+      const element = document.getElementById("qr-reader");
+      if (element) {
+        element.innerHTML = "";
+      }
+    } catch (error) {
+      console.log("Error stopping scanner:", error);
     }
   };
 
@@ -182,31 +202,18 @@ export default function AdminScan() {
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {/* Camera View */}
+                {/* QR Scanner */}
                 <div className="relative bg-gray-900 rounded-xl overflow-hidden aspect-square">
                   {isScanning ? (
-                    <video 
-                      ref={videoRef}
-                      className="w-full h-full object-cover"
-                      data-testid="video-camera"
-                    />
+                    <div id="qr-reader" className="w-full h-full"></div>
                   ) : (
                     <div className="flex items-center justify-center h-full">
                       <div className="text-center text-gray-400">
                         <Camera className="mx-auto h-16 w-16 mb-4" />
-                        <p data-testid="text-camera-placeholder">Camera will appear here</p>
+                        <p data-testid="text-camera-placeholder">QR Scanner will appear here</p>
                         <p className="text-sm mt-2" data-testid="text-scanner-instructions">
                           Click "Start Scanning" to begin
                         </p>
-                      </div>
-                    </div>
-                  )}
-                  
-                  {/* Scanning overlay */}
-                  {isScanning && (
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="w-64 h-64 border-4 border-neon-green rounded-lg animate-pulse">
-                        <div className="w-full h-full border-4 border-transparent border-t-neon-green border-l-neon-green animate-spin rounded-lg"></div>
                       </div>
                     </div>
                   )}
@@ -235,12 +242,12 @@ export default function AdminScan() {
                   )}
                 </div>
 
-                {/* Demo Instructions */}
-                <Alert data-testid="alert-demo-info">
+                {/* Scanner Instructions */}
+                <Alert data-testid="alert-scanner-info">
                   <AlertCircle className="h-4 w-4" />
                   <AlertDescription>
-                    <strong>Demo Mode:</strong> This scanner will simulate a successful check-in after 3 seconds of scanning. 
-                    In production, this would scan real QR codes from event tickets.
+                    <strong>How to use:</strong> Point your camera at the QR code on event tickets. 
+                    The scanner will automatically detect and process valid QR codes for check-in.
                   </AlertDescription>
                 </Alert>
               </div>

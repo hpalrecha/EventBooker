@@ -387,6 +387,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Allocate accommodation
+  app.post("/api/allocate-accommodation", requireAdmin, async (req, res) => {
+    try {
+      const { registrationId, details } = req.body;
+      
+      if (!registrationId || !details) {
+        return res.status(400).json({ message: "Registration ID and details are required" });
+      }
+
+      const registration = await storage.allocateAccommodation(registrationId, details);
+      if (!registration) {
+        return res.status(404).json({ message: "Registration not found" });
+      }
+
+      // TODO: Send email and WhatsApp notifications here when SENDGRID_API_KEY is provided
+      // For now, just log the notification details
+      console.log(`Accommodation allocated for ${registration.fullName}: ${details}`);
+      console.log(`Should notify: Email: ${registration.email}, WhatsApp: ${registration.whatsapp}`);
+
+      res.json({
+        success: true,
+        message: "Accommodation allocated successfully",
+        registration
+      });
+    } catch (error) {
+      console.error("Accommodation allocation error:", error);
+      res.status(500).json({ message: "Allocation failed" });
+    }
+  });
+
   // Admin logout
   app.post("/api/admin/logout", (req, res) => {
     const sessionId = req.cookies?.adminSession;
