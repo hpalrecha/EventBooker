@@ -20,6 +20,7 @@ export default function AdminScan() {
   const [isScanning, setIsScanning] = useState(false);
   const [lastScanResult, setLastScanResult] = useState<ScanResult | null>(null);
   const [scanHistory, setScanHistory] = useState<Array<ScanResult & { timestamp: Date }>>([]);
+  const [manualToken, setManualToken] = useState("");
   const videoRef = useRef<HTMLVideoElement>(null);
   const { toast } = useToast();
 
@@ -90,20 +91,6 @@ export default function AdminScan() {
       setIsScanning(true);
       setLastScanResult(null);
 
-      // Check if camera permissions are available
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        throw new Error("Camera access is not supported in this browser");
-      }
-
-      // Request camera permission first
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-        // Stop the stream immediately as html5-qrcode will handle it
-        stream.getTracks().forEach(track => track.stop());
-      } catch (permissionError) {
-        throw new Error("Camera permission denied. Please allow camera access and try again.");
-      }
-
       const html5QrcodeScanner = new Html5QrcodeScanner(
         "qr-reader",
         { 
@@ -113,7 +100,11 @@ export default function AdminScan() {
           showTorchButtonIfSupported: true,
           showZoomSliderIfSupported: true,
           defaultZoomValueIfSupported: 2,
-          rememberLastUsedCamera: true
+          rememberLastUsedCamera: true,
+          useBarCodeDetectorIfSupported: true,
+          experimentalFeatures: {
+            useBarCodeDetectorIfSupported: true
+          }
         },
         false
       );
@@ -128,7 +119,8 @@ export default function AdminScan() {
         const patterns = [
           /token=([^&]+)/,           // ?token=abc
           /\/scan\/([^\/\?]+)/,      // /scan/abc
-          /qr[_-]?token[=:]([^&\s]+)/i  // qr_token= or qrtoken:
+          /qr[_-]?token[=:]([^&\s]+)/i,  // qr_token= or qrtoken:
+          /([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})/i // UUID pattern
         ];
         
         for (const pattern of patterns) {
@@ -140,7 +132,7 @@ export default function AdminScan() {
         }
         
         // If no token pattern found, check if the entire string is a token (fallback)
-        if (!token && decodedText.length > 10 && decodedText.length < 100) {
+        if (!token && decodedText.length > 10 && decodedText.length < 100 && !decodedText.includes(' ')) {
           token = decodedText;
         }
         
@@ -160,7 +152,9 @@ export default function AdminScan() {
 
       const onScanFailure = (error: string) => {
         // Ignore frequent scan failures during continuous scanning
-        if (error.includes("No QR code found") || error.includes("QR code parse error")) {
+        if (error.includes("No QR code found") || 
+            error.includes("QR code parse error") ||
+            error.includes("NotFoundException")) {
           return;
         }
         console.log("QR scan error:", error);
@@ -169,14 +163,14 @@ export default function AdminScan() {
       html5QrcodeScanner.render(onScanSuccess, onScanFailure);
 
       toast({
-        title: "Scanner Started",
-        description: "Point the camera at a QR code on the event ticket",
+        title: "Scanner Ready",
+        description: "Use the camera button in the scanner or 'Scan using camera directly' to start",
       });
     } catch (error: any) {
       console.error("Scanner startup error:", error);
       toast({
         title: "Scanner Error",
-        description: error.message || "Could not start QR scanner. Please check camera permissions.",
+        description: "Could not initialize QR scanner. Please try refreshing the page.",
         variant: "destructive",
       });
       setIsScanning(false);
@@ -288,12 +282,45 @@ export default function AdminScan() {
                 <Alert data-testid="alert-scanner-info">
                   <AlertCircle className="h-4 w-4" />
                   <AlertDescription>
-                    <strong>How to use:</strong> Point your camera at the QR code on event tickets. 
-                    The scanner will automatically detect and process valid QR codes for check-in.
-                    <br />
-                    <strong>Note:</strong> Make sure to allow camera permissions when prompted by your browser.
+                    <strong>How to use:</strong> 
+                    <br />1. Click "Start Scanning" to initialize the scanner
+                    <br />2. Click "Scan using camera directly" in the scanner interface
+                    <br />3. Allow camera access when prompted by your browser
+                    <br />4. Point your camera at the QR code on event tickets
+                    <br />5. The scanner will automatically process valid QR codes for check-in
                   </AlertDescription>
                 </Alert>
+
+                {/* Manual Token Input - Backup Option */}
+                <div className="border-t-4 border-black pt-6 mt-6">
+                  <h3 className="text-xl text-display text-black mb-4">MANUAL TOKEN CHECK-IN</h3>
+                  <div className="flex gap-4">
+                    <input
+                      type="text"
+                      placeholder="Enter QR token manually..."
+                      value={manualToken}
+                      onChange={(e) => setManualToken(e.target.value)}
+                      className="flex-1 h-12 border-4 border-black rounded-none text-mono font-bold px-4"
+                      data-testid="input-manual-token"
+                    />
+                    <Button
+                      onClick={() => {
+                        if (manualToken.trim()) {
+                          checkinMutation.mutate(manualToken.trim());
+                          setManualToken("");
+                        }
+                      }}
+                      disabled={!manualToken.trim() || checkinMutation.isPending}
+                      className="brutal-button"
+                      data-testid="button-manual-checkin"
+                    >
+                      CHECK IN
+                    </Button>
+                  </div>
+                  <p className="text-sm text-black/60 mt-2">
+                    Backup option: Enter the QR token manually if scanner is not working
+                  </p>
+                </div>
               </div>
             </CardContent>
           </Card>
