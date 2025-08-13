@@ -30,6 +30,16 @@ export interface IStorage {
   }): Promise<number>;
   getBookingStatus(): Promise<boolean>;
   updateBookingStatus(enabled: boolean): Promise<void>;
+  getPricingSettings(): Promise<{
+    earlyBirdEnabled: boolean;
+    earlyBirdPrice: number;
+    regularPrice: number;
+  }>;
+  updatePricingSettings(pricing: {
+    earlyBirdEnabled?: boolean;
+    earlyBirdPrice?: number;
+    regularPrice?: number;
+  }): Promise<void>;
   getRegistrationStats(): Promise<{
     totalRegistrations: number;
     paidRegistrations: number;
@@ -283,6 +293,75 @@ export class DatabaseStorage implements IStorage {
           bookingEnabled: enabled,
           updatedAt: new Date()
         }
+      });
+  }
+
+  async getPricingSettings(): Promise<{
+    earlyBirdEnabled: boolean;
+    earlyBirdPrice: number;
+    regularPrice: number;
+  }> {
+    const [setting] = await db
+      .select()
+      .from(settings)
+      .where(eq(settings.id, "app_settings"));
+    
+    if (!setting) {
+      // Create default settings if not exists
+      await db.insert(settings).values({
+        id: "app_settings",
+        bookingEnabled: true,
+        earlyBirdEnabled: false,
+        earlyBirdPrice: 1500,
+        regularPrice: 2000,
+        updatedAt: new Date()
+      });
+      return {
+        earlyBirdEnabled: false,
+        earlyBirdPrice: 1500,
+        regularPrice: 2000
+      };
+    }
+    
+    return {
+      earlyBirdEnabled: setting.earlyBirdEnabled,
+      earlyBirdPrice: setting.earlyBirdPrice,
+      regularPrice: setting.regularPrice
+    };
+  }
+
+  async updatePricingSettings(pricing: {
+    earlyBirdEnabled?: boolean;
+    earlyBirdPrice?: number;
+    regularPrice?: number;
+  }): Promise<void> {
+    const updateData: any = {
+      updatedAt: new Date()
+    };
+    
+    if (pricing.earlyBirdEnabled !== undefined) {
+      updateData.earlyBirdEnabled = pricing.earlyBirdEnabled;
+    }
+    if (pricing.earlyBirdPrice !== undefined) {
+      updateData.earlyBirdPrice = pricing.earlyBirdPrice;
+    }
+    if (pricing.regularPrice !== undefined) {
+      updateData.regularPrice = pricing.regularPrice;
+    }
+
+    await db
+      .insert(settings)
+      .values({
+        id: "app_settings",
+        bookingEnabled: true,
+        earlyBirdEnabled: pricing.earlyBirdEnabled ?? false,
+        earlyBirdPrice: pricing.earlyBirdPrice ?? 1500,
+        regularPrice: pricing.regularPrice ?? 2000,
+        updatedAt: new Date()
+      })
+      .onConflictDoUpdate({
+        target: settings.id,
+        set: updateData
       });
   }
 }

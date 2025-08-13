@@ -528,6 +528,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get pricing settings (public endpoint)
+  app.get("/api/pricing", async (req, res) => {
+    try {
+      const pricing = await storage.getPricingSettings();
+      res.json(pricing);
+    } catch (error) {
+      console.error("Get pricing error:", error);
+      res.status(500).json({ message: "Failed to get pricing settings" });
+    }
+  });
+
+  // Update pricing settings (admin only)
+  app.post("/api/pricing", requireAdmin, async (req, res) => {
+    try {
+      const { earlyBirdEnabled, earlyBirdPrice, regularPrice } = req.body;
+      await storage.updatePricingSettings({
+        earlyBirdEnabled,
+        earlyBirdPrice,
+        regularPrice
+      });
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Update pricing error:", error);
+      res.status(500).json({ message: "Failed to update pricing settings" });
+    }
+  });
+
+  // Toggle early bird pricing (admin only)
+  app.post("/api/toggle-early-bird", requireAdmin, async (req, res) => {
+    try {
+      const { enabled } = req.body;
+      await storage.updatePricingSettings({ earlyBirdEnabled: enabled });
+      res.json({ success: true, enabled });
+    } catch (error) {
+      console.error("Toggle early bird error:", error);
+      res.status(500).json({ message: "Failed to toggle early bird status" });
+    }
+  });
+
   // Allocate accommodation
   app.post("/api/allocate-accommodation", requireAdmin, async (req, res) => {
     try {

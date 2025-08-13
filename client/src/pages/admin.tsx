@@ -28,7 +28,9 @@ import {
   ChevronLeft,
   ChevronRight,
   Power,
-  PowerOff
+  PowerOff,
+  Tag,
+  Zap
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -56,6 +58,12 @@ interface BookingStatus {
   enabled: boolean;
 }
 
+interface PricingSettings {
+  earlyBirdEnabled: boolean;
+  earlyBirdPrice: number;
+  regularPrice: number;
+}
+
 export default function Admin() {
   const [, setLocation] = useLocation();
   const [searchTerm, setSearchTerm] = useState("");
@@ -72,6 +80,15 @@ export default function Admin() {
     queryKey: ['booking-status'],
     queryFn: async () => {
       const response = await apiRequest('GET', '/api/booking-status');
+      return response.json();
+    }
+  });
+
+  // Pricing settings query
+  const { data: pricingSettings, refetch: refetchPricing } = useQuery<PricingSettings>({
+    queryKey: ['pricing-settings'],
+    queryFn: async () => {
+      const response = await apiRequest('GET', '/api/pricing');
       return response.json();
     }
   });
@@ -165,6 +182,28 @@ export default function Admin() {
       toast({
         title: "Toggle Failed",
         description: error.message || "Failed to toggle booking status",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const toggleEarlyBirdMutation = useMutation({
+    mutationFn: (enabled: boolean) => 
+      apiRequest("POST", "/api/toggle-early-bird", { enabled }),
+    onSuccess: async (response: any) => {
+      const data = await response.json();
+      toast({
+        title: data.enabled ? "Early Bird Enabled" : "Early Bird Disabled",
+        description: data.enabled 
+          ? "Users will now see discounted early bird pricing" 
+          : "Users will now see regular pricing",
+      });
+      refetchPricing();
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Toggle Failed",
+        description: error.message || "Failed to toggle early bird pricing",
         variant: "destructive",
       });
     },
@@ -374,7 +413,7 @@ export default function Admin() {
               </Select>
             </div>
 
-            <div className="flex gap-4">
+            <div className="flex gap-4 flex-wrap">
               <Button 
                 onClick={() => toggleBookingMutation.mutate(!bookingStatus?.enabled)}
                 disabled={toggleBookingMutation.isPending}
@@ -393,6 +432,38 @@ export default function Admin() {
                   </>
                 )}
               </Button>
+              
+              <Button 
+                onClick={() => toggleEarlyBirdMutation.mutate(!pricingSettings?.earlyBirdEnabled)}
+                disabled={toggleEarlyBirdMutation.isPending}
+                className={pricingSettings?.earlyBirdEnabled ? "brutal-button bg-orange-500 hover:bg-orange-600 text-white" : "brutal-button bg-gray-500 hover:bg-gray-600 text-white"}
+                data-testid="button-toggle-early-bird"
+              >
+                {pricingSettings?.earlyBirdEnabled ? (
+                  <>
+                    <Zap className="mr-2 h-4 w-4" />
+                    DISABLE EARLY BIRD
+                  </>
+                ) : (
+                  <>
+                    <Tag className="mr-2 h-4 w-4" />
+                    ENABLE EARLY BIRD
+                  </>
+                )}
+              </Button>
+
+              <div className="text-mono text-sm bg-white border-4 border-black px-4 py-2 rounded-none">
+                {pricingSettings?.earlyBirdEnabled ? (
+                  <span className="text-orange-600 font-bold">
+                    EARLY BIRD: ₹{pricingSettings.earlyBirdPrice}
+                  </span>
+                ) : (
+                  <span className="text-black font-bold">
+                    REGULAR: ₹{pricingSettings?.regularPrice}
+                  </span>
+                )}
+              </div>
+              
               <Button 
                 onClick={downloadCSV}
                 className="brutal-button"

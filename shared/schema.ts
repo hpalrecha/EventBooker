@@ -32,6 +32,9 @@ export const registrations = pgTable("registrations", {
 export const settings = pgTable("settings", {
   id: varchar("id").primaryKey().default("app_settings"),
   bookingEnabled: boolean("booking_enabled").notNull().default(true),
+  earlyBirdEnabled: boolean("early_bird_enabled").notNull().default(false),
+  earlyBirdPrice: integer("early_bird_price").notNull().default(1500), // in rupees
+  regularPrice: integer("regular_price").notNull().default(2000), // in rupees
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 

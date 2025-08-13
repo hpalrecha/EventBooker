@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -25,10 +26,26 @@ import {
 import RegistrationForm from "@/components/registration-form";
 import { Confetti } from "@/components/confetti";
 import { PosterWall } from "@/components/PosterWall";
+import { apiRequest } from "@/lib/queryClient";
+
+interface PricingSettings {
+  earlyBirdEnabled: boolean;
+  earlyBirdPrice: number;
+  regularPrice: number;
+}
 
 export default function Home() {
   const [showConfetti, setShowConfetti] = useState(false);
   const [expandedFaq, setExpandedFaq] = useState<number | null>(null);
+
+  // Get pricing settings
+  const { data: pricingSettings } = useQuery<PricingSettings>({
+    queryKey: ['pricing-settings'],
+    queryFn: async () => {
+      const response = await apiRequest('GET', '/api/pricing');
+      return response.json();
+    }
+  });
 
   const scrollToRegister = () => {
     document.getElementById('register')?.scrollIntoView({ behavior: 'smooth' });
@@ -176,11 +193,17 @@ export default function Home() {
               className="brutal-button px-16 py-6 text-2xl pulse-glow"
               data-testid="button-register-cta"
             >
-              REGISTER NOW - ₹299
+              {pricingSettings?.earlyBirdEnabled ? (
+                <>REGISTER NOW - ₹{pricingSettings.earlyBirdPrice} <span className="text-sm line-through opacity-60">₹{pricingSettings.regularPrice}</span></>
+              ) : (
+                <>REGISTER NOW - ₹{pricingSettings?.regularPrice || 2000}</>
+              )}
             </Button>
             <div className="flex items-center justify-center gap-4">
               <div className="w-8 h-1 bg-cyber-yellow"></div>
-              <p className="text-mono text-black/80 uppercase tracking-wider" data-testid="text-limited-seats">Limited Seats • Early Bird</p>
+              <p className="text-mono text-black/80 uppercase tracking-wider" data-testid="text-limited-seats">
+                Limited Seats • {pricingSettings?.earlyBirdEnabled ? 'Early Bird Offer' : 'Regular Pricing'}
+              </p>
               <div className="w-8 h-1 bg-cyber-yellow"></div>
             </div>
           </div>
@@ -476,7 +499,14 @@ export default function Home() {
                 <p data-testid="footer-event-date"><Calendar className="inline mr-3" />March 15, 2025</p>
                 <p data-testid="footer-event-time"><Clock className="inline mr-3" />9:00 AM - 6:00 PM</p>
                 <p data-testid="footer-event-venue"><MapPin className="inline mr-3" />Tripura Vasini, Palace Grounds</p>
-                <p data-testid="footer-event-price"><span className="inline-block w-6 mr-3">₹</span>₹299 Early Bird</p>
+                <p data-testid="footer-event-price">
+                  <span className="inline-block w-6 mr-3">₹</span>
+                  {pricingSettings?.earlyBirdEnabled ? (
+                    <>₹{pricingSettings.earlyBirdPrice} Early Bird</>
+                  ) : (
+                    <>₹{pricingSettings?.regularPrice || 2000} Registration</>
+                  )}
+                </p>
               </div>
             </div>
           </div>
