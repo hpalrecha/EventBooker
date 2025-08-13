@@ -3,22 +3,34 @@ import * as nodemailer from 'nodemailer';
 
 // Create reusable transporter object using AWS SES SMTP
 const createTransporter = () => {
-  if (!process.env.AWS_SES_SMTP_HOST || !process.env.AWS_SES_SMTP_USER || !process.env.AWS_SES_SMTP_PASSWORD) {
+  const host = process.env.AWS_SES_SMTP_HOST?.trim();
+  const user = process.env.AWS_SES_SMTP_USER?.trim();
+  const pass = process.env.AWS_SES_SMTP_PASSWORD?.trim();
+
+  if (!host || !user || !pass) {
     console.warn('AWS SES SMTP credentials not configured, emails will be logged only');
     return null;
   }
 
+  console.log('AWS SES Configuration:');
+  console.log('Host:', host);
+  console.log('User:', user);
+  console.log('Password length:', pass.length);
+
   return nodemailer.createTransport({
-    host: process.env.AWS_SES_SMTP_HOST,
-    port: 587, // Use STARTTLS port
-    secure: false, // true for 465, false for other ports
+    host: host,
+    port: 587,
+    secure: false,
+    requireTLS: true,
     auth: {
-      user: process.env.AWS_SES_SMTP_USER,
-      pass: process.env.AWS_SES_SMTP_PASSWORD,
+      user: user,
+      pass: pass,
     },
     tls: {
-      rejectUnauthorized: false
-    }
+      rejectUnauthorized: false  // Allow self-signed certificates for debugging
+    },
+    debug: false,  // Reduced debugging for production
+    logger: false
   });
 };
 
