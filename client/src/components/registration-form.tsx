@@ -90,7 +90,7 @@ export default function RegistrationForm({ onSuccess }: RegistrationFormProps) {
       occupationOther: "",
       motivations: [],
       accommodation: false,
-      selectedEvents: []
+      interestedEvents: []
     },
   });
 
@@ -109,7 +109,7 @@ export default function RegistrationForm({ onSuccess }: RegistrationFormProps) {
         occupationOther: data.occupation === "Others" ? data.occupationOther : undefined,
         motivations: data.motivations,
         accommodation: data.accommodation,
-        selectedEvents: data.selectedEvents || [],
+        interestedEvents: data.interestedEvents || [],
       };
 
       const response = await apiRequest("POST", "/api/register", cleanData);
