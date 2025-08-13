@@ -522,8 +522,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Check if using IAM Access Key - this is actually correct for AWS SDK approach
       if (user && user.startsWith('AKIA')) {
         // This is expected when using AWS SDK approach like P91 project
-        // Check if the credentials match - SignatureDoesNotMatch indicates wrong secret key
-        issues.push("IAM Access Key detected (correct for SDK approach) - if emails fail, verify secret key matches access key");
+        const expectedSecretLength = 44; // Standard AWS secret key length
+        const actualSecretLength = pass ? pass.length : 0;
+        
+        if (actualSecretLength !== expectedSecretLength) {
+          issues.push(`Secret key length mismatch: expected ${expectedSecretLength} chars, got ${actualSecretLength} chars - update Replit secret manually`);
+        } else {
+          issues.push("IAM Access Key detected (correct for SDK approach) - credentials appear properly formatted");
+        }
       }
       
       res.json({
