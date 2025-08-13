@@ -1,4 +1,5 @@
 import type { Registration } from '@shared/schema';
+import * as QRCode from 'qrcode';
 
 export interface NotificationConfig {
   whatsappEnabled: boolean;
@@ -55,6 +56,16 @@ Team JITO Bangalore North`;
   // Email notification
   if (NOTIFICATION_CONFIG.emailEnabled) {
     try {
+      // Generate QR code as base64 data URL for embedding in email
+      const qrCodeData = await QRCode.toDataURL(registration.qrToken || '', {
+        width: 200,
+        margin: 2,
+        color: {
+          dark: '#000000',
+          light: '#FFFFFF'
+        }
+      });
+
       const emailSubject = `🎉 Welcome to ${NOTIFICATION_CONFIG.eventName} - Registration Confirmed!`;
       const emailBody = `
 <!DOCTYPE html>
@@ -83,10 +94,20 @@ Team JITO Bangalore North`;
       
       <div class="ticket-info">
         <h4>📋 Event Details:</h4>
-        <p><strong>📅 Date:</strong> March 15, 2025</p>
+        <p><strong>📅 Date:</strong> September 7, 2025</p>
         <p><strong>🕘 Time:</strong> 9:00 AM - 6:00 PM</p>
         <p><strong>📍 Venue:</strong> ${NOTIFICATION_CONFIG.venue}</p>
         <p><strong>🎫 Your Ticket Code:</strong> <code>${registration.ticketCode}</code></p>
+      </div>
+
+      <div class="ticket-info" style="text-align: center; background: white; padding: 30px; border-left: 5px solid #ff0080; margin: 20px 0;">
+        <h4>🎫 Your Digital Ticket</h4>
+        <p>Show this QR code at the event for quick check-in:</p>
+        <img src="${qrCodeData}" alt="Event Ticket QR Code" style="margin: 15px 0; border: 2px solid #ddd; border-radius: 8px;" />
+        <p style="font-size: 12px; color: #666; margin-top: 10px;">
+          Ticket Code: <strong>${registration.ticketCode}</strong><br>
+          Save this email or take a screenshot for easy access
+        </p>
       </div>
       
       <h4>🚀 What to Expect:</h4>

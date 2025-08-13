@@ -1,6 +1,7 @@
 // Email service matching P91 project AWS SES configuration
 import * as nodemailer from 'nodemailer';
 import { SESClient, SendEmailCommand } from '@aws-sdk/client-ses';
+import * as QRCode from 'qrcode';
 
 // Primary method: AWS SES SDK using Access Keys (like P91)
 const createSESClient = () => {
@@ -76,9 +77,9 @@ async function sendEmailWithSDK(to: string, subject: string, htmlContent: string
     console.log('📄 Content length:', htmlContent.length, 'characters');
     
     // Check for common SES errors
-    if (error.Code === 'MessageRejected') {
+    if ((error as any).Code === 'MessageRejected') {
       console.log('🚫 Email rejected - check domain verification or sandbox mode');
-    } else if (error.Code === 'SignatureDoesNotMatch') {
+    } else if ((error as any).Code === 'SignatureDoesNotMatch') {
       console.log('🔐 Authentication failed - check AWS credentials');
     }
     
@@ -145,9 +146,33 @@ export async function sendEmail(to: string, subject: string, htmlContent: string
   return smtpResult;
 }
 
-export async function sendEventReminderEmail(to: string, fullName: string, reminderType: 'dayBefore' | 'sameDay'): Promise<boolean> {
+export async function sendEventReminderEmail(to: string, fullName: string, reminderType: 'dayBefore' | 'sameDay', qrToken?: string): Promise<boolean> {
   let subject = '';
   let htmlContent = '';
+  
+  // Generate QR code if token provided
+  let qrCodeSection = '';
+  if (qrToken) {
+    try {
+      const qrCodeData = await QRCode.toDataURL(qrToken, {
+        width: 200,
+        margin: 2,
+        color: {
+          dark: '#000000',
+          light: '#FFFFFF'
+        }
+      });
+      qrCodeSection = `
+      <div style="text-align: center; background: white; padding: 20px; border-left: 5px solid #00f5ff; margin: 20px 0; border-radius: 8px;">
+        <h4>🎫 Your Event Ticket</h4>
+        <p>Bring this QR code for quick check-in:</p>
+        <img src="${qrCodeData}" alt="Event Ticket QR Code" style="margin: 15px 0; border: 2px solid #ddd; border-radius: 8px;" />
+        <p style="font-size: 12px; color: #666;">Show this at the registration desk</p>
+      </div>`;
+    } catch (error) {
+      console.error('QR code generation failed for reminder email:', error);
+    }
+  }
   
   if (reminderType === 'dayBefore') {
     subject = 'IGNITE Tomorrow - Final Reminder!';
@@ -194,6 +219,8 @@ export async function sendEventReminderEmail(to: string, fullName: string, remin
       <p><strong>Date:</strong> September 7, 2025</p>
       <p><strong>Parking:</strong> Available on-site</p>
 
+      ${qrCodeSection}
+
       <p>We can't wait to see you tomorrow! 🚀</p>
       
       <p>Best regards,<br>
@@ -235,6 +262,8 @@ export async function sendEventReminderEmail(to: string, fullName: string, remin
       <p><strong>📍 Venue:</strong> Tripura Vasini, Palace Grounds, Bangalore</p>
       <p><strong>🚪 Registration:</strong> Starts at 9:00 AM</p>
       <p><strong>🎯 Don't forget:</strong> Your ticket/QR code</p>
+
+      ${qrCodeSection}
 
       <p>Looking forward to an incredible day together! 🌟</p>
       
