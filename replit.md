@@ -82,7 +82,10 @@ Preferred communication style: Simple, everyday language.
 - **SMTP Fallback**: Nodemailer SMTP transport as secondary method for reliability
 - **HTML Templates**: Professional registration confirmations and event reminders
 - **QR Code Integration**: QR codes embedded as PNG attachments using Content-ID (cid:qrcode)
-- **Status**: ✅ WORKING - Full email system with QR codes operational
-- **Test Results**: Successfully sending emails with working QR codes to jaggi13js@gmail.com
+- **Event Personalization**: User's selected events included in notifications with full descriptions
+- **Status**: ✅ WORKING - Full email system with QR codes and event integration operational
+- **Test Results**: Successfully sending emails with working QR codes and event selections
 - **QR Method**: Buffer-based attachment (200x200px PNG) for maximum email client compatibility
-- **Recent Fix**: August 13, 2025 - Fixed QR display issues by switching from base64 data URL to attachment method
+- **Recent Updates**: 
+  - August 13, 2025 - Fixed QR display issues by switching from base64 data URL to attachment method
+  - August 13, 2025 - Enhanced notifications to include user's selected events in both WhatsApp and email

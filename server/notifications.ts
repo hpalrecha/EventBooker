@@ -23,9 +23,20 @@ export async function sendRegistrationConfirmation(registration: Registration): 
 }> {
   const results = { whatsappSent: false, emailSent: false };
 
+  // Get selected events for user
+  const { storage } = await import('./storage');
+  const allEvents = await storage.getAllEvents();
+  const selectedEvents = allEvents.filter(event => registration.interestedEvents.includes(event.id));
+
   // WhatsApp notification
   if (NOTIFICATION_CONFIG.whatsappEnabled) {
     try {
+      let eventsText = '';
+      if (selectedEvents.length > 0) {
+        eventsText = `\n🎯 Your Selected Sessions:
+${selectedEvents.map(event => `• ${event.title}`).join('\n')}`;
+      }
+
       const whatsappMessage = `🎉 Registration Confirmed for ${NOTIFICATION_CONFIG.eventName}!
 
 Hi ${registration.fullName},
@@ -36,7 +47,7 @@ Welcome to IGNITE! Your registration has been confirmed.
 🕘 Time: 9:00 AM - 6:00 PM
 📍 Venue: ${NOTIFICATION_CONFIG.venue}
 
-🎫 Ticket Code: ${registration.ticketCode}
+🎫 Ticket Code: ${registration.ticketCode}${eventsText}
 
 We're excited to see you there! Get ready for an amazing day of learning, networking, and inspiration.
 
@@ -106,6 +117,15 @@ Team JITO Bangalore North`;
         <p><strong>📍 Venue:</strong> ${NOTIFICATION_CONFIG.venue}</p>
         <p><strong>🎫 Your Ticket Code:</strong> <code>${registration.ticketCode}</code></p>
       </div>
+
+      ${selectedEvents.length > 0 ? `
+      <div class="ticket-info" style="background: #e8f4fd; border-left: 5px solid #007acc;">
+        <h4>🎯 Your Selected Sessions:</h4>
+        <ul style="margin: 10px 0; padding-left: 20px;">
+          ${selectedEvents.map(event => `<li style="margin: 8px 0;"><strong>${event.title}</strong><br><span style="color: #666; font-size: 14px;">${event.description}</span></li>`).join('')}
+        </ul>
+        <p style="color: #666; font-size: 13px; margin-top: 15px;"><em>Note: You can attend other sessions too! This list shows your initial interests.</em></p>
+      </div>` : ''}
 
       <div class="ticket-info" style="text-align: center; background: white; padding: 30px; border-left: 5px solid #ff0080; margin: 20px 0;">
         <h4>🎫 Your Event Ticket</h4>
