@@ -20,7 +20,14 @@ export interface IStorage {
     paymentStatus?: string;
     checkedIn?: boolean;
     search?: string;
+    limit?: number;
+    offset?: number;
   }): Promise<Registration[]>;
+  getRegistrationCount(filters?: {
+    paymentStatus?: string;
+    checkedIn?: boolean;
+    search?: string;
+  }): Promise<number>;
   getRegistrationStats(): Promise<{
     totalRegistrations: number;
     paidRegistrations: number;
@@ -121,6 +128,8 @@ export class DatabaseStorage implements IStorage {
     paymentStatus?: string;
     checkedIn?: boolean;
     search?: string;
+    limit?: number;
+    offset?: number;
   }): Promise<Registration[]> {
     let whereConditions: any[] = [];
     
@@ -155,7 +164,17 @@ export class DatabaseStorage implements IStorage {
       }
     }
 
-    const results = await query.orderBy(desc(registrations.createdAt));
+    query = query.orderBy(desc(registrations.createdAt));
+    
+    // Add pagination if specified
+    if (filters?.limit) {
+      query = query.limit(filters.limit);
+    }
+    if (filters?.offset) {
+      query = query.offset(filters.offset);
+    }
+
+    const results = await query;
     return results;
   }
 
@@ -185,6 +204,48 @@ export class DatabaseStorage implements IStorage {
       checkedIn: checkedInResult.count,
       revenue: paidResult.count * 299, // ₹299 per registration
     };
+  }
+
+  async getRegistrationCount(filters?: {
+    paymentStatus?: string;
+    checkedIn?: boolean;
+    search?: string;
+  }): Promise<number> {
+    let whereConditions: any[] = [];
+    
+    if (filters?.paymentStatus) {
+      whereConditions.push(eq(registrations.paymentStatus, filters.paymentStatus));
+    }
+    
+    if (filters?.checkedIn !== undefined) {
+      if (filters.checkedIn) {
+        whereConditions.push(sql`${registrations.checkedInAt} IS NOT NULL`);
+      } else {
+        whereConditions.push(sql`${registrations.checkedInAt} IS NULL`);
+      }
+    }
+    
+    if (filters?.search) {
+      const searchTerm = `%${filters.search}%`;
+      whereConditions.push(or(
+        ilike(registrations.fullName, searchTerm),
+        ilike(registrations.email, searchTerm),
+        ilike(registrations.whatsapp, searchTerm)
+      ));
+    }
+
+    let baseQuery = db.select({ count: sql<number>`count(*)` }).from(registrations);
+    
+    if (whereConditions.length > 0) {
+      if (whereConditions.length === 1) {
+        baseQuery = baseQuery.where(whereConditions[0]);
+      } else {
+        baseQuery = baseQuery.where(and(...whereConditions));
+      }
+    }
+
+    const [result] = await baseQuery;
+    return result.count;
   }
 }
 

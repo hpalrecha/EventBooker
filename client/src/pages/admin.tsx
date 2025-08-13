@@ -24,7 +24,9 @@ import {
   Hotel,
   Mail,
   MessageSquare,
-  Settings
+  Settings,
+  ChevronLeft,
+  ChevronRight
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -38,6 +40,14 @@ interface DashboardData {
     revenue: number;
   };
   registrations: Registration[];
+  pagination?: {
+    currentPage: number;
+    totalPages: number;
+    totalRegistrations: number;
+    limit: number;
+    hasNextPage: boolean;
+    hasPrevPage: boolean;
+  };
 }
 
 export default function Admin() {
@@ -47,15 +57,19 @@ export default function Admin() {
   const [checkinFilter, setCheckinFilter] = useState("all");
   const [accommodationDialog, setAccommodationDialog] = useState<{open: boolean, registration: Registration | null}>({open: false, registration: null});
   const [accommodationDetails, setAccommodationDetails] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize] = useState(25);
   const { toast } = useToast();
 
   const { data, isLoading, refetch } = useQuery<DashboardData>({
-    queryKey: ['admin-dashboard', searchTerm, paymentFilter, checkinFilter],
+    queryKey: ['admin-dashboard', searchTerm, paymentFilter, checkinFilter, currentPage, pageSize],
     queryFn: async () => {
       const params = new URLSearchParams();
       if (searchTerm) params.append('search', searchTerm);
       if (paymentFilter !== 'all') params.append('paymentStatus', paymentFilter);
       if (checkinFilter !== 'all') params.append('checkedIn', checkinFilter === 'true' ? 'true' : 'false');
+      params.append('page', currentPage.toString());
+      params.append('limit', pageSize.toString());
       
       const url = `/api/admin/dashboard${params.toString() ? '?' + params.toString() : ''}`;
       try {
@@ -284,13 +298,19 @@ export default function Admin() {
                 <Input
                   placeholder="Search by name, email, phone..."
                   value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
+                  onChange={(e) => {
+                    setSearchTerm(e.target.value);
+                    setCurrentPage(1);
+                  }}
                   className="pl-12 w-64 h-12 border-4 border-black rounded-none text-mono font-bold"
                   data-testid="input-search-registrations"
                 />
               </div>
               
-              <Select value={paymentFilter} onValueChange={setPaymentFilter}>
+              <Select value={paymentFilter} onValueChange={(value) => {
+                setPaymentFilter(value);
+                setCurrentPage(1);
+              }}>
                 <SelectTrigger className="w-48 h-12 border-4 border-black rounded-none text-mono font-bold" data-testid="select-payment-filter">
                   <SelectValue />
                 </SelectTrigger>
@@ -302,7 +322,10 @@ export default function Admin() {
                 </SelectContent>
               </Select>
 
-              <Select value={checkinFilter} onValueChange={setCheckinFilter}>
+              <Select value={checkinFilter} onValueChange={(value) => {
+                setCheckinFilter(value);
+                setCurrentPage(1);
+              }}>
                 <SelectTrigger className="w-48 h-12 border-4 border-black rounded-none text-mono font-bold" data-testid="select-checkin-filter">
                   <SelectValue />
                 </SelectTrigger>
@@ -346,9 +369,11 @@ export default function Admin() {
                 <TableHeader>
                   <TableRow className="border-b-4 border-black">
                     <TableHead className="text-mono font-bold text-black uppercase tracking-wider">Name</TableHead>
-                    <TableHead className="text-mono font-bold text-black uppercase tracking-wider">Age</TableHead>
+                    <TableHead className="text-mono font-bold text-black uppercase tracking-wider">Age/Gender</TableHead>
                     <TableHead className="text-mono font-bold text-black uppercase tracking-wider">Contact</TableHead>
                     <TableHead className="text-mono font-bold text-black uppercase tracking-wider">JITO Status</TableHead>
+                    <TableHead className="text-mono font-bold text-black uppercase tracking-wider">Occupation</TableHead>
+                    <TableHead className="text-mono font-bold text-black uppercase tracking-wider">Motivations</TableHead>
                     <TableHead className="text-mono font-bold text-black uppercase tracking-wider">Payment</TableHead>
                     <TableHead className="text-mono font-bold text-black uppercase tracking-wider">Check-in</TableHead>
                     <TableHead className="text-mono font-bold text-black uppercase tracking-wider">Accommodation</TableHead>
@@ -368,11 +393,34 @@ export default function Admin() {
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell className="py-4 text-mono font-bold text-black" data-testid={`age-${registration.id}`}>{registration.age}</TableCell>
+                      <TableCell className="py-4">
+                        <div className="text-mono font-bold text-black" data-testid={`age-${registration.id}`}>{registration.age}</div>
+                        <div className="text-mono text-sm text-black/60" data-testid={`gender-${registration.id}`}>{registration.gender}</div>
+                      </TableCell>
                       <TableCell className="py-4 text-mono font-bold text-black" data-testid={`phone-${registration.id}`}>{registration.whatsapp}</TableCell>
                       <TableCell className="py-4">
                         <div className="text-mono font-bold text-black" data-testid={`jito-status-${registration.id}`}>
                           {registration.jitoMemberStatus}
+                        </div>
+                        {registration.jitoChapter && (
+                          <div className="text-mono text-xs text-black/60" data-testid={`jito-chapter-${registration.id}`}>
+                            {registration.jitoChapter}
+                          </div>
+                        )}
+                      </TableCell>
+                      <TableCell className="py-4">
+                        <div className="text-mono font-bold text-black" data-testid={`occupation-${registration.id}`}>
+                          {registration.occupation}
+                        </div>
+                        {registration.occupationOther && (
+                          <div className="text-mono text-xs text-black/60" data-testid={`occupation-other-${registration.id}`}>
+                            {registration.occupationOther}
+                          </div>
+                        )}
+                      </TableCell>
+                      <TableCell className="py-4">
+                        <div className="text-mono text-sm text-black" data-testid={`motivations-${registration.id}`}>
+                          {Array.isArray(registration.motivations) ? registration.motivations.join(", ") : registration.motivations}
                         </div>
                       </TableCell>
                       <TableCell className="py-4">
@@ -478,6 +526,63 @@ export default function Admin() {
                 </div>
               )}
             </div>
+
+            {/* Pagination Controls */}
+            {data?.pagination && data.pagination.totalPages > 1 && (
+              <div className="p-6 border-t-4 border-black bg-gray-50">
+                <div className="flex items-center justify-between">
+                  <div className="text-mono text-black text-sm">
+                    Showing {((currentPage - 1) * pageSize) + 1} - {Math.min(currentPage * pageSize, data.pagination.totalRegistrations)} of {data.pagination.totalRegistrations} registrations
+                  </div>
+                  <div className="flex space-x-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setCurrentPage(currentPage - 1)}
+                      disabled={!data.pagination.hasPrevPage}
+                      className="brutal-button-secondary"
+                    >
+                      <ChevronLeft className="h-4 w-4 mr-1" />
+                      Previous
+                    </Button>
+                    <div className="flex space-x-1">
+                      {Array.from({length: data.pagination.totalPages}, (_, i) => i + 1)
+                        .filter(page => 
+                          page === 1 || 
+                          page === data.pagination!.totalPages || 
+                          Math.abs(page - currentPage) <= 2
+                        )
+                        .map((page, index, array) => (
+                          <div key={page} className="flex items-center">
+                            {index > 0 && array[index - 1] !== page - 1 && (
+                              <span className="px-2 text-mono text-black">...</span>
+                            )}
+                            <Button
+                              variant={page === currentPage ? "default" : "outline"}
+                              size="sm"
+                              onClick={() => setCurrentPage(page)}
+                              className={page === currentPage ? "brutal-button" : "brutal-button-secondary"}
+                            >
+                              {page}
+                            </Button>
+                          </div>
+                        ))
+                      }
+                    </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setCurrentPage(currentPage + 1)}
+                      disabled={!data.pagination.hasNextPage}
+                      className="brutal-button-secondary"
+                    >
+                      Next
+                      <ChevronRight className="h-4 w-4 ml-1" />
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 

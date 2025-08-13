@@ -274,17 +274,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
     next();
   };
 
-  // Admin dashboard data
+  // Admin dashboard data with pagination
   app.get("/api/admin/dashboard", requireAdmin, async (req, res) => {
     try {
       const stats = await storage.getRegistrationStats();
+      
+      // Pagination parameters
+      const page = parseInt(req.query.page as string) || 1;
+      const limit = parseInt(req.query.limit as string) || 25;
+      const offset = (page - 1) * limit;
+      
       const registrations = await storage.getAllRegistrations({
+        paymentStatus: req.query.paymentStatus as string,
+        checkedIn: req.query.checkedIn === "true" ? true : req.query.checkedIn === "false" ? false : undefined,
+        search: req.query.search as string,
+        limit,
+        offset
+      });
+      
+      // Get total count for pagination
+      const totalRegistrations = await storage.getRegistrationCount({
         paymentStatus: req.query.paymentStatus as string,
         checkedIn: req.query.checkedIn === "true" ? true : req.query.checkedIn === "false" ? false : undefined,
         search: req.query.search as string,
       });
       
-      res.json({ stats, registrations });
+      const totalPages = Math.ceil(totalRegistrations / limit);
+      
+      res.json({ 
+        stats, 
+        registrations,
+        pagination: {
+          currentPage: page,
+          totalPages,
+          totalRegistrations,
+          limit,
+          hasNextPage: page < totalPages,
+          hasPrevPage: page > 1
+        }
+      });
     } catch (error) {
       console.error("Admin dashboard error:", error);
       res.status(500).json({ message: "Dashboard data fetch failed" });
@@ -442,7 +470,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const registrations = await storage.getAllRegistrations();
       
-      const csvHeader = "Name,Age,Gender,WhatsApp,Email,JITO Status,Occupation,Payment Status,Paid At,Checked In At,Ticket Code\n";
+      const csvHeader = "Name,Age,Gender,WhatsApp,Email,JITO Status,JITO Chapter,Occupation,Occupation Other,Motivations,Accommodation,Accommodation Details,Payment Status,Payment Gateway,Payment Ref,Paid At,Checked In At,Ticket Code,QR Token,Created At\n";
       const csvRows = registrations.map(reg => {
         return [
           reg.fullName,
@@ -451,11 +479,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
           reg.whatsapp,
           reg.email,
           reg.jitoMemberStatus,
+          reg.jitoChapter || "",
           reg.occupation,
+          reg.occupationOther || "",
+          Array.isArray(reg.motivations) ? reg.motivations.join("; ") : "",
+          reg.accommodation ? "Yes" : "No",
+          reg.accommodationDetails || "",
           reg.paymentStatus,
+          reg.paymentGateway || "",
+          reg.paymentRef || "",
           reg.paidAt?.toISOString() || "",
           reg.checkedInAt?.toISOString() || "",
-          reg.ticketCode || ""
+          reg.ticketCode || "",
+          reg.qrToken || "",
+          reg.createdAt?.toISOString() || ""
         ].map(field => `"${field}"`).join(",");
       }).join("\n");
 
