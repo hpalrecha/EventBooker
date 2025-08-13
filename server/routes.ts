@@ -498,6 +498,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update email credentials endpoint
+  app.post("/api/admin/update-email-credentials", requireAdmin, async (req, res) => {
+    try {
+      const { host, user, password, fromEmail } = req.body;
+      
+      if (!host || !user || !password || !fromEmail) {
+        return res.status(400).json({ message: "All credential fields are required" });
+      }
+
+      // In a real production environment, you would store these securely
+      // For this demo, we'll store them in environment variables temporarily
+      process.env.AWS_SES_SMTP_HOST = host.trim();
+      process.env.AWS_SES_SMTP_USER = user.trim();
+      process.env.AWS_SES_SMTP_PASSWORD = password.trim();
+      process.env.AWS_SES_FROM_EMAIL = fromEmail.trim();
+
+      res.json({ 
+        success: true, 
+        message: "Email credentials updated successfully" 
+      });
+    } catch (error) {
+      console.error("Credential update error:", error);
+      res.status(500).json({ message: "Failed to update credentials" });
+    }
+  });
+
   // Test email endpoint
   app.post("/api/test-email", async (req, res) => {
     try {

@@ -23,7 +23,8 @@ import {
   ArrowLeft,
   Hotel,
   Mail,
-  MessageSquare
+  MessageSquare,
+  Settings
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -191,6 +192,14 @@ export default function Admin() {
               >
                 <QrCode className="mr-2 h-4 w-4" />
                 SCAN & CHECK-IN
+              </Button>
+              <Button 
+                onClick={() => setLocation("/admin/settings")}
+                className="brutal-button-secondary w-full md:w-auto"
+                data-testid="button-admin-settings"
+              >
+                <Settings className="mr-2 h-4 w-4" />
+                SETTINGS
               </Button>
               <Button 
                 onClick={() => logoutMutation.mutate()}

@@ -8,6 +8,7 @@ import Success from "@/pages/success";
 import AdminLogin from "@/pages/admin-login";
 import Admin from "@/pages/admin";
 import AdminScan from "@/pages/admin-scan";
+import AdminSettings from "@/pages/admin-settings";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -19,6 +20,7 @@ function Router() {
       <Route path="/admin/login" component={AdminLogin} />
       <Route path="/admin/dashboard" component={Admin} />
       <Route path="/admin/scan" component={AdminScan} />
+      <Route path="/admin/settings" component={AdminSettings} />
       <Route component={NotFound} />
     </Switch>
   );
