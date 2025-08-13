@@ -29,6 +29,12 @@ export const registrations = pgTable("registrations", {
   checkedInAt: timestamp("checked_in_at"),
 });
 
+export const settings = pgTable("settings", {
+  id: varchar("id").primaryKey().default("app_settings"),
+  bookingEnabled: boolean("booking_enabled").notNull().default(true),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 export const insertRegistrationSchema = createInsertSchema(registrations, {
   age: z.number().min(13).max(35),
   email: z.string().email(),
@@ -50,3 +56,7 @@ export const insertRegistrationSchema = createInsertSchema(registrations, {
 
 export type InsertRegistration = z.infer<typeof insertRegistrationSchema>;
 export type Registration = typeof registrations.$inferSelect;
+
+export const insertSettingsSchema = createInsertSchema(settings);
+export type InsertSettings = z.infer<typeof insertSettingsSchema>;
+export type Settings = typeof settings.$inferSelect;

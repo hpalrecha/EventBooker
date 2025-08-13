@@ -1,4 +1,4 @@
-import { registrations, type Registration, type InsertRegistration } from "@shared/schema";
+import { registrations, settings, type Registration, type InsertRegistration, type Settings, type InsertSettings } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, or, ilike, sql, and } from "drizzle-orm";
 
@@ -28,6 +28,8 @@ export interface IStorage {
     checkedIn?: boolean;
     search?: string;
   }): Promise<number>;
+  getBookingStatus(): Promise<boolean>;
+  updateBookingStatus(enabled: boolean): Promise<void>;
   getRegistrationStats(): Promise<{
     totalRegistrations: number;
     paidRegistrations: number;
@@ -246,6 +248,42 @@ export class DatabaseStorage implements IStorage {
 
     const [result] = await baseQuery;
     return result.count;
+  }
+
+  async getBookingStatus(): Promise<boolean> {
+    const [setting] = await db
+      .select()
+      .from(settings)
+      .where(eq(settings.id, "app_settings"));
+    
+    if (!setting) {
+      // Create default settings if not exists
+      await db.insert(settings).values({
+        id: "app_settings",
+        bookingEnabled: true,
+        updatedAt: new Date()
+      });
+      return true;
+    }
+    
+    return setting.bookingEnabled;
+  }
+
+  async updateBookingStatus(enabled: boolean): Promise<void> {
+    await db
+      .insert(settings)
+      .values({
+        id: "app_settings",
+        bookingEnabled: enabled,
+        updatedAt: new Date()
+      })
+      .onConflictDoUpdate({
+        target: settings.id,
+        set: {
+          bookingEnabled: enabled,
+          updatedAt: new Date()
+        }
+      });
   }
 }
 

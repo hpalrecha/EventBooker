@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Card, CardContent } from "@/components/ui/card";
@@ -48,11 +48,24 @@ interface RegistrationFormProps {
   onSuccess?: () => void;
 }
 
+interface BookingStatus {
+  enabled: boolean;
+}
+
 export default function RegistrationForm({ onSuccess }: RegistrationFormProps) {
   const [, setLocation] = useLocation();
   const [showChapterInput, setShowChapterInput] = useState(false);
   const [showOccupationOther, setShowOccupationOther] = useState(false);
   const { toast } = useToast();
+
+  // Check booking status
+  const { data: bookingStatus, isLoading: isLoadingStatus } = useQuery<BookingStatus>({
+    queryKey: ['booking-status'],
+    queryFn: async () => {
+      const response = await apiRequest('GET', '/api/booking-status');
+      return response.json();
+    }
+  });
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -159,6 +172,42 @@ export default function RegistrationForm({ onSuccess }: RegistrationFormProps) {
     "Community Service",
     "Mentorship"
   ];
+
+  // Show loading or booking closed message
+  if (isLoadingStatus) {
+    return (
+      <Card className="bg-white rounded-3xl shadow-2xl border-2 border-transparent bg-gradient-to-br from-white to-gray-50">
+        <CardContent className="p-8 md:p-12 text-center">
+          <Loader2 className="h-8 w-8 animate-spin mx-auto mb-4" />
+          <p className="text-gray-600">Checking booking status...</p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (bookingStatus && !bookingStatus.enabled) {
+    return (
+      <Card className="bg-white rounded-3xl shadow-2xl border-2 border-red-200 bg-gradient-to-br from-white to-red-50">
+        <CardContent className="p-8 md:p-12 text-center">
+          <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6">
+            <CreditCard className="h-8 w-8 text-red-500" />
+          </div>
+          <h3 className="text-2xl font-bold text-red-600 mb-4" data-testid="heading-booking-closed">
+            BOOKING CLOSED
+          </h3>
+          <p className="text-red-700 mb-6">
+            Registration for Ignite – Youth Conclave is currently closed. Please check back later or contact the organizers for more information.
+          </p>
+          <Alert className="bg-red-50 border-red-200">
+            <AlertDescription className="text-red-700">
+              <strong>Event Date:</strong> September 7, 2025 at TRIPURA VASINI, PALACE GROUNDS<br/>
+              <strong>For inquiries:</strong> Contact JITO Bangalore North
+            </AlertDescription>
+          </Alert>
+        </CardContent>
+      </Card>
+    );
+  }
 
   return (
     <Card className="bg-white rounded-3xl shadow-2xl border-2 border-transparent bg-gradient-to-br from-white to-gray-50">

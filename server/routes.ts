@@ -505,6 +505,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get booking status (public endpoint)
+  app.get("/api/booking-status", async (req, res) => {
+    try {
+      const bookingEnabled = await storage.getBookingStatus();
+      res.json({ enabled: bookingEnabled });
+    } catch (error) {
+      console.error("Get booking status error:", error);
+      res.status(500).json({ message: "Failed to get booking status" });
+    }
+  });
+
+  // Toggle booking status (admin only)
+  app.post("/api/toggle-booking", requireAdmin, async (req, res) => {
+    try {
+      const { enabled } = req.body;
+      await storage.updateBookingStatus(enabled);
+      res.json({ success: true, enabled });
+    } catch (error) {
+      console.error("Toggle booking error:", error);
+      res.status(500).json({ message: "Failed to toggle booking status" });
+    }
+  });
+
   // Allocate accommodation
   app.post("/api/allocate-accommodation", requireAdmin, async (req, res) => {
     try {

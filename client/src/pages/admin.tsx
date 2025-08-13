@@ -26,7 +26,9 @@ import {
   MessageSquare,
   Settings,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Power,
+  PowerOff
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -50,6 +52,10 @@ interface DashboardData {
   };
 }
 
+interface BookingStatus {
+  enabled: boolean;
+}
+
 export default function Admin() {
   const [, setLocation] = useLocation();
   const [searchTerm, setSearchTerm] = useState("");
@@ -60,6 +66,15 @@ export default function Admin() {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize] = useState(25);
   const { toast } = useToast();
+
+  // Booking status query
+  const { data: bookingStatus, refetch: refetchBookingStatus } = useQuery<BookingStatus>({
+    queryKey: ['booking-status'],
+    queryFn: async () => {
+      const response = await apiRequest('GET', '/api/booking-status');
+      return response.json();
+    }
+  });
 
   const { data, isLoading, refetch } = useQuery<DashboardData>({
     queryKey: ['admin-dashboard', searchTerm, paymentFilter, checkinFilter, currentPage, pageSize],
@@ -128,6 +143,28 @@ export default function Admin() {
       toast({
         title: "Allocation Failed",
         description: error.message || "Failed to allocate accommodation",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const toggleBookingMutation = useMutation({
+    mutationFn: (enabled: boolean) => 
+      apiRequest("POST", "/api/toggle-booking", { enabled }),
+    onSuccess: async (response: any) => {
+      const data = await response.json();
+      toast({
+        title: data.enabled ? "Booking Opened" : "Booking Closed",
+        description: data.enabled 
+          ? "Registration form is now accepting new bookings" 
+          : "Registration form is now closed for new bookings",
+      });
+      refetchBookingStatus();
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Toggle Failed",
+        description: error.message || "Failed to toggle booking status",
         variant: "destructive",
       });
     },
@@ -338,6 +375,24 @@ export default function Admin() {
             </div>
 
             <div className="flex gap-4">
+              <Button 
+                onClick={() => toggleBookingMutation.mutate(!bookingStatus?.enabled)}
+                disabled={toggleBookingMutation.isPending}
+                className={bookingStatus?.enabled ? "brutal-button bg-green-500 hover:bg-green-600 text-white" : "brutal-button bg-red-500 hover:bg-red-600 text-white"}
+                data-testid="button-toggle-booking"
+              >
+                {bookingStatus?.enabled ? (
+                  <>
+                    <PowerOff className="mr-2 h-4 w-4" />
+                    CLOSE BOOKING
+                  </>
+                ) : (
+                  <>
+                    <Power className="mr-2 h-4 w-4" />
+                    OPEN BOOKING
+                  </>
+                )}
+              </Button>
               <Button 
                 onClick={downloadCSV}
                 className="brutal-button"
