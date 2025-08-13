@@ -519,9 +519,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         issues.push("SMTP username has leading/trailing spaces");
       }
       
-      // Check if using IAM Access Key instead of SES SMTP credentials
+      // Check if using IAM Access Key - this is actually correct for AWS SDK approach
       if (user && user.startsWith('AKIA')) {
-        issues.push("Using IAM Access Key instead of SES SMTP credentials - generate proper SMTP credentials in AWS SES console");
+        // This is expected when using AWS SDK approach like P91 project
+        // Check if the credentials match - SignatureDoesNotMatch indicates wrong secret key
+        issues.push("IAM Access Key detected (correct for SDK approach) - if emails fail, verify secret key matches access key");
       }
       
       res.json({

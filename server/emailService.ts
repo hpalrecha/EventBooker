@@ -1,61 +1,47 @@
-// Email service for sending notifications using AWS SES SMTP and SDK
+// Email service matching P91 project AWS SES configuration
 import * as nodemailer from 'nodemailer';
 import { SESClient, SendEmailCommand } from '@aws-sdk/client-ses';
 
-// Create reusable transporter object using AWS SES SMTP
-const createTransporter = () => {
-  const host = process.env.AWS_SES_SMTP_HOST?.trim();
-  const user = process.env.AWS_SES_SMTP_USER?.trim();
-  const pass = process.env.AWS_SES_SMTP_PASSWORD?.trim();
+// Primary method: AWS SES SDK using Access Keys (like P91)
+const createSESClient = () => {
+  const accessKey = process.env.AWS_SES_SMTP_USER?.trim(); // Using as AWS Access Key
+  const secretKey = process.env.AWS_SES_SMTP_PASSWORD?.trim(); // Using as AWS Secret Key
+  const region = 'ap-south-1';
 
-  if (!host || !user || !pass) {
-    console.warn('AWS SES SMTP credentials not configured, emails will be logged only');
+  if (!accessKey || !secretKey) {
+    console.warn('AWS SES credentials not configured, emails will be logged only');
     return null;
   }
 
-  console.log('AWS SES Configuration:');
-  console.log('Host:', host);
-  console.log('User:', user);
-  console.log('Password length:', pass.length);
+  console.log('Email service running in PRODUCTION mode (Using AWS SES SDK)');
+  console.log('AWS SES SDK Configuration:');
+  console.log('Access Key:', accessKey);
+  console.log('Region:', region);
+  console.log('Secret Key length:', secretKey.length);
 
-  return nodemailer.createTransport({
-    host: host,
-    port: 587,
-    secure: false,
-    requireTLS: true,
-    auth: {
-      user: user,
-      pass: pass,
-    },
-    authMethod: 'LOGIN', // Try LOGIN instead of default PLAIN
-    tls: {
-      rejectUnauthorized: false
-    },
-    debug: true,
-    logger: true
+  return new SESClient({
+    region: region,
+    credentials: {
+      accessKeyId: accessKey,
+      secretAccessKey: secretKey
+    }
   });
 };
 
-// Try AWS SES SDK as fallback if SMTP fails
+// Send email using AWS SES SDK (primary method)
 async function sendEmailWithSDK(to: string, subject: string, htmlContent: string): Promise<boolean> {
   try {
-    // Check if we have IAM credentials (Access Key starting with AKIA)
-    const user = process.env.AWS_SES_SMTP_USER?.trim();
-    const pass = process.env.AWS_SES_SMTP_PASSWORD?.trim();
+    const sesClient = createSESClient();
     
-    if (!user || !pass || !user.startsWith('AKIA')) {
+    if (!sesClient) {
+      console.log('📧 Email to:', to);
+      console.log('📋 Subject:', subject);
+      console.log('📄 Content length:', htmlContent.length, 'characters');
+      console.log('⚠️ AWS SES not configured - email logged only');
       return false;
     }
 
-    const sesClient = new SESClient({
-      region: 'ap-south-1',
-      credentials: {
-        accessKeyId: user,
-        secretAccessKey: pass
-      }
-    });
-
-    const fromEmail = process.env.AWS_SES_FROM_EMAIL || 'noreply@ignite-event.com';
+    const fromEmail = process.env.AWS_SES_FROM_EMAIL || 'noreply@jitoyouth.org';
 
     const command = new SendEmailCommand({
       Source: fromEmail,
@@ -76,29 +62,54 @@ async function sendEmailWithSDK(to: string, subject: string, htmlContent: string
       }
     });
 
-    console.log('📧 Trying AWS SES SDK instead of SMTP...');
+    console.log('📧 Sending email via AWS SES SDK to:', to);
+    console.log('📋 Subject:', subject);
+    
     const result = await sesClient.send(command);
-    console.log('✅ Email sent via AWS SDK:', result.MessageId);
+    console.log('✅ Email sent successfully via AWS SDK:', result.MessageId);
     return true;
+    
   } catch (error) {
-    console.error('❌ AWS SDK email failed:', error);
+    console.error('❌ AWS SES SDK email failed:', error);
+    console.log('📧 Failed email to:', to);
+    console.log('📋 Subject:', subject);
+    console.log('📄 Content length:', htmlContent.length, 'characters');
+    
+    // Check for common SES errors
+    if (error.Code === 'MessageRejected') {
+      console.log('🚫 Email rejected - check domain verification or sandbox mode');
+    } else if (error.Code === 'SignatureDoesNotMatch') {
+      console.log('🔐 Authentication failed - check AWS credentials');
+    }
+    
     return false;
   }
 }
 
-export async function sendEmail(to: string, subject: string, htmlContent: string): Promise<boolean> {
+// Fallback: Nodemailer with SMTP (secondary method)
+async function sendEmailWithSMTP(to: string, subject: string, htmlContent: string): Promise<boolean> {
   try {
-    const transporter = createTransporter();
-    
-    if (!transporter) {
-      console.log('📧 Email to:', to);
-      console.log('📋 Subject:', subject);
-      console.log('📄 Content length:', htmlContent.length, 'characters');
-      console.log('⚠️ AWS SES not configured - email logged only');
+    const accessKey = process.env.AWS_SES_SMTP_USER?.trim();
+    const secretKey = process.env.AWS_SES_SMTP_PASSWORD?.trim();
+
+    if (!accessKey || !secretKey) {
       return false;
     }
 
-    const fromEmail = process.env.AWS_SES_FROM_EMAIL || 'noreply@ignite-event.com';
+    const transporter = nodemailer.createTransport({
+      host: 'email-smtp.ap-south-1.amazonaws.com',
+      port: 587,
+      secure: false,
+      auth: {
+        user: accessKey,
+        pass: secretKey,
+      },
+      tls: {
+        rejectUnauthorized: false
+      }
+    });
+
+    const fromEmail = process.env.AWS_SES_FROM_EMAIL || 'noreply@jitoyouth.org';
     
     const mailOptions = {
       from: fromEmail,
@@ -107,31 +118,31 @@ export async function sendEmail(to: string, subject: string, htmlContent: string
       html: htmlContent,
     };
 
-    console.log('📧 Sending email via AWS SES SMTP to:', to);
-    console.log('📋 Subject:', subject);
-    
+    console.log('🔄 Trying SMTP fallback...');
     const result = await transporter.sendMail(mailOptions);
-    console.log('✅ Email sent successfully via SMTP:', result.messageId);
-    
+    console.log('✅ Email sent via SMTP fallback:', result.messageId);
     return true;
+    
   } catch (error) {
-    console.error('❌ SMTP email failed:', error);
-    
-    // Try AWS SDK as fallback
-    console.log('🔄 Trying AWS SES SDK as fallback...');
-    const sdkResult = await sendEmailWithSDK(to, subject, htmlContent);
-    
-    if (sdkResult) {
-      return true;
-    }
-    
-    // Log the email details for debugging
-    console.log('📧 Failed email to:', to);
-    console.log('📋 Subject:', subject);
-    console.log('📄 Content length:', htmlContent.length, 'characters');
-    
+    console.error('❌ SMTP fallback also failed:', error);
     return false;
   }
+}
+
+// Main email function (matches P91 approach)
+export async function sendEmail(to: string, subject: string, htmlContent: string): Promise<boolean> {
+  // Try AWS SES SDK first (primary method like P91)
+  const sdkResult = await sendEmailWithSDK(to, subject, htmlContent);
+  
+  if (sdkResult) {
+    return true;
+  }
+  
+  // Try SMTP fallback
+  console.log('🔄 Primary AWS SDK failed, trying SMTP fallback...');
+  const smtpResult = await sendEmailWithSMTP(to, subject, htmlContent);
+  
+  return smtpResult;
 }
 
 export async function sendEventReminderEmail(to: string, fullName: string, reminderType: 'dayBefore' | 'sameDay'): Promise<boolean> {
@@ -156,47 +167,43 @@ export async function sendEventReminderEmail(to: string, fullName: string, remin
 <body>
   <div class="container">
     <div class="header">
-      <h1>IGNITE TOMORROW!</h1>
-      <h2>Final Reminder</h2>
+      <h1>🔥 IGNITE - Youth Conclave</h1>
+      <p>Tomorrow is the BIG DAY!</p>
     </div>
-    
     <div class="content">
-      <h3>Hi ${fullName},</h3>
+      <h2>Hi ${fullName}!</h2>
       
       <div class="reminder-box">
-        <h4>IGNITE – Youth Conclave is TOMORROW!</h4>
-        <p><strong>Date:</strong> Tomorrow, March 15, 2025</p>
-        <p><strong>Time:</strong> 9:00 AM - 6:00 PM</p>
-        <p><strong>Venue:</strong> Tripura Vasini, Palace Grounds, Bangalore</p>
+        <h3>⏰ IGNITE is TOMORROW!</h3>
+        <p>Get ready for an incredible day of networking, learning, and inspiration with fellow young entrepreneurs!</p>
       </div>
-      
+
       <div class="checklist">
-        <h4>Pre-Event Checklist:</h4>
+        <h4>✅ Final Checklist:</h4>
         <ul>
-          <li>Your ticket code (save this email)</li>
-          <li>Valid ID for verification</li>
-          <li>Comfortable clothing</li>
-          <li>Notebook for taking notes</li>
-          <li>Business cards (for networking)</li>
-          <li>Charged phone with this email</li>
+          <li>Print your ticket/QR code</li>
+          <li>Arrive by 9:00 AM for registration</li>
+          <li>Bring business cards for networking</li>
+          <li>Charge your phone for the event app</li>
+          <li>Dress professionally</li>
         </ul>
       </div>
+
+      <p><strong>Venue:</strong> [Event Venue Address]</p>
+      <p><strong>Time:</strong> 9:00 AM - 6:00 PM</p>
+      <p><strong>Parking:</strong> Available on-site</p>
+
+      <p>We can't wait to see you tomorrow! 🚀</p>
       
-      <p><strong>Travel:</strong> Plan your travel in advance. Registration starts at 8:30 AM.</p>
-      
-      <p><strong>Need help?</strong> Save our contact details for any last-minute queries.</p>
-      
-      <p>We're excited to see you tomorrow for an amazing day of learning and networking!</p>
-    </div>
-    
-    <div style="padding: 20px; text-align: center; color: #666;">
-      <p><strong>Team JITO Bangalore North</strong></p>
+      <p>Best regards,<br>
+      IGNITE Team<br>
+      JITO Bangalore North</p>
     </div>
   </div>
 </body>
 </html>`;
   } else {
-    subject = 'IGNITE Today - Event Starting Soon!';
+    subject = 'IGNITE TODAY - See You There!';
     htmlContent = `
 <!DOCTYPE html>
 <html>
@@ -204,50 +211,40 @@ export async function sendEventReminderEmail(to: string, fullName: string, remin
   <style>
     body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
     .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-    .header { background: linear-gradient(135deg, #00f5ff, #ffff00); padding: 30px; text-align: center; color: black; }
+    .header { background: linear-gradient(135deg, #ff0080, #00f5ff); padding: 30px; text-align: center; color: white; }
     .content { padding: 30px; background: #f9f9f9; }
-    .urgent-box { background: #fff3cd; padding: 20px; border: 2px solid #ffeaa7; border-radius: 8px; margin: 20px 0; }
+    .reminder-box { background: white; padding: 20px; border-left: 5px solid #00f5ff; margin: 20px 0; }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="header">
-      <h1>IGNITE TODAY!</h1>
-      <h2>Event Starting Soon</h2>
+      <h1>🔥 IGNITE - TODAY!</h1>
+      <p>The day is HERE!</p>
     </div>
-    
     <div class="content">
-      <h3>Good morning ${fullName}!</h3>
+      <h2>Hi ${fullName}!</h2>
       
-      <div class="urgent-box">
-        <h4>IGNITE – Youth Conclave starts TODAY!</h4>
-        <p><strong>Date:</strong> TODAY, March 15, 2025</p>
-        <p><strong>Time:</strong> 9:00 AM - 6:00 PM</p>
-        <p><strong>Venue:</strong> Tripura Vasini, Palace Grounds, Bangalore</p>
-        <p><strong>Registration:</strong> Starts 8:30 AM</p>
+      <div class="reminder-box">
+        <h3>🎉 IGNITE is TODAY!</h3>
+        <p>The moment you've been waiting for is here! Join us for an amazing day of learning, networking, and inspiration.</p>
       </div>
+
+      <p><strong>⏰ Starting in a few hours!</strong></p>
+      <p><strong>📍 Venue:</strong> [Event Venue Address]</p>
+      <p><strong>🚪 Registration:</strong> Starts at 9:00 AM</p>
+      <p><strong>🎯 Don't forget:</strong> Your ticket/QR code</p>
+
+      <p>Looking forward to an incredible day together! 🌟</p>
       
-      <p><strong>Quick Check-in:</strong> Have your ticket code ready for fast entry.</p>
-      
-      <p><strong>Today's Agenda:</strong></p>
-      <ul>
-        <li>10+ Expert speakers</li>
-        <li>Interactive workshops</li>
-        <li>Networking sessions</li>
-        <li>Youth-focused content</li>
-        <li>Prizes and surprises!</li>
-      </ul>
-      
-      <p>Ready to IGNITE your potential? We can't wait to see you there!</p>
-    </div>
-    
-    <div style="padding: 20px; text-align: center; color: #666;">
-      <p><strong>Team JITO Bangalore North</strong></p>
+      <p>See you soon,<br>
+      IGNITE Team<br>
+      JITO Bangalore North</p>
     </div>
   </div>
 </body>
 </html>`;
   }
-  
+
   return sendEmail(to, subject, htmlContent);
 }
