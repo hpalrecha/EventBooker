@@ -498,29 +498,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Update email credentials endpoint
-  app.post("/api/admin/update-email-credentials", requireAdmin, async (req, res) => {
+  // Email configuration status endpoint
+  app.get("/api/email-status", async (req, res) => {
     try {
-      const { host, user, password, fromEmail } = req.body;
+      const host = process.env.AWS_SES_SMTP_HOST?.trim();
+      const user = process.env.AWS_SES_SMTP_USER?.trim();
+      const pass = process.env.AWS_SES_SMTP_PASSWORD?.trim();
+      const fromEmail = process.env.AWS_SES_FROM_EMAIL?.trim();
+
+      const configured = !!(host && user && pass && fromEmail);
       
-      if (!host || !user || !password || !fromEmail) {
-        return res.status(400).json({ message: "All credential fields are required" });
+      let issues = [];
+      if (!host) issues.push("SMTP host not configured");
+      if (!user) issues.push("SMTP user not configured");
+      if (!pass) issues.push("SMTP password not configured");
+      if (!fromEmail) issues.push("From email not configured");
+      
+      // Check for leading/trailing spaces
+      if (user && (process.env.AWS_SES_SMTP_USER !== user)) {
+        issues.push("SMTP username has leading/trailing spaces");
       }
-
-      // In a real production environment, you would store these securely
-      // For this demo, we'll store them in environment variables temporarily
-      process.env.AWS_SES_SMTP_HOST = host.trim();
-      process.env.AWS_SES_SMTP_USER = user.trim();
-      process.env.AWS_SES_SMTP_PASSWORD = password.trim();
-      process.env.AWS_SES_FROM_EMAIL = fromEmail.trim();
-
-      res.json({ 
-        success: true, 
-        message: "Email credentials updated successfully" 
+      
+      res.json({
+        configured,
+        message: configured 
+          ? "Email configuration is complete" 
+          : `Email configuration issues: ${issues.join(', ')}`,
+        issues: configured ? [] : issues
       });
     } catch (error) {
-      console.error("Credential update error:", error);
-      res.status(500).json({ message: "Failed to update credentials" });
+      console.error("Email status check error:", error);
+      res.status(500).json({ message: "Failed to check email status" });
     }
   });
 
