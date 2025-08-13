@@ -8,7 +8,7 @@ export const registrations = pgTable("registrations", {
   fullName: text("full_name").notNull(),
   age: integer("age").notNull(),
   gender: text("gender").notNull(), // "Male" | "Female" | "Other"
-  whatsapp: text("whatsapp").notNull(), // E.164 format
+  whatsapp: text("whatsapp").notNull(), // Stored as +91xxxxxxxxxx format
   email: text("email").notNull(),
   jitoMemberStatus: text("jito_member_status").notNull(),
   jitoChapter: text("jito_chapter"),
@@ -32,7 +32,7 @@ export const registrations = pgTable("registrations", {
 export const insertRegistrationSchema = createInsertSchema(registrations, {
   age: z.number().min(13).max(35),
   email: z.string().email(),
-  whatsapp: z.string().regex(/^\+[1-9]\d{1,14}$/, "Invalid phone number format"),
+  whatsapp: z.string().regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit mobile number"),
   motivations: z.array(z.string()).min(1, "Select at least one motivation"),
 }).pick({
   fullName: true,

@@ -1,0 +1,156 @@
+// Email service for sending notifications
+// This integrates with SendGrid for production email sending
+
+export async function sendEmail(to: string, subject: string, htmlContent: string): Promise<boolean> {
+  try {
+    // For now, we'll log the email and return true
+    // In production, this would use SendGrid or another email service
+    
+    console.log('📧 Email to:', to);
+    console.log('📋 Subject:', subject);
+    console.log('📄 Content length:', htmlContent.length, 'characters');
+    console.log('✅ Email notification logged (would be sent in production)');
+    
+    // TODO: Integrate with SendGrid when API key is provided
+    // Example SendGrid integration:
+    /*
+    if (process.env.SENDGRID_API_KEY) {
+      const sgMail = require('@sendgrid/mail');
+      sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+      
+      const msg = {
+        to: to,
+        from: 'noreply@ignite-conclave.com',
+        subject: subject,
+        html: htmlContent,
+      };
+      
+      await sgMail.send(msg);
+      return true;
+    }
+    */
+    
+    return true;
+  } catch (error) {
+    console.error('Email sending failed:', error);
+    return false;
+  }
+}
+
+export async function sendEventReminderEmail(to: string, fullName: string, reminderType: 'dayBefore' | 'sameDay'): Promise<boolean> {
+  let subject = '';
+  let htmlContent = '';
+  
+  if (reminderType === 'dayBefore') {
+    subject = '🔥 IGNITE Tomorrow - Final Reminder!';
+    htmlContent = `
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+    .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+    .header { background: linear-gradient(135deg, #ff0080, #00f5ff); padding: 30px; text-align: center; color: white; }
+    .content { padding: 30px; background: #f9f9f9; }
+    .reminder-box { background: white; padding: 20px; border-left: 5px solid #ff0080; margin: 20px 0; }
+    .checklist { background: #e8f4f8; padding: 15px; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🔥 IGNITE TOMORROW!</h1>
+      <h2>Final Reminder</h2>
+    </div>
+    
+    <div class="content">
+      <h3>Hi ${fullName},</h3>
+      
+      <div class="reminder-box">
+        <h4>🗓️ IGNITE – Youth Conclave is TOMORROW!</h4>
+        <p><strong>📅 Date:</strong> Tomorrow, March 15, 2025</p>
+        <p><strong>🕘 Time:</strong> 9:00 AM - 6:00 PM</p>
+        <p><strong>📍 Venue:</strong> Tripura Vasini, Palace Grounds, Bangalore</p>
+      </div>
+      
+      <div class="checklist">
+        <h4>✅ Pre-Event Checklist:</h4>
+        <ul>
+          <li>✅ Your ticket code (save this email)</li>
+          <li>✅ Valid ID for verification</li>
+          <li>✅ Comfortable clothing</li>
+          <li>✅ Notebook for taking notes</li>
+          <li>✅ Business cards (for networking)</li>
+          <li>✅ Charged phone with this email</li>
+        </ul>
+      </div>
+      
+      <p><strong>🚗 Travel:</strong> Plan your travel in advance. Registration starts at 8:30 AM.</p>
+      
+      <p><strong>📱 Need help?</strong> Save our contact details for any last-minute queries.</p>
+      
+      <p>We're excited to see you tomorrow for an amazing day of learning and networking!</p>
+    </div>
+    
+    <div style="padding: 20px; text-align: center; color: #666;">
+      <p><strong>Team JITO Bangalore North</strong></p>
+    </div>
+  </div>
+</body>
+</html>`;
+  } else {
+    subject = '🔥 IGNITE Today - Event Starting Soon!';
+    htmlContent = `
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+    .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+    .header { background: linear-gradient(135deg, #00f5ff, #ffff00); padding: 30px; text-align: center; color: black; }
+    .content { padding: 30px; background: #f9f9f9; }
+    .urgent-box { background: #fff3cd; padding: 20px; border: 2px solid #ffeaa7; border-radius: 8px; margin: 20px 0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🔥 IGNITE TODAY!</h1>
+      <h2>Event Starting Soon</h2>
+    </div>
+    
+    <div class="content">
+      <h3>Good morning ${fullName}!</h3>
+      
+      <div class="urgent-box">
+        <h4>🚨 IGNITE – Youth Conclave starts TODAY!</h4>
+        <p><strong>📅 Date:</strong> TODAY, March 15, 2025</p>
+        <p><strong>🕘 Time:</strong> 9:00 AM - 6:00 PM</p>
+        <p><strong>📍 Venue:</strong> Tripura Vasini, Palace Grounds, Bangalore</p>
+        <p><strong>🎫 Registration:</strong> Starts 8:30 AM</p>
+      </div>
+      
+      <p><strong>📱 Quick Check-in:</strong> Have your ticket code ready for fast entry.</p>
+      
+      <p><strong>🎯 Today's Agenda:</strong></p>
+      <ul>
+        <li>10+ Expert speakers</li>
+        <li>Interactive workshops</li>
+        <li>Networking sessions</li>
+        <li>Youth-focused content</li>
+        <li>Prizes and surprises!</li>
+      </ul>
+      
+      <p>Ready to IGNITE your potential? We can't wait to see you there!</p>
+    </div>
+    
+    <div style="padding: 20px; text-align: center; color: #666;">
+      <p><strong>Team JITO Bangalore North</strong></p>
+    </div>
+  </div>
+</body>
+</html>`;
+  }
+  
+  return sendEmail(to, subject, htmlContent);
+}

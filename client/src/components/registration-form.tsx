@@ -257,7 +257,7 @@ export default function RegistrationForm({ onSuccess }: RegistrationFormProps) {
                     <FormControl>
                       <Input
                         type="tel"
-                        placeholder="+91 9xxxxxxxxx"
+                        placeholder="9xxxxxxxxx"
                         className="h-12 border-2 border-gray-200 rounded-xl focus:border-neon-blue"
                         data-testid="input-whatsapp"
                         {...field}

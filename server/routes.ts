@@ -32,10 +32,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const validatedData = insertRegistrationSchema.parse(req.body);
       
+      // Format phone number for storage (add +91 prefix)
+      const formattedData = {
+        ...validatedData,
+        whatsapp: `+91${validatedData.whatsapp}`
+      };
+
       // Check for duplicate registration
       const existing = await storage.getRegistrationByEmailAndPhone(
-        validatedData.email,
-        validatedData.whatsapp
+        formattedData.email,
+        formattedData.whatsapp
       );
       
       if (existing && existing.paymentStatus === "paid") {
@@ -45,7 +51,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Create registration
-      const registration = await storage.createRegistration(validatedData);
+      const registration = await storage.createRegistration(formattedData);
 
       if (TEST_MODE) {
         // In development mode, automatically mark as paid for testing
@@ -60,6 +66,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
         // Get the updated registration
         const updatedRegistration = await storage.getRegistration(registration.id);
+        
+        // Send notifications after successful registration
+        try {
+          const { sendRegistrationConfirmation } = await import('./notifications');
+          const notificationResults = await sendRegistrationConfirmation(updatedRegistration!);
+          console.log('Registration notifications sent:', notificationResults);
+        } catch (notificationError) {
+          console.error('Notification sending failed:', notificationError);
+          // Don't fail the registration if notifications fail
+        }
         
         res.json({
           registrationId: registration.id,
@@ -140,6 +156,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         qrToken,
         paidAt: new Date(),
       });
+      
+      // Send notifications after payment confirmation
+      try {
+        const updatedRegistration = await storage.getRegistration(registrationId);
+        if (updatedRegistration) {
+          const { sendRegistrationConfirmation } = await import('./notifications');
+          const notificationResults = await sendRegistrationConfirmation(updatedRegistration);
+          console.log('Payment confirmation notifications sent:', notificationResults);
+        }
+      } catch (notificationError) {
+        console.error('Payment notification sending failed:', notificationError);
+        // Don't fail the payment if notifications fail
+      }
       
       res.json({ success: true, ticketCode, qrToken });
     } catch (error) {
