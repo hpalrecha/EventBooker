@@ -147,7 +147,7 @@ export default function Home() {
                 <div className="w-2 h-8 bg-electric-blue"></div>
               </div>
               <h3 className="text-mono text-sm text-black/60 uppercase tracking-wide mb-2" data-testid="event-date-label">DATE</h3>
-              <p className="text-2xl text-bold text-black" data-testid="event-date">MARCH 15, 2025</p>
+              <p className="text-2xl text-bold text-black" data-testid="event-date">SEPTEMBER 7, 2025</p>
             </div>
             
             <div className="brutal-card p-8">

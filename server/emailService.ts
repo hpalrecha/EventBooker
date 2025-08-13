@@ -189,8 +189,9 @@ export async function sendEventReminderEmail(to: string, fullName: string, remin
         </ul>
       </div>
 
-      <p><strong>Venue:</strong> [Event Venue Address]</p>
+      <p><strong>Venue:</strong> Tripura Vasini, Palace Grounds, Bangalore</p>
       <p><strong>Time:</strong> 9:00 AM - 6:00 PM</p>
+      <p><strong>Date:</strong> September 7, 2025</p>
       <p><strong>Parking:</strong> Available on-site</p>
 
       <p>We can't wait to see you tomorrow! 🚀</p>
@@ -231,7 +232,7 @@ export async function sendEventReminderEmail(to: string, fullName: string, remin
       </div>
 
       <p><strong>⏰ Starting in a few hours!</strong></p>
-      <p><strong>📍 Venue:</strong> [Event Venue Address]</p>
+      <p><strong>📍 Venue:</strong> Tripura Vasini, Palace Grounds, Bangalore</p>
       <p><strong>🚪 Registration:</strong> Starts at 9:00 AM</p>
       <p><strong>🎯 Don't forget:</strong> Your ticket/QR code</p>
 

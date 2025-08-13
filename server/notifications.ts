@@ -11,7 +11,7 @@ export interface NotificationConfig {
 const NOTIFICATION_CONFIG: NotificationConfig = {
   whatsappEnabled: true,
   emailEnabled: true,
-  eventDate: new Date('2025-03-15T09:00:00+05:30'), // March 15, 2025 9:00 AM IST
+  eventDate: new Date('2025-09-07T09:00:00+05:30'), // September 7, 2025 9:00 AM IST
   eventName: 'Ignite – Youth Conclave',
   venue: 'Tripura Vasini, Palace Grounds, Bangalore'
 };
@@ -31,7 +31,7 @@ Hi ${registration.fullName},
 
 Welcome to IGNITE! Your registration has been confirmed.
 
-📅 Date: March 15, 2025
+📅 Date: September 7, 2025
 🕘 Time: 9:00 AM - 6:00 PM
 📍 Venue: ${NOTIFICATION_CONFIG.venue}
 

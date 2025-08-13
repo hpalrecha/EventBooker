@@ -621,6 +621,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Test reminder email endpoint
+  app.post("/api/test-reminder-email", async (req, res) => {
+    try {
+      const { email, fullName, type } = req.body;
+      if (!email || !fullName || !type) {
+        return res.status(400).json({ message: "Email, fullName, and type are required" });
+      }
+
+      if (!['dayBefore', 'sameDay'].includes(type)) {
+        return res.status(400).json({ message: "Type must be 'dayBefore' or 'sameDay'" });
+      }
+
+      console.log(`Sending ${type} reminder email to: ${email} for ${fullName}`);
+      
+      const { sendEventReminderEmail } = await import('./emailService');
+      const emailSent = await sendEventReminderEmail(email, fullName, type as 'dayBefore' | 'sameDay');
+      
+      if (emailSent) {
+        res.json({ 
+          success: true, 
+          message: `${type} reminder email sent successfully to ${email}`,
+          recipient: email,
+          reminderType: type
+        });
+      } else {
+        res.status(500).json({ 
+          success: false, 
+          message: "Failed to send reminder email" 
+        });
+      }
+    } catch (error) {
+      console.error("Test reminder email error:", error);
+      res.status(500).json({ 
+        success: false, 
+        message: "Failed to send reminder email" 
+      });
+    }
+  });
+
   // Admin logout
   app.post("/api/admin/logout", (req, res) => {
     const sessionId = req.cookies?.adminSession;
