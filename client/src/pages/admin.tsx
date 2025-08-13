@@ -452,6 +452,15 @@ export default function Admin() {
                 )}
               </Button>
 
+              <Button 
+                onClick={() => setLocation("/admin/pricing")}
+                className="brutal-button-secondary"
+                data-testid="button-manage-pricing"
+              >
+                <Tag className="mr-2 h-4 w-4" />
+                MANAGE PRICING
+              </Button>
+
               <div className="text-mono text-sm bg-white border-4 border-black px-4 py-2 rounded-none">
                 {pricingSettings?.earlyBirdEnabled ? (
                   <span className="text-orange-600 font-bold">

@@ -7,6 +7,7 @@ import Home from "@/pages/home";
 import Success from "@/pages/success";
 import AdminLogin from "@/pages/admin-login";
 import Admin from "@/pages/admin";
+import AdminPricing from "@/pages/admin-pricing";
 import AdminScan from "@/pages/admin-scan";
 import AdminSettings from "@/pages/admin-settings";
 import NotFound from "@/pages/not-found";
@@ -19,6 +20,7 @@ function Router() {
       <Route path="/admin" component={Admin} />
       <Route path="/admin/login" component={AdminLogin} />
       <Route path="/admin/dashboard" component={Admin} />
+      <Route path="/admin/pricing" component={AdminPricing} />
       <Route path="/admin/scan" component={AdminScan} />
       <Route path="/admin/settings" component={AdminSettings} />
       <Route component={NotFound} />
