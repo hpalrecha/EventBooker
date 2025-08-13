@@ -56,8 +56,8 @@ Team JITO Bangalore North`;
   // Email notification
   if (NOTIFICATION_CONFIG.emailEnabled) {
     try {
-      // Generate QR code as base64 data URL for embedding in email
-      const qrCodeData = await QRCode.toDataURL(registration.qrToken || '', {
+      // Generate QR code as buffer for attachment
+      const qrCodeBuffer = await QRCode.toBuffer(registration.qrToken || '', {
         width: 200,
         margin: 2,
         color: {
@@ -65,6 +65,13 @@ Team JITO Bangalore North`;
           light: '#FFFFFF'
         }
       });
+
+      // Create attachment
+      const qrAttachment = {
+        filename: 'qr-code.png',
+        content: qrCodeBuffer,
+        cid: 'qrcode' // content id for embedding
+      };
 
       const emailSubject = `🎉 Welcome to ${NOTIFICATION_CONFIG.eventName} - Registration Confirmed!`;
       const emailBody = `
@@ -103,7 +110,7 @@ Team JITO Bangalore North`;
       <div class="ticket-info" style="text-align: center; background: white; padding: 30px; border-left: 5px solid #ff0080; margin: 20px 0;">
         <h4>🎫 Your Event Ticket</h4>
         <p>Bring this QR code for quick check-in:</p>
-        <img src="${qrCodeData}" alt="Event Ticket QR Code" style="margin: 15px 0; border: 2px solid #ddd; border-radius: 8px; max-width: 200px; height: auto;" />
+        <img src="cid:qrcode" alt="Event Ticket QR Code" style="margin: 15px 0; border: 2px solid #ddd; border-radius: 8px; max-width: 200px; height: auto;" />
         <p style="font-size: 12px; color: #666; margin-top: 10px;">
           Ticket Code: <strong>${registration.ticketCode}</strong><br>
           Show this at the registration desk
@@ -132,9 +139,9 @@ Team JITO Bangalore North`;
 </body>
 </html>`;
 
-      // Send actual email using AWS SES
+      // Send actual email using AWS SES with QR attachment
       const { sendEmail } = await import('./emailService');
-      results.emailSent = await sendEmail(registration.email, emailSubject, emailBody);
+      results.emailSent = await sendEmail(registration.email, emailSubject, emailBody, [qrAttachment]);
     } catch (error) {
       console.error('Email notification failed:', error);
     }

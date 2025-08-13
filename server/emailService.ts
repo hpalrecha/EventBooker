@@ -88,7 +88,7 @@ async function sendEmailWithSDK(to: string, subject: string, htmlContent: string
 }
 
 // Fallback: Nodemailer with SMTP (secondary method)
-async function sendEmailWithSMTP(to: string, subject: string, htmlContent: string): Promise<boolean> {
+async function sendEmailWithSMTP(to: string, subject: string, htmlContent: string, attachments?: any[]): Promise<boolean> {
   try {
     const accessKey = process.env.AWS_SES_SMTP_USER?.trim();
     const secretKey = process.env.AWS_SES_SMTP_PASSWORD?.trim();
@@ -117,6 +117,7 @@ async function sendEmailWithSMTP(to: string, subject: string, htmlContent: strin
       to: to,
       subject: subject,
       html: htmlContent,
+      attachments: attachments || []
     };
 
     console.log('🔄 Trying SMTP fallback...');
@@ -131,7 +132,7 @@ async function sendEmailWithSMTP(to: string, subject: string, htmlContent: strin
 }
 
 // Main email function (matches P91 approach)
-export async function sendEmail(to: string, subject: string, htmlContent: string): Promise<boolean> {
+export async function sendEmail(to: string, subject: string, htmlContent: string, attachments?: any[]): Promise<boolean> {
   // Try AWS SES SDK first (primary method like P91)
   const sdkResult = await sendEmailWithSDK(to, subject, htmlContent);
   
@@ -141,7 +142,7 @@ export async function sendEmail(to: string, subject: string, htmlContent: string
   
   // Try SMTP fallback
   console.log('🔄 Primary AWS SDK failed, trying SMTP fallback...');
-  const smtpResult = await sendEmailWithSMTP(to, subject, htmlContent);
+  const smtpResult = await sendEmailWithSMTP(to, subject, htmlContent, attachments);
   
   return smtpResult;
 }

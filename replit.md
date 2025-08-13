@@ -81,5 +81,8 @@ Preferred communication style: Simple, everyday language.
 - **AWS SES SDK**: Production email service using AWS SDK (primary method, like P91 project)
 - **SMTP Fallback**: Nodemailer SMTP transport as secondary method for reliability
 - **HTML Templates**: Professional registration confirmations and event reminders
-- **Status**: ✅ WORKING - Email system operational via SMTP fallback method
-- **Test Results**: Successfully sending emails to jaggi13js@gmail.com
+- **QR Code Integration**: QR codes embedded as PNG attachments using Content-ID (cid:qrcode)
+- **Status**: ✅ WORKING - Full email system with QR codes operational
+- **Test Results**: Successfully sending emails with working QR codes to jaggi13js@gmail.com
+- **QR Method**: Buffer-based attachment (200x200px PNG) for maximum email client compatibility
+- **Recent Fix**: August 13, 2025 - Fixed QR display issues by switching from base64 data URL to attachment method
