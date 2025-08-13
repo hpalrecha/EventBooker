@@ -772,7 +772,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/admin/events", async (req, res) => {
     try {
-      const sessionId = req.session?.sessionId || req.headers['x-session-id'];
+      const sessionId = req.cookies?.adminSession || req.headers['x-session-id'];
       
       if (!sessionId || !adminSessions.has(sessionId as string)) {
         return res.status(401).json({ message: "Unauthorized" });
@@ -788,7 +788,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/admin/events", async (req, res) => {
     try {
-      const sessionId = req.session?.sessionId || req.headers['x-session-id'];
+      const sessionId = req.cookies?.adminSession || req.headers['x-session-id'];
       
       if (!sessionId || !adminSessions.has(sessionId as string)) {
         return res.status(401).json({ message: "Unauthorized" });
@@ -810,7 +810,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.patch("/api/admin/events/:id", async (req, res) => {
     try {
-      const sessionId = req.session?.sessionId || req.headers['x-session-id'];
+      const sessionId = req.cookies?.adminSession || req.headers['x-session-id'];
       
       if (!sessionId || !adminSessions.has(sessionId as string)) {
         return res.status(401).json({ message: "Unauthorized" });
@@ -829,7 +829,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete("/api/admin/events/:id", async (req, res) => {
     try {
-      const sessionId = req.session?.sessionId || req.headers['x-session-id'];
+      const sessionId = req.cookies?.adminSession || req.headers['x-session-id'];
       
       if (!sessionId || !adminSessions.has(sessionId as string)) {
         return res.status(401).json({ message: "Unauthorized" });
