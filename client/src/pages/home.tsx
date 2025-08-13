@@ -316,11 +316,11 @@ export default function Home() {
       </section>
 
       {/* Registration Section */}
-      <section id="register" className="py-16 bg-gray-100 relative">
+      <section id="register" className="py-8 bg-gray-100 relative">
         <PosterWall variant="section" />
         
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="text-center mb-16 fade-in-up">
+          <div className="text-center mb-8 fade-in-up">
             <h2 className="text-6xl md:text-7xl text-display text-black mb-8" data-testid="heading-register">
               REGISTER
             </h2>

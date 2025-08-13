@@ -527,7 +527,7 @@ export default function RegistrationForm({ onSuccess }: RegistrationFormProps) {
               
               <FormField
                 control={form.control}
-                name="selectedEvents"
+                name="interestedEvents"
                 render={({ field }) => (
                   <FormItem className="space-y-4">
                     <FormLabel className="text-sm font-semibold text-gray-700">
