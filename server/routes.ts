@@ -770,14 +770,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/admin/events", async (req, res) => {
+  app.get("/api/admin/events", requireAdmin, async (req, res) => {
     try {
-      const sessionId = req.cookies?.adminSession || req.headers['x-session-id'];
-      
-      if (!sessionId || !adminSessions.has(sessionId as string)) {
-        return res.status(401).json({ message: "Unauthorized" });
-      }
-
       const events = await storage.getAllEvents();
       res.json(events);
     } catch (error) {
@@ -786,14 +780,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/admin/events", async (req, res) => {
+  app.post("/api/admin/events", requireAdmin, async (req, res) => {
     try {
-      const sessionId = req.cookies?.adminSession || req.headers['x-session-id'];
-      
-      if (!sessionId || !adminSessions.has(sessionId as string)) {
-        return res.status(401).json({ message: "Unauthorized" });
-      }
-
       const { title, description } = req.body;
       
       if (!title || !description) {
@@ -808,14 +796,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/admin/events/:id", async (req, res) => {
+  app.patch("/api/admin/events/:id", requireAdmin, async (req, res) => {
     try {
-      const sessionId = req.cookies?.adminSession || req.headers['x-session-id'];
-      
-      if (!sessionId || !adminSessions.has(sessionId as string)) {
-        return res.status(401).json({ message: "Unauthorized" });
-      }
-
       const eventId = parseInt(req.params.id);
       const { title, description, isActive } = req.body;
 
@@ -827,14 +809,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/admin/events/:id", async (req, res) => {
+  app.delete("/api/admin/events/:id", requireAdmin, async (req, res) => {
     try {
-      const sessionId = req.cookies?.adminSession || req.headers['x-session-id'];
-      
-      if (!sessionId || !adminSessions.has(sessionId as string)) {
-        return res.status(401).json({ message: "Unauthorized" });
-      }
-
       const eventId = parseInt(req.params.id);
       await storage.deleteEvent(eventId);
       res.json({ success: true });

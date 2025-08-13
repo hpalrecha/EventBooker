@@ -170,7 +170,7 @@ export default function AdminEvents() {
                 ADD NEW EVENT
               </Button>
             </DialogTrigger>
-            <DialogContent className="brutal-card max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogContent className="brutal-card max-w-2xl max-h-[90vh] overflow-y-auto dialog-content-stable">
               <DialogHeader>
                 <DialogTitle className="text-display text-black">CREATE NEW EVENT</DialogTitle>
               </DialogHeader>
@@ -342,7 +342,7 @@ export default function AdminEvents() {
 
       {/* Edit Event Dialog */}
       <Dialog open={editEventOpen} onOpenChange={setEditEventOpen}>
-        <DialogContent className="brutal-card max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="brutal-card max-w-2xl max-h-[90vh] overflow-y-auto dialog-content-stable">
           <DialogHeader>
             <DialogTitle className="text-display text-black">EDIT EVENT</DialogTitle>
           </DialogHeader>
