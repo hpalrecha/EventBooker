@@ -581,10 +581,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Registration not found" });
       }
 
-      // TODO: Send email and WhatsApp notifications here when SENDGRID_API_KEY is provided
-      // For now, just log the notification details
-      console.log(`Accommodation allocated for ${registration.fullName}: ${details}`);
-      console.log(`Should notify: Email: ${registration.email}, WhatsApp: ${registration.whatsapp}`);
+      // Send accommodation allocation notifications
+      try {
+        const { sendAccommodationAllocationNotification } = await import('./notifications');
+        const notificationResults = await sendAccommodationAllocationNotification(registration);
+        console.log(`Accommodation allocated for ${registration.fullName}: ${details}`);
+        console.log(`Accommodation notifications sent:`, notificationResults);
+      } catch (error) {
+        console.error('Failed to send accommodation notifications:', error);
+        // Don't fail the allocation if notifications fail
+      }
 
       res.json({
         success: true,

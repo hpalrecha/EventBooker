@@ -170,6 +170,137 @@ Team JITO Bangalore North`;
   return results;
 }
 
+export async function sendAccommodationAllocationNotification(registration: Registration): Promise<{
+  whatsappSent: boolean;
+  emailSent: boolean;
+}> {
+  const results = { whatsappSent: false, emailSent: false };
+
+  // WhatsApp notification for accommodation allocation
+  if (NOTIFICATION_CONFIG.whatsappEnabled) {
+    try {
+      const whatsappMessage = `🏨 Accommodation Allocated for ${NOTIFICATION_CONFIG.eventName}!
+
+Hi ${registration.fullName},
+
+Great news! Your accommodation has been confirmed and allocated.
+
+🏨 Accommodation Details: ${registration.accommodationDetails || 'Details will be shared soon'}
+📅 Event Date: September 7, 2025
+📍 Venue: ${NOTIFICATION_CONFIG.venue}
+🎫 Ticket Code: ${registration.ticketCode}
+
+You're all set for the event! We'll send you detailed accommodation information including check-in procedures and contact details closer to the event date.
+
+Questions about your accommodation? Reply to this message.
+
+Team JITO Bangalore North`;
+
+      // Log WhatsApp message (would send in production)
+      console.log('📱 WhatsApp Accommodation Message to:', registration.whatsapp);
+      console.log('📄 Message:', whatsappMessage);
+      results.whatsappSent = true;
+    } catch (error) {
+      console.error('WhatsApp accommodation notification failed:', error);
+    }
+  }
+
+  // Email notification for accommodation allocation
+  if (NOTIFICATION_CONFIG.emailEnabled) {
+    try {
+      const { sendEmail } = await import('./emailService');
+
+      const emailSubject = `🏨 Accommodation Confirmed for ${NOTIFICATION_CONFIG.eventName}`;
+      const emailBody = `
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; margin: 0; padding: 0; background-color: #f4f4f4; }
+    .container { max-width: 600px; margin: 0 auto; background-color: #ffffff; padding: 0; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); overflow: hidden; }
+    .header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px 20px; text-align: center; }
+    .header h1 { margin: 0; font-size: 28px; font-weight: bold; }
+    .header p { margin: 10px 0 0 0; font-size: 16px; opacity: 0.9; }
+    .content { padding: 30px 20px; }
+    .highlight-box { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; padding: 20px; border-radius: 8px; margin: 20px 0; text-align: center; }
+    .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0; }
+    .info-item { background: #f8f9ff; padding: 15px; border-radius: 8px; border-left: 4px solid #667eea; }
+    .info-item strong { color: #4a5568; display: block; margin-bottom: 5px; }
+    .footer { background: #2d3748; color: white; padding: 20px; text-align: center; font-size: 14px; }
+    .btn { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 12px 25px; text-decoration: none; border-radius: 6px; display: inline-block; margin: 15px 0; font-weight: bold; }
+    @media (max-width: 600px) { .info-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🏨 Accommodation Confirmed!</h1>
+      <p>Your stay is all set for ${NOTIFICATION_CONFIG.eventName}</p>
+    </div>
+    
+    <div class="content">
+      <p>Hi <strong>${registration.fullName}</strong>,</p>
+      
+      <p>Excellent news! Your accommodation for the ${NOTIFICATION_CONFIG.eventName} has been successfully allocated and confirmed.</p>
+      
+      <div class="highlight-box">
+        <h3 style="margin: 0 0 10px 0;">🎫 Your Ticket: ${registration.ticketCode}</h3>
+        <p style="margin: 0;">You're officially confirmed for both the event and accommodation!</p>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-item">
+          <strong>📅 Event Date</strong>
+          September 7, 2025
+        </div>
+        <div class="info-item">
+          <strong>🕘 Event Time</strong>
+          9:00 AM - 6:00 PM
+        </div>
+        <div class="info-item">
+          <strong>📍 Venue</strong>
+          ${NOTIFICATION_CONFIG.venue}
+        </div>
+        <div class="info-item">
+          <strong>🏨 Accommodation</strong>
+          ${registration.accommodationDetails || 'Details will be shared soon'}
+        </div>
+      </div>
+
+      <div style="background: #e6fffa; border: 1px solid #38b2ac; padding: 15px; border-radius: 8px; margin: 20px 0;">
+        <p style="margin: 0; color: #234e52;"><strong>📋 What's Next:</strong></p>
+        <ul style="color: #234e52; margin: 10px 0 0 0;">
+          <li>We'll send detailed accommodation information including check-in procedures and contact details closer to the event date</li>
+          <li>Save your ticket code: <strong>${registration.ticketCode}</strong></li>
+          <li>Prepare for an amazing experience at the Youth Conclave!</li>
+        </ul>
+      </div>
+
+      <p>We're excited to host you and look forward to providing you with a comfortable stay during this exciting event!</p>
+      
+      <p>If you have any questions about your accommodation or the event, feel free to reach out to us.</p>
+      
+      <p>Best regards,<br><strong>Team JITO Bangalore North</strong></p>
+    </div>
+    
+    <div class="footer">
+      <p>© 2025 JITO Bangalore North | ${NOTIFICATION_CONFIG.eventName}</p>
+      <p>This is an automated confirmation. Please do not reply to this email.</p>
+    </div>
+  </div>
+</body>
+</html>`;
+
+      const emailSent = await sendEmail(registration.email, emailSubject, emailBody);
+      results.emailSent = emailSent;
+    } catch (error) {
+      console.error('Email accommodation notification failed:', error);
+    }
+  }
+
+  return results;
+}
+
 export async function sendEventReminders(): Promise<{
   dayBeforeCount: number;
   sameDayCount: number;

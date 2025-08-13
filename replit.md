@@ -9,6 +9,9 @@ The application features a vibrant, poster-style design with neon gradients and 
 - User event selection during registration with personalized notifications
 - Fixed modal positioning and authentication issues
 - Enhanced email/WhatsApp notifications with selected events
+- Added accommodation allocation notifications (email + WhatsApp)
+- Fixed registration form TypeScript errors - button now working
+- Reduced spacing between venue and registration sections
 - Production-ready deployment with all core features operational
 
 # User Preferences
