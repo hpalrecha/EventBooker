@@ -78,7 +78,8 @@ Preferred communication style: Simple, everyday language.
 - **Font Loading**: Preconnect optimization for performance
 
 ## Email Integration
-- **AWS SES SMTP**: Production email service using AWS Simple Email Service
-- **Nodemailer**: SMTP transport layer for reliable email delivery
+- **AWS SES SDK**: Production email service using AWS SDK (primary method, like P91 project)
+- **SMTP Fallback**: Nodemailer SMTP transport as secondary method for reliability
 - **HTML Templates**: Professional registration confirmations and event reminders
-- **Status**: AWS SES credentials configured but authentication failing (needs verification)
+- **Status**: ✅ WORKING - Email system operational via SMTP fallback method
+- **Test Results**: Successfully sending emails to jaggi13js@gmail.com
