@@ -1,5 +1,6 @@
-// Email service for sending notifications using AWS SES SMTP
+// Email service for sending notifications using AWS SES SMTP and SDK
 import * as nodemailer from 'nodemailer';
+import { SESClient, SendEmailCommand } from '@aws-sdk/client-ses';
 
 // Create reusable transporter object using AWS SES SMTP
 const createTransporter = () => {
@@ -26,20 +27,70 @@ const createTransporter = () => {
       user: user,
       pass: pass,
     },
+    authMethod: 'LOGIN', // Try LOGIN instead of default PLAIN
     tls: {
-      rejectUnauthorized: false  // Allow self-signed certificates for debugging
+      rejectUnauthorized: false
     },
-    debug: false,  // Reduced debugging for production
-    logger: false
+    debug: true,
+    logger: true
   });
 };
+
+// Try AWS SES SDK as fallback if SMTP fails
+async function sendEmailWithSDK(to: string, subject: string, htmlContent: string): Promise<boolean> {
+  try {
+    // Check if we have IAM credentials (Access Key starting with AKIA)
+    const user = process.env.AWS_SES_SMTP_USER?.trim();
+    const pass = process.env.AWS_SES_SMTP_PASSWORD?.trim();
+    
+    if (!user || !pass || !user.startsWith('AKIA')) {
+      return false;
+    }
+
+    const sesClient = new SESClient({
+      region: 'ap-south-1',
+      credentials: {
+        accessKeyId: user,
+        secretAccessKey: pass
+      }
+    });
+
+    const fromEmail = process.env.AWS_SES_FROM_EMAIL || 'noreply@ignite-event.com';
+
+    const command = new SendEmailCommand({
+      Source: fromEmail,
+      Destination: {
+        ToAddresses: [to],
+      },
+      Message: {
+        Subject: {
+          Data: subject,
+          Charset: 'UTF-8'
+        },
+        Body: {
+          Html: {
+            Data: htmlContent,
+            Charset: 'UTF-8'
+          }
+        }
+      }
+    });
+
+    console.log('📧 Trying AWS SES SDK instead of SMTP...');
+    const result = await sesClient.send(command);
+    console.log('✅ Email sent via AWS SDK:', result.MessageId);
+    return true;
+  } catch (error) {
+    console.error('❌ AWS SDK email failed:', error);
+    return false;
+  }
+}
 
 export async function sendEmail(to: string, subject: string, htmlContent: string): Promise<boolean> {
   try {
     const transporter = createTransporter();
     
     if (!transporter) {
-      // Fallback to logging when credentials not available
       console.log('📧 Email to:', to);
       console.log('📋 Subject:', subject);
       console.log('📄 Content length:', htmlContent.length, 'characters');
@@ -56,15 +107,23 @@ export async function sendEmail(to: string, subject: string, htmlContent: string
       html: htmlContent,
     };
 
-    console.log('📧 Sending email via AWS SES to:', to);
+    console.log('📧 Sending email via AWS SES SMTP to:', to);
     console.log('📋 Subject:', subject);
     
     const result = await transporter.sendMail(mailOptions);
-    console.log('✅ Email sent successfully:', result.messageId);
+    console.log('✅ Email sent successfully via SMTP:', result.messageId);
     
     return true;
   } catch (error) {
-    console.error('❌ Email sending failed:', error);
+    console.error('❌ SMTP email failed:', error);
+    
+    // Try AWS SDK as fallback
+    console.log('🔄 Trying AWS SES SDK as fallback...');
+    const sdkResult = await sendEmailWithSDK(to, subject, htmlContent);
+    
+    if (sdkResult) {
+      return true;
+    }
     
     // Log the email details for debugging
     console.log('📧 Failed email to:', to);
