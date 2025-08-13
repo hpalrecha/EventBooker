@@ -111,10 +111,9 @@ Team JITO Bangalore North`;
 </body>
 </html>`;
 
-      // Log email (would send in production)
-      console.log('📧 Email to:', registration.email);
-      console.log('📋 Subject:', emailSubject);
-      results.emailSent = true;
+      // Send actual email using AWS SES
+      const { sendEmail } = await import('./emailService');
+      results.emailSent = await sendEmail(registration.email, emailSubject, emailBody);
     } catch (error) {
       console.error('Email notification failed:', error);
     }

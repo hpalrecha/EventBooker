@@ -1,38 +1,64 @@
-// Email service for sending notifications
-// This integrates with SendGrid for production email sending
+// Email service for sending notifications using AWS SES SMTP
+import * as nodemailer from 'nodemailer';
+
+// Create reusable transporter object using AWS SES SMTP
+const createTransporter = () => {
+  if (!process.env.AWS_SES_SMTP_HOST || !process.env.AWS_SES_SMTP_USER || !process.env.AWS_SES_SMTP_PASSWORD) {
+    console.warn('AWS SES SMTP credentials not configured, emails will be logged only');
+    return null;
+  }
+
+  return nodemailer.createTransporter({
+    host: process.env.AWS_SES_SMTP_HOST,
+    port: 587, // Use STARTTLS port
+    secure: false, // true for 465, false for other ports
+    auth: {
+      user: process.env.AWS_SES_SMTP_USER,
+      pass: process.env.AWS_SES_SMTP_PASSWORD,
+    },
+    tls: {
+      rejectUnauthorized: false
+    }
+  });
+};
 
 export async function sendEmail(to: string, subject: string, htmlContent: string): Promise<boolean> {
   try {
-    // For now, we'll log the email and return true
-    // In production, this would use SendGrid or another email service
+    const transporter = createTransporter();
     
-    console.log('📧 Email to:', to);
-    console.log('📋 Subject:', subject);
-    console.log('📄 Content length:', htmlContent.length, 'characters');
-    console.log('✅ Email notification logged (would be sent in production)');
-    
-    // TODO: Integrate with SendGrid when API key is provided
-    // Example SendGrid integration:
-    /*
-    if (process.env.SENDGRID_API_KEY) {
-      const sgMail = require('@sendgrid/mail');
-      sgMail.setApiKey(process.env.SENDGRID_API_KEY);
-      
-      const msg = {
-        to: to,
-        from: 'noreply@ignite-conclave.com',
-        subject: subject,
-        html: htmlContent,
-      };
-      
-      await sgMail.send(msg);
-      return true;
+    if (!transporter) {
+      // Fallback to logging when credentials not available
+      console.log('📧 Email to:', to);
+      console.log('📋 Subject:', subject);
+      console.log('📄 Content length:', htmlContent.length, 'characters');
+      console.log('⚠️ AWS SES not configured - email logged only');
+      return false;
     }
-    */
+
+    const fromEmail = process.env.AWS_SES_FROM_EMAIL || 'noreply@ignite-event.com';
+    
+    const mailOptions = {
+      from: fromEmail,
+      to: to,
+      subject: subject,
+      html: htmlContent,
+    };
+
+    console.log('📧 Sending email via AWS SES to:', to);
+    console.log('📋 Subject:', subject);
+    
+    const result = await transporter.sendMail(mailOptions);
+    console.log('✅ Email sent successfully:', result.messageId);
     
     return true;
   } catch (error) {
-    console.error('Email sending failed:', error);
+    console.error('❌ Email sending failed:', error);
+    
+    // Log the email details for debugging
+    console.log('📧 Failed email to:', to);
+    console.log('📋 Subject:', subject);
+    console.log('📄 Content length:', htmlContent.length, 'characters');
+    
     return false;
   }
 }
@@ -42,7 +68,7 @@ export async function sendEventReminderEmail(to: string, fullName: string, remin
   let htmlContent = '';
   
   if (reminderType === 'dayBefore') {
-    subject = '🔥 IGNITE Tomorrow - Final Reminder!';
+    subject = 'IGNITE Tomorrow - Final Reminder!';
     htmlContent = `
 <!DOCTYPE html>
 <html>
@@ -59,7 +85,7 @@ export async function sendEventReminderEmail(to: string, fullName: string, remin
 <body>
   <div class="container">
     <div class="header">
-      <h1>🔥 IGNITE TOMORROW!</h1>
+      <h1>IGNITE TOMORROW!</h1>
       <h2>Final Reminder</h2>
     </div>
     
@@ -67,27 +93,27 @@ export async function sendEventReminderEmail(to: string, fullName: string, remin
       <h3>Hi ${fullName},</h3>
       
       <div class="reminder-box">
-        <h4>🗓️ IGNITE – Youth Conclave is TOMORROW!</h4>
-        <p><strong>📅 Date:</strong> Tomorrow, March 15, 2025</p>
-        <p><strong>🕘 Time:</strong> 9:00 AM - 6:00 PM</p>
-        <p><strong>📍 Venue:</strong> Tripura Vasini, Palace Grounds, Bangalore</p>
+        <h4>IGNITE – Youth Conclave is TOMORROW!</h4>
+        <p><strong>Date:</strong> Tomorrow, March 15, 2025</p>
+        <p><strong>Time:</strong> 9:00 AM - 6:00 PM</p>
+        <p><strong>Venue:</strong> Tripura Vasini, Palace Grounds, Bangalore</p>
       </div>
       
       <div class="checklist">
-        <h4>✅ Pre-Event Checklist:</h4>
+        <h4>Pre-Event Checklist:</h4>
         <ul>
-          <li>✅ Your ticket code (save this email)</li>
-          <li>✅ Valid ID for verification</li>
-          <li>✅ Comfortable clothing</li>
-          <li>✅ Notebook for taking notes</li>
-          <li>✅ Business cards (for networking)</li>
-          <li>✅ Charged phone with this email</li>
+          <li>Your ticket code (save this email)</li>
+          <li>Valid ID for verification</li>
+          <li>Comfortable clothing</li>
+          <li>Notebook for taking notes</li>
+          <li>Business cards (for networking)</li>
+          <li>Charged phone with this email</li>
         </ul>
       </div>
       
-      <p><strong>🚗 Travel:</strong> Plan your travel in advance. Registration starts at 8:30 AM.</p>
+      <p><strong>Travel:</strong> Plan your travel in advance. Registration starts at 8:30 AM.</p>
       
-      <p><strong>📱 Need help?</strong> Save our contact details for any last-minute queries.</p>
+      <p><strong>Need help?</strong> Save our contact details for any last-minute queries.</p>
       
       <p>We're excited to see you tomorrow for an amazing day of learning and networking!</p>
     </div>
@@ -99,7 +125,7 @@ export async function sendEventReminderEmail(to: string, fullName: string, remin
 </body>
 </html>`;
   } else {
-    subject = '🔥 IGNITE Today - Event Starting Soon!';
+    subject = 'IGNITE Today - Event Starting Soon!';
     htmlContent = `
 <!DOCTYPE html>
 <html>
@@ -115,7 +141,7 @@ export async function sendEventReminderEmail(to: string, fullName: string, remin
 <body>
   <div class="container">
     <div class="header">
-      <h1>🔥 IGNITE TODAY!</h1>
+      <h1>IGNITE TODAY!</h1>
       <h2>Event Starting Soon</h2>
     </div>
     
@@ -123,16 +149,16 @@ export async function sendEventReminderEmail(to: string, fullName: string, remin
       <h3>Good morning ${fullName}!</h3>
       
       <div class="urgent-box">
-        <h4>🚨 IGNITE – Youth Conclave starts TODAY!</h4>
-        <p><strong>📅 Date:</strong> TODAY, March 15, 2025</p>
-        <p><strong>🕘 Time:</strong> 9:00 AM - 6:00 PM</p>
-        <p><strong>📍 Venue:</strong> Tripura Vasini, Palace Grounds, Bangalore</p>
-        <p><strong>🎫 Registration:</strong> Starts 8:30 AM</p>
+        <h4>IGNITE – Youth Conclave starts TODAY!</h4>
+        <p><strong>Date:</strong> TODAY, March 15, 2025</p>
+        <p><strong>Time:</strong> 9:00 AM - 6:00 PM</p>
+        <p><strong>Venue:</strong> Tripura Vasini, Palace Grounds, Bangalore</p>
+        <p><strong>Registration:</strong> Starts 8:30 AM</p>
       </div>
       
-      <p><strong>📱 Quick Check-in:</strong> Have your ticket code ready for fast entry.</p>
+      <p><strong>Quick Check-in:</strong> Have your ticket code ready for fast entry.</p>
       
-      <p><strong>🎯 Today's Agenda:</strong></p>
+      <p><strong>Today's Agenda:</strong></p>
       <ul>
         <li>10+ Expert speakers</li>
         <li>Interactive workshops</li>
