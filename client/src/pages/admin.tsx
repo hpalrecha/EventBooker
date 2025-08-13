@@ -30,7 +30,8 @@ import {
   Power,
   PowerOff,
   Tag,
-  Zap
+  Zap,
+  Calendar
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -459,6 +460,15 @@ export default function Admin() {
               >
                 <Tag className="mr-2 h-4 w-4" />
                 MANAGE PRICING
+              </Button>
+
+              <Button 
+                onClick={() => setLocation("/admin/events")}
+                className="brutal-button-secondary"
+                data-testid="button-manage-events"
+              >
+                <Calendar className="mr-2 h-4 w-4" />
+                MANAGE EVENTS
               </Button>
 
               <div className="text-mono text-sm bg-white border-4 border-black px-4 py-2 rounded-none">

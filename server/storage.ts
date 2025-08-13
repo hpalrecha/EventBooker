@@ -1,4 +1,4 @@
-import { registrations, settings, type Registration, type InsertRegistration, type Settings, type InsertSettings } from "@shared/schema";
+import { registrations, settings, events, type Registration, type InsertRegistration, type Settings, type InsertSettings, type Event, type InsertEvent } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, or, ilike, sql, and } from "drizzle-orm";
 
@@ -46,6 +46,11 @@ export interface IStorage {
     checkedIn: number;
     revenue: number;
   }>;
+  getActiveEvents(): Promise<Event[]>;
+  getAllEvents(): Promise<Event[]>;
+  createEvent(event: Pick<InsertEvent, 'title' | 'description'>): Promise<Event>;
+  updateEvent(id: number, updates: Partial<Pick<Event, 'title' | 'description' | 'isActive'>>): Promise<Event>;
+  deleteEvent(id: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -363,6 +368,54 @@ export class DatabaseStorage implements IStorage {
         target: settings.id,
         set: updateData
       });
+  }
+
+  async getActiveEvents(): Promise<Event[]> {
+    return db
+      .select()
+      .from(events)
+      .where(eq(events.isActive, true))
+      .orderBy(desc(events.createdAt));
+  }
+
+  async getAllEvents(): Promise<Event[]> {
+    return db
+      .select()
+      .from(events)
+      .orderBy(desc(events.createdAt));
+  }
+
+  async createEvent(event: Pick<InsertEvent, 'title' | 'description'>): Promise<Event> {
+    const [newEvent] = await db
+      .insert(events)
+      .values({
+        title: event.title,
+        description: event.description,
+        isActive: true,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      })
+      .returning();
+    return newEvent;
+  }
+
+  async updateEvent(id: number, updates: Partial<Pick<Event, 'title' | 'description' | 'isActive'>>): Promise<Event> {
+    const updateData: any = {
+      ...updates,
+      updatedAt: new Date()
+    };
+
+    const [updatedEvent] = await db
+      .update(events)
+      .set(updateData)
+      .where(eq(events.id, id))
+      .returning();
+    
+    return updatedEvent;
+  }
+
+  async deleteEvent(id: number): Promise<void> {
+    await db.delete(events).where(eq(events.id, id));
   }
 }
 

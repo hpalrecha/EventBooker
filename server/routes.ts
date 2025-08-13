@@ -759,6 +759,91 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Events management routes
+  app.get("/api/events", async (req, res) => {
+    try {
+      const events = await storage.getActiveEvents();
+      res.json(events);
+    } catch (error) {
+      console.error("Error fetching events:", error);
+      res.status(500).json({ message: "Failed to fetch events" });
+    }
+  });
+
+  app.get("/api/admin/events", async (req, res) => {
+    try {
+      const sessionId = req.session?.sessionId || req.headers['x-session-id'];
+      
+      if (!sessionId || !adminSessions.has(sessionId as string)) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const events = await storage.getAllEvents();
+      res.json(events);
+    } catch (error) {
+      console.error("Error fetching admin events:", error);
+      res.status(500).json({ message: "Failed to fetch events" });
+    }
+  });
+
+  app.post("/api/admin/events", async (req, res) => {
+    try {
+      const sessionId = req.session?.sessionId || req.headers['x-session-id'];
+      
+      if (!sessionId || !adminSessions.has(sessionId as string)) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const { title, description } = req.body;
+      
+      if (!title || !description) {
+        return res.status(400).json({ message: "Title and description are required" });
+      }
+
+      const event = await storage.createEvent({ title, description });
+      res.json({ success: true, event });
+    } catch (error) {
+      console.error("Error creating event:", error);
+      res.status(500).json({ message: "Failed to create event" });
+    }
+  });
+
+  app.patch("/api/admin/events/:id", async (req, res) => {
+    try {
+      const sessionId = req.session?.sessionId || req.headers['x-session-id'];
+      
+      if (!sessionId || !adminSessions.has(sessionId as string)) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const eventId = parseInt(req.params.id);
+      const { title, description, isActive } = req.body;
+
+      const event = await storage.updateEvent(eventId, { title, description, isActive });
+      res.json({ success: true, event });
+    } catch (error) {
+      console.error("Error updating event:", error);
+      res.status(500).json({ message: "Failed to update event" });
+    }
+  });
+
+  app.delete("/api/admin/events/:id", async (req, res) => {
+    try {
+      const sessionId = req.session?.sessionId || req.headers['x-session-id'];
+      
+      if (!sessionId || !adminSessions.has(sessionId as string)) {
+        return res.status(401).json({ message: "Unauthorized" });
+      }
+
+      const eventId = parseInt(req.params.id);
+      await storage.deleteEvent(eventId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting event:", error);
+      res.status(500).json({ message: "Failed to delete event" });
+    }
+  });
+
   // Admin logout
   app.post("/api/admin/logout", (req, res) => {
     const sessionId = req.cookies?.adminSession;

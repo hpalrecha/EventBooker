@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, boolean, timestamp, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, boolean, timestamp, jsonb, serial } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -15,6 +15,7 @@ export const registrations = pgTable("registrations", {
   occupation: text("occupation").notNull(),
   occupationOther: text("occupation_other"),
   motivations: jsonb("motivations").$type<string[]>().notNull(),
+  interestedEvents: jsonb("interested_events").$type<number[]>().notNull().default(sql`'[]'::jsonb`),
   accommodation: boolean("accommodation").notNull(),
   accommodationAllocated: boolean("accommodation_allocated").default(false),
   accommodationDetails: text("accommodation_details"), // Hotel name, room number, etc.
@@ -38,11 +39,21 @@ export const settings = pgTable("settings", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+export const events = pgTable("events", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 export const insertRegistrationSchema = createInsertSchema(registrations, {
   age: z.number().min(13).max(35),
   email: z.string().email(),
   whatsapp: z.string().regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit mobile number"),
   motivations: z.array(z.string()).min(1, "Select at least one motivation"),
+  interestedEvents: z.array(z.number()).min(1, "Select at least one event you're interested in"),
 }).pick({
   fullName: true,
   age: true,
@@ -55,6 +66,7 @@ export const insertRegistrationSchema = createInsertSchema(registrations, {
   occupationOther: true,
   motivations: true,
   accommodation: true,
+  interestedEvents: true,
 });
 
 export type InsertRegistration = z.infer<typeof insertRegistrationSchema>;
@@ -63,3 +75,11 @@ export type Registration = typeof registrations.$inferSelect;
 export const insertSettingsSchema = createInsertSchema(settings);
 export type InsertSettings = z.infer<typeof insertSettingsSchema>;
 export type Settings = typeof settings.$inferSelect;
+
+export const insertEventSchema = createInsertSchema(events, {
+  title: z.string().min(1, "Event title is required"),
+  description: z.string().min(1, "Event description is required"),
+});
+
+export type Event = typeof events.$inferSelect;
+export type InsertEvent = z.infer<typeof insertEventSchema>;
