@@ -101,12 +101,12 @@ Team JITO Bangalore North`;
       </div>
 
       <div class="ticket-info" style="text-align: center; background: white; padding: 30px; border-left: 5px solid #ff0080; margin: 20px 0;">
-        <h4>🎫 Your Digital Ticket</h4>
-        <p>Show this QR code at the event for quick check-in:</p>
-        <img src="${qrCodeData}" alt="Event Ticket QR Code" style="margin: 15px 0; border: 2px solid #ddd; border-radius: 8px;" />
+        <h4>🎫 Your Event Ticket</h4>
+        <p>Bring this QR code for quick check-in:</p>
+        <img src="${qrCodeData}" alt="Event Ticket QR Code" style="margin: 15px 0; border: 2px solid #ddd; border-radius: 8px; max-width: 200px; height: auto;" />
         <p style="font-size: 12px; color: #666; margin-top: 10px;">
           Ticket Code: <strong>${registration.ticketCode}</strong><br>
-          Save this email or take a screenshot for easy access
+          Show this at the registration desk
         </p>
       </div>
       

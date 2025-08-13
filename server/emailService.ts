@@ -166,7 +166,7 @@ export async function sendEventReminderEmail(to: string, fullName: string, remin
       <div style="text-align: center; background: white; padding: 20px; border-left: 5px solid #00f5ff; margin: 20px 0; border-radius: 8px;">
         <h4>🎫 Your Event Ticket</h4>
         <p>Bring this QR code for quick check-in:</p>
-        <img src="${qrCodeData}" alt="Event Ticket QR Code" style="margin: 15px 0; border: 2px solid #ddd; border-radius: 8px;" />
+        <img src="${qrCodeData}" alt="Event Ticket QR Code" style="margin: 15px 0; border: 2px solid #ddd; border-radius: 8px; max-width: 200px; height: auto; display: block; margin-left: auto; margin-right: auto;" />
         <p style="font-size: 12px; color: #666;">Show this at the registration desk</p>
       </div>`;
     } catch (error) {
@@ -261,7 +261,7 @@ export async function sendEventReminderEmail(to: string, fullName: string, remin
       <p><strong>⏰ Starting in a few hours!</strong></p>
       <p><strong>📍 Venue:</strong> Tripura Vasini, Palace Grounds, Bangalore</p>
       <p><strong>🚪 Registration:</strong> Starts at 9:00 AM</p>
-      <p><strong>🎯 Don't forget:</strong> Your ticket/QR code</p>
+      <p><strong>🎯 Don't forget:</strong> Your QR code</p>
 
       ${qrCodeSection}
 
