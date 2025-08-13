@@ -498,6 +498,82 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Test email endpoint
+  app.post("/api/test-email", async (req, res) => {
+    try {
+      const { email } = req.body;
+      if (!email) {
+        return res.status(400).json({ message: "Email address required" });
+      }
+
+      const { sendEmail } = await import('./emailService');
+      
+      const testSubject = "IGNITE Test Email - Registration System Working!";
+      const testContent = `
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+    .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+    .header { background: linear-gradient(135deg, #00f5ff, #ff0080); padding: 30px; text-align: center; color: white; }
+    .content { padding: 30px; background: #f9f9f9; }
+    .success-box { background: #d4edda; padding: 20px; border-left: 5px solid #28a745; margin: 20px 0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>IGNITE</h1>
+      <h2>Email System Test</h2>
+    </div>
+    
+    <div class="content">
+      <div class="success-box">
+        <h3>Email System Working!</h3>
+        <p>This is a test email to confirm that the IGNITE event registration system is successfully sending emails using AWS SES.</p>
+      </div>
+      
+      <p><strong>Test Details:</strong></p>
+      <ul>
+        <li>AWS SES SMTP integration: Active</li>
+        <li>HTML email formatting: Working</li>
+        <li>Registration notifications: Ready</li>
+        <li>Event reminders: Configured</li>
+      </ul>
+      
+      <p>The email notification system for IGNITE – Youth Conclave is now fully operational!</p>
+    </div>
+    
+    <div style="padding: 20px; text-align: center; color: #666;">
+      <p><strong>Team JITO Bangalore North</strong></p>
+      <p>IGNITE – Youth Conclave 2025</p>
+    </div>
+  </div>
+</body>
+</html>`;
+
+      console.log('Attempting to send test email to:', email);
+      const success = await sendEmail(email, testSubject, testContent);
+      
+      if (success) {
+        res.json({ 
+          success: true, 
+          message: "Test email sent successfully to " + email,
+          recipient: email
+        });
+      } else {
+        res.status(500).json({ 
+          success: false, 
+          message: "Failed to send test email - check AWS SES configuration" 
+        });
+      }
+    } catch (error) {
+      console.error("Test email error:", error);
+      res.status(500).json({ message: "Test email failed: " + (error as Error).message });
+    }
+  });
+
   // Admin logout
   app.post("/api/admin/logout", (req, res) => {
     const sessionId = req.cookies?.adminSession;

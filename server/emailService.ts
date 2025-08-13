@@ -8,7 +8,7 @@ const createTransporter = () => {
     return null;
   }
 
-  return nodemailer.createTransporter({
+  return nodemailer.createTransport({
     host: process.env.AWS_SES_SMTP_HOST,
     port: 587, // Use STARTTLS port
     secure: false, // true for 465, false for other ports

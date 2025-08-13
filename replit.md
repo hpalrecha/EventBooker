@@ -77,6 +77,8 @@ Preferred communication style: Simple, everyday language.
 - **Google Fonts**: Inter font family for modern typography
 - **Font Loading**: Preconnect optimization for performance
 
-## Email (Optional/Scaffolded)
-- **Nodemailer**: Email sending capability with JSON transport for development
-- **HTML Rendering**: Email templates using the same branding and styling system
+## Email Integration
+- **AWS SES SMTP**: Production email service using AWS Simple Email Service
+- **Nodemailer**: SMTP transport layer for reliable email delivery
+- **HTML Templates**: Professional registration confirmations and event reminders
+- **Status**: AWS SES credentials configured but authentication failing (needs verification)
