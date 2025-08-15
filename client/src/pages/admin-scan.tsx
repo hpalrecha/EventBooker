@@ -4,7 +4,8 @@ import { useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { ArrowLeft, Camera, CheckCircle, XCircle, AlertCircle } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { ArrowLeft, Camera, CheckCircle, XCircle, AlertCircle, QrCode } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { Html5QrcodeScanner, Html5Qrcode } from "html5-qrcode";
@@ -18,11 +19,15 @@ interface ScanResult {
 export default function AdminScan() {
   const [, setLocation] = useLocation();
   const [isScanning, setIsScanning] = useState(false);
+  const [scannerPaused, setScannerPaused] = useState(false);
   const [lastScanResult, setLastScanResult] = useState<ScanResult | null>(null);
   const [scanHistory, setScanHistory] = useState<Array<ScanResult & { timestamp: Date }>>([]);
   const [manualToken, setManualToken] = useState("");
   const [useDirectCamera, setUseDirectCamera] = useState(false);
+  const [showSuccessDialog, setShowSuccessDialog] = useState(false);
+  const [successDialogData, setSuccessDialogData] = useState<{ name: string; ticketCode: string } | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const scannerRef = useRef<Html5QrcodeScanner | null>(null);
   const { toast } = useToast();
 
   // Check authentication on mount
@@ -63,16 +68,22 @@ export default function AdminScan() {
       setLastScanResult(result);
       setScanHistory(prev => [{ ...result, timestamp: new Date() }, ...prev.slice(0, 9)]);
       
-      toast({
-        title: "Check-in Successful",
-        description: `${data.name || 'Participant'} has been checked in`,
-        duration: 3000, // Show success message for 3 seconds
-      });
+      // Pause scanner and show success dialog
+      setScannerPaused(true);
+      setSuccessDialogData({ name: data.name, ticketCode: data.ticketCode });
+      setShowSuccessDialog(true);
 
       // Play success sound (if available)
       playSound('success');
       
-      // Scanner remains open for next scan - no need to stop
+      // Pause the scanner temporarily
+      if (scannerRef.current) {
+        try {
+          scannerRef.current.pause();
+        } catch (e) {
+          console.log("Could not pause scanner:", e);
+        }
+      }
     },
     onError: (error: any) => {
       const result: ScanResult = {
@@ -231,7 +242,7 @@ export default function AdminScan() {
         if (token) {
           console.log("Extracted token:", token);
           checkinMutation.mutate(token);
-          html5QrcodeScanner.clear();
+          // Don't clear scanner immediately, let the success handler control it
           setIsScanning(false);
         } else {
           toast({
@@ -254,6 +265,7 @@ export default function AdminScan() {
 
         try {
           html5QrcodeScanner.render(onScanSuccess, onScanFailure);
+          scannerRef.current = html5QrcodeScanner;
           console.log("QR scanner rendered successfully");
 
           // Wait a bit more and try to trigger camera automatically
@@ -501,6 +513,28 @@ export default function AdminScan() {
         description: errorMessage,
         variant: "destructive",
       });
+    }
+  };
+
+  const handleScanNext = () => {
+    setShowSuccessDialog(false);
+    setSuccessDialogData(null);
+    setScannerPaused(false);
+    
+    // Resume the scanner
+    if (scannerRef.current) {
+      try {
+        scannerRef.current.resume();
+        console.log("Scanner resumed for next scan");
+      } catch (e) {
+        console.log("Could not resume scanner, restarting:", e);
+        // If resume fails, restart the scanning process
+        stopScanning();
+        setTimeout(() => startScanning(), 500);
+      }
+    } else {
+      // If no scanner reference, restart scanning
+      startScanning();
     }
   };
 
@@ -776,6 +810,47 @@ export default function AdminScan() {
           </div>
         </div>
       </div>
+
+      {/* Success Dialog */}
+      <Dialog open={showSuccessDialog} onOpenChange={setShowSuccessDialog}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle className="flex items-center text-green-600">
+            <CheckCircle className="mr-3 h-6 w-6" />
+            Check-in Successful!
+          </DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4 py-4">
+          {successDialogData && (
+            <div className="text-center space-y-2">
+              <div className="bg-green-50 border border-green-200 rounded-xl p-6">
+                <QrCode className="mx-auto h-12 w-12 text-green-600 mb-4" />
+                <p className="text-lg font-semibold text-green-800">
+                  {successDialogData.name}
+                </p>
+                <p className="text-sm text-green-600 mt-2">
+                  has been successfully checked in!
+                </p>
+                {successDialogData.ticketCode && (
+                  <p className="text-xs text-green-500 mt-2 font-mono">
+                    Ticket: {successDialogData.ticketCode}
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+        <DialogFooter>
+          <Button 
+            onClick={handleScanNext}
+            className="w-full bg-gradient-to-r from-neon-green to-neon-blue text-white py-3 font-semibold"
+          >
+            <Camera className="mr-2 h-4 w-4" />
+            Scan Next
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+      </Dialog>
     </div>
   );
 }
