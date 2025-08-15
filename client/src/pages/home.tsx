@@ -155,12 +155,12 @@ export default function Home() {
         
         <div className="relative z-10 text-center max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 slide-up">
           {/* Main Title */}
-          <div className="mb-12">
-            <div className="flex justify-center mb-6">
+          <div className="mb-8">
+            <div className="flex justify-center mb-4">
               <img 
                 src={igniteLogo} 
                 alt="Ignite Youth Conclave 2025" 
-                className="max-w-3xl w-full h-auto object-contain scale-40"
+                className="w-64 h-auto object-contain"
                 data-testid="hero-logo"
               />
             </div>
@@ -170,24 +170,24 @@ export default function Home() {
           </div>
           
           {/* Tagline */}
-          <div className="mb-16">
-            <p className="text-2xl md:text-3xl lg:text-4xl text-bold text-black mb-4" data-testid="hero-tagline">
+          <div className="mb-8">
+            <p className="text-xl md:text-2xl lg:text-3xl text-bold text-black mb-2" data-testid="hero-tagline">
               IGNITE YOUR AMBITION
             </p>
-            <p className="text-lg text-black/80 text-mono">
+            <p className="text-base text-black/80 text-mono">
               WHERE YOUNG MINDS MEET LIMITLESS POSSIBILITIES
             </p>
           </div>
           
           {/* Event Details - Brutalist Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16 max-w-5xl mx-auto">
-            <div className="brutal-card p-8">
-              <div className="flex items-center mb-4">
-                <Calendar className="text-4xl text-electric-blue mr-4" />
-                <div className="w-2 h-8 bg-electric-blue"></div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8 max-w-3xl mx-auto">
+            <div className="brutal-card p-4">
+              <div className="flex items-center mb-2">
+                <Calendar className="text-2xl text-electric-blue mr-2" />
+                <div className="w-1 h-6 bg-electric-blue"></div>
               </div>
-              <h3 className="text-mono text-sm text-black/60 uppercase tracking-wide mb-2" data-testid="event-date-label">DATE</h3>
-              <p className="text-2xl text-bold text-black" data-testid="event-date">SEPTEMBER 7, 2025</p>
+              <h3 className="text-mono text-xs text-black/60 uppercase tracking-wide mb-1" data-testid="event-date-label">DATE</h3>
+              <p className="text-lg text-bold text-black" data-testid="event-date">SEPTEMBER 7, 2025</p>
             </div>
             
             <div className="brutal-card p-8">
