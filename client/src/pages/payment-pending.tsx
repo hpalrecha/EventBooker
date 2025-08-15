@@ -11,8 +11,7 @@ export default function PaymentPending() {
   const ticketCode = urlParams.get('ticket');
 
   const handlePaymentRedirect = () => {
-    // TODO: Replace with actual payment gateway URL provided by user
-    const paymentUrl = "https://your-payment-gateway.com/pay"; // PLACEHOLDER
+    const paymentUrl = "https://rzp.io/rzp/WWJa3kO";
     window.open(paymentUrl, '_blank');
   };
 

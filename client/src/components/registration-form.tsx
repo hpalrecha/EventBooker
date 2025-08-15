@@ -123,8 +123,7 @@ export default function RegistrationForm({ onSuccess }: RegistrationFormProps) {
           description: `Registration ID: ${data.ticketCode}. Redirecting to payment...`,
         });
         
-        // TODO: Replace with actual payment gateway URL provided by user
-        const paymentUrl = "https://your-payment-gateway.com/pay"; // PLACEHOLDER
+        const paymentUrl = "https://rzp.io/rzp/WWJa3kO";
         
         // Show success message and redirect
         onSuccess?.();
@@ -261,8 +260,8 @@ export default function RegistrationForm({ onSuccess }: RegistrationFormProps) {
                       <Input
                         type="number"
                         min="18"
-                        max="38"
-                        placeholder="18-38 years"
+                        max="36"
+                        placeholder="18-36 years"
                         className="h-12 border-2 border-gray-200 rounded-xl focus:border-neon-blue"
                         data-testid="input-age"
                         {...field}
