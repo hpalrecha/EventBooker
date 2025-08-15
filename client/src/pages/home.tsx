@@ -21,7 +21,9 @@ import {
   Twitter,
   Facebook,
   Mail,
-  Phone
+  Phone,
+  Menu,
+  X
 } from "lucide-react";
 import RegistrationForm from "@/components/registration-form";
 import { Confetti } from "@/components/confetti";
@@ -45,6 +47,7 @@ interface PricingSettings {
 export default function Home() {
   const [showConfetti, setShowConfetti] = useState(false);
   const [expandedFaq, setExpandedFaq] = useState<number | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Get pricing settings
   const { data: pricingSettings } = useQuery<PricingSettings>({
@@ -148,8 +151,71 @@ export default function Home() {
                 REGISTER NOW
               </Button>
             </div>
+            
+            {/* Mobile menu button */}
+            <div className="md:hidden">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="text-black"
+                data-testid="mobile-menu-button"
+              >
+                {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+              </Button>
+            </div>
           </div>
         </div>
+        
+        {/* Mobile Navigation Menu */}
+        {mobileMenuOpen && (
+          <div className="md:hidden bg-white border-t-4 border-black">
+            <div className="px-4 py-6 space-y-4">
+              <a 
+                href="#about" 
+                className="block text-black hover:text-electric-blue font-bold text-mono uppercase text-sm py-2"
+                onClick={() => setMobileMenuOpen(false)}
+                data-testid="mobile-nav-about"
+              >
+                About
+              </a>
+              <a 
+                href="#speakers" 
+                className="block text-black hover:text-hot-pink font-bold text-mono uppercase text-sm py-2"
+                onClick={() => setMobileMenuOpen(false)}
+                data-testid="mobile-nav-speakers"
+              >
+                Speakers
+              </a>
+              <a 
+                href="#venue" 
+                className="block text-black hover:text-neon-green font-bold text-mono uppercase text-sm py-2"
+                onClick={() => setMobileMenuOpen(false)}
+                data-testid="mobile-nav-venue"
+              >
+                Venue
+              </a>
+              <a 
+                href="#faq" 
+                className="block text-black hover:text-cyber-yellow font-bold text-mono uppercase text-sm py-2"
+                onClick={() => setMobileMenuOpen(false)}
+                data-testid="mobile-nav-faq"
+              >
+                FAQ
+              </a>
+              <Button 
+                onClick={() => {
+                  scrollToRegister();
+                  setMobileMenuOpen(false);
+                }}
+                className="bg-electric-blue text-black hover:bg-electric-blue/90 font-bold px-6 py-3 w-full"
+                data-testid="mobile-nav-register-button"
+              >
+                REGISTER NOW
+              </Button>
+            </div>
+          </div>
+        )}
       </nav>
 
       {/* Hero Section - Brutalist Modern */}
@@ -163,52 +229,52 @@ export default function Home() {
               <img 
                 src={igniteLogo} 
                 alt="Ignite Youth Conclave 2025" 
-                className="w-96 h-auto object-contain"
+                className="w-64 sm:w-80 md:w-96 h-auto object-contain"
                 data-testid="hero-logo"
               />
             </div>
-            <div className="text-lg md:text-xl text-mono text-black/70 uppercase tracking-wider">
-              JITO BENGALURU NORTH • 2025
+            <div className="text-sm md:text-lg text-mono text-black/70 uppercase tracking-wider">
+              JITO YOUTH BENGALURU NORTH • 2025
             </div>
           </div>
           
           {/* Tagline */}
           <div className="mb-8">
-            <p className="text-xl md:text-2xl lg:text-3xl text-bold text-black mb-2" data-testid="hero-tagline">
+            <p className="text-lg sm:text-xl md:text-2xl lg:text-3xl text-bold text-black mb-2" data-testid="hero-tagline">
               IGNITE YOUR AMBITION
             </p>
-            <p className="text-base text-black/80 text-mono">
+            <p className="text-sm sm:text-base text-black/80 text-mono">
               WHERE YOUNG MINDS MEET LIMITLESS POSSIBILITIES
             </p>
           </div>
           
           {/* Event Details - Brutalist Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10 max-w-4xl mx-auto">
-            <div className="brutal-card p-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6 mb-8 sm:mb-10 max-w-4xl mx-auto">
+            <div className="brutal-card p-4 sm:p-6">
               <div className="flex items-center mb-3">
-                <Calendar className="text-3xl text-electric-blue mr-3" />
+                <Calendar className="text-2xl sm:text-3xl text-electric-blue mr-3" />
                 <div className="w-2 h-7 bg-electric-blue"></div>
               </div>
-              <h3 className="text-mono text-sm text-black/60 uppercase tracking-wide mb-2" data-testid="event-date-label">DATE</h3>
-              <p className="text-xl text-bold text-black" data-testid="event-date">SEPTEMBER 7, 2025</p>
+              <h3 className="text-mono text-xs sm:text-sm text-black/60 uppercase tracking-wide mb-2" data-testid="event-date-label">DATE</h3>
+              <p className="text-lg sm:text-xl text-bold text-black" data-testid="event-date">SEPTEMBER 7, 2025</p>
             </div>
             
-            <div className="brutal-card p-6">
+            <div className="brutal-card p-4 sm:p-6">
               <div className="flex items-center mb-3">
-                <Clock className="text-3xl text-hot-pink mr-3" />
+                <Clock className="text-2xl sm:text-3xl text-hot-pink mr-3" />
                 <div className="w-2 h-7 bg-hot-pink"></div>
               </div>
-              <h3 className="text-mono text-sm text-black/60 uppercase tracking-wide mb-2" data-testid="event-time-label">TIME</h3>
-              <p className="text-xl text-bold text-black" data-testid="event-time">09:00 - 18:00</p>
+              <h3 className="text-mono text-xs sm:text-sm text-black/60 uppercase tracking-wide mb-2" data-testid="event-time-label">TIME</h3>
+              <p className="text-lg sm:text-xl text-bold text-black" data-testid="event-time">09:00 - 18:00</p>
             </div>
             
-            <div className="brutal-card p-6">
+            <div className="brutal-card p-4 sm:p-6">
               <div className="flex items-center mb-3">
-                <MapPin className="text-3xl text-neon-green mr-3" />
+                <MapPin className="text-2xl sm:text-3xl text-neon-green mr-3" />
                 <div className="w-2 h-7 bg-neon-green"></div>
               </div>
-              <h3 className="text-mono text-sm text-black/60 uppercase tracking-wide mb-2" data-testid="event-venue-label">VENUE</h3>
-              <p className="text-xl text-bold text-black" data-testid="event-venue">CONCLAVE HALL, TRIPURA VASINI, PALACE GROUNDS</p>
+              <h3 className="text-mono text-xs sm:text-sm text-black/60 uppercase tracking-wide mb-2" data-testid="event-venue-label">VENUE</h3>
+              <p className="text-sm sm:text-lg lg:text-xl text-bold text-black" data-testid="event-venue">CONCLAVE HALL, TRIPURA VASINI, PALACE GROUNDS</p>
             </div>
           </div>
           
@@ -216,11 +282,11 @@ export default function Home() {
           <div className="space-y-6">
             <Button 
               onClick={scrollToRegister}
-              className="brutal-button px-16 py-6 text-2xl pulse-glow"
+              className="brutal-button px-8 sm:px-12 md:px-16 py-4 sm:py-6 text-lg sm:text-xl md:text-2xl pulse-glow"
               data-testid="button-register-cta"
             >
               {pricingSettings?.earlyBirdEnabled ? (
-                <>REGISTER NOW - ₹{pricingSettings.earlyBirdPrice} <span className="text-sm line-through opacity-60">₹{pricingSettings.regularPrice}</span></>
+                <>REGISTER NOW - ₹{pricingSettings.earlyBirdPrice} <span className="text-xs sm:text-sm line-through opacity-60">₹{pricingSettings.regularPrice}</span></>
               ) : (
                 <>REGISTER NOW - ₹{pricingSettings?.regularPrice || 2000}</>
               )}
@@ -416,14 +482,6 @@ export default function Home() {
                 <div className="flex items-center">
                   <Car className="text-bright-blue text-xl mr-4" />
                   <span className="text-gray-700" data-testid="venue-parking">Ample parking available</span>
-                </div>
-                <div className="flex items-center">
-                  <TrainFront className="text-bright-green text-xl mr-4" />
-                  <span className="text-gray-700" data-testid="venue-metro">Easy metro connectivity</span>
-                </div>
-                <div className="flex items-center">
-                  <Wifi className="text-bright-orange text-xl mr-4" />
-                  <span className="text-gray-700" data-testid="venue-wifi">High-speed WiFi throughout</span>
                 </div>
               </div>
               <Card className="bg-white border border-bright-blue/20 rounded-2xl shadow-pop">

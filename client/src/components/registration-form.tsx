@@ -570,7 +570,7 @@ export default function RegistrationForm({ onSuccess }: RegistrationFormProps) {
               <Button
                 type="submit"
                 disabled={registerMutation.isPending}
-                className="brutal-button w-full md:w-auto text-2xl py-6 px-16"
+                className="brutal-button w-full md:w-auto text-lg sm:text-xl md:text-2xl py-4 sm:py-6 px-8 sm:px-12 md:px-16"
                 data-testid="button-register-submit"
               >
                 {registerMutation.isPending ? (
