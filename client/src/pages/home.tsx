@@ -303,31 +303,16 @@ export default function Home() {
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="brutal-card p-8 text-center fade-in-up stagger-animation">
-              <div className="w-32 h-32 mx-auto mb-6 overflow-hidden rounded-full border-4 border-electric-blue bg-electric-blue flex items-center justify-center">
-                <span className="text-white text-4xl font-bold">SG</span>
-              </div>
-              <h3 className="text-2xl text-bold text-black mb-4 text-display" data-testid="speaker-1-name">SHRENIK GODAWAT</h3>
-              <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide" data-testid="speaker-1-role">ENTREPRENEUR & INVESTOR</div>
-              <p className="text-black/80 text-mono" data-testid="speaker-1-description">Industry expert with 15+ years of experience building successful startups.</p>
+            <div className="brutal-card p-6 text-center fade-in-up stagger-animation">
+              <h3 className="text-3xl text-bold text-black text-display" data-testid="speaker-1-name">SHRENIK GODAWAT</h3>
             </div>
             
-            <div className="brutal-card p-8 text-center fade-in-up stagger-animation">
-              <div className="w-32 h-32 mx-auto mb-6 overflow-hidden rounded-full border-4 border-hot-pink bg-hot-pink flex items-center justify-center">
-                <span className="text-white text-4xl font-bold">DR</span>
-              </div>
-              <h3 className="text-2xl text-bold text-black mb-4 text-display" data-testid="speaker-2-name">DIVYA RAO</h3>
-              <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide" data-testid="speaker-2-role">TECH INNOVATOR</div>
-              <p className="text-black/80 text-mono" data-testid="speaker-2-description">Leading technology transformation across multiple industries and sectors.</p>
+            <div className="brutal-card p-6 text-center fade-in-up stagger-animation">
+              <h3 className="text-3xl text-bold text-black text-display" data-testid="speaker-2-name">DIVYA RAO</h3>
             </div>
             
-            <div className="brutal-card p-8 text-center fade-in-up stagger-animation">
-              <div className="w-32 h-32 mx-auto mb-6 overflow-hidden rounded-full border-4 border-neon-green bg-neon-green flex items-center justify-center">
-                <span className="text-black text-4xl font-bold">PK</span>
-              </div>
-              <h3 className="text-2xl text-bold text-black mb-4 text-display" data-testid="speaker-3-name">PRIYANK KHARGE</h3>
-              <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide" data-testid="speaker-3-role">SOCIAL IMPACT LEADER</div>
-              <p className="text-black/80 text-mono" data-testid="speaker-3-description">Driving positive change through innovative social entrepreneurship initiatives.</p>
+            <div className="brutal-card p-6 text-center fade-in-up stagger-animation">
+              <h3 className="text-3xl text-bold text-black text-display" data-testid="speaker-3-name">PRIYANK KHARGE</h3>
             </div>
           </div>
           
