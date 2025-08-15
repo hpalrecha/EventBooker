@@ -90,7 +90,7 @@ export default function RegistrationForm({ onSuccess }: RegistrationFormProps) {
       occupationOther: "",
       motivations: [],
       accommodation: false,
-      interestedEvents: []
+      interestedEvents: [4]
     },
   });
 
@@ -109,7 +109,7 @@ export default function RegistrationForm({ onSuccess }: RegistrationFormProps) {
         occupationOther: data.occupation === "Others" ? data.occupationOther : undefined,
         motivations: data.motivations,
         accommodation: data.accommodation,
-        interestedEvents: data.interestedEvents || [],
+        interestedEvents: [],
       };
 
       const response = await apiRequest("POST", "/api/register", cleanData);
@@ -165,7 +165,7 @@ export default function RegistrationForm({ onSuccess }: RegistrationFormProps) {
     "Member of JITO Bangalore North",
     "Member of JITO Bangalore South", 
     "Any other chapter",
-    "Not a JITO member - want to become one"
+    "Not a JITO member - want to become one!"
   ];
 
   const occupations = [
@@ -264,9 +264,9 @@ export default function RegistrationForm({ onSuccess }: RegistrationFormProps) {
                     <FormControl>
                       <Input
                         type="number"
-                        min="13"
-                        max="35"
-                        placeholder="13-35 years"
+                        min="18"
+                        max="38"
+                        placeholder="18-38 years"
                         className="h-12 border-2 border-gray-200 rounded-xl focus:border-neon-blue"
                         data-testid="input-age"
                         {...field}
@@ -519,71 +519,7 @@ export default function RegistrationForm({ onSuccess }: RegistrationFormProps) {
               )}
             />
 
-            {/* Event Selection */}
-            <div className="space-y-6">
-              <h3 className="text-lg font-bold text-gray-800 mb-3">
-                Event Preferences <span className="text-neon-pink">*</span>
-              </h3>
-              
-              <FormField
-                control={form.control}
-                name="interestedEvents"
-                render={({ field }) => (
-                  <FormItem className="space-y-4">
-                    <FormLabel className="text-sm font-semibold text-gray-700">
-                      Which events are you most interested in? (Select all that apply)
-                    </FormLabel>
-                    <FormControl>
-                      <div className="grid gap-3 sm:grid-cols-1">
-                        {isLoadingEvents ? (
-                          <div className="text-center py-4">
-                            <Loader2 className="h-6 w-6 animate-spin mx-auto" />
-                            <p className="text-sm text-gray-500 mt-2">Loading events...</p>
-                          </div>
-                        ) : events && events.length > 0 ? (
-                          events.map((event) => (
-                            <div
-                              key={event.id}
-                              className="border-2 border-gray-200 rounded-xl p-4 space-y-3 hover:border-neon-blue transition-colors"
-                              data-testid={`event-option-${event.id}`}
-                            >
-                              <div className="flex items-start space-x-3">
-                                <Checkbox
-                                  checked={field.value?.includes(event.id) || false}
-                                  onCheckedChange={(checked) => {
-                                    const currentValue = field.value || [];
-                                    if (checked) {
-                                      field.onChange([...currentValue, event.id]);
-                                    } else {
-                                      field.onChange(currentValue.filter((id) => id !== event.id));
-                                    }
-                                  }}
-                                  className="mt-1 text-neon-blue"
-                                  data-testid={`checkbox-event-${event.id}`}
-                                />
-                                <div className="flex-1">
-                                  <h4 className="font-semibold text-gray-800 text-sm">
-                                    {event.title}
-                                  </h4>
-                                  <p className="text-sm text-gray-600 mt-1">
-                                    {event.description}
-                                  </p>
-                                </div>
-                              </div>
-                            </div>
-                          ))
-                        ) : (
-                          <div className="text-center py-6 text-gray-500">
-                            <p className="text-sm">No events available at the moment.</p>
-                          </div>
-                        )}
-                      </div>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
+
 
             {/* Accommodation */}
             <FormField

@@ -49,11 +49,11 @@ export const events = pgTable("events", {
 });
 
 export const insertRegistrationSchema = createInsertSchema(registrations, {
-  age: z.number().min(13).max(35),
+  age: z.number().min(18).max(38),
   email: z.string().email(),
   whatsapp: z.string().regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit mobile number"),
   motivations: z.array(z.string()).min(1, "Select at least one motivation"),
-  interestedEvents: z.array(z.number()).min(1, "Select at least one event you're interested in"),
+  interestedEvents: z.array(z.number()).optional(),
 }).pick({
   fullName: true,
   age: true,

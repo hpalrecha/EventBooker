@@ -80,15 +80,11 @@ export default function Home() {
   const faqs = [
     {
       question: "What is included in the registration fee?",
-      answer: "Registration includes access to all sessions, networking breaks, lunch, conference materials, and the gala evening. Accommodation is available separately for those who need it."
+      answer: "Registration includes access to all sessions, networking breaks, breakfast, lunch, conference materials, and the gala evening. Accommodation is available separately for those who need it."
     },
     {
       question: "Is there an age limit for participants?",
-      answer: "Yes, this youth conclave is designed for participants aged 13-35 years. This ensures relevant content and networking opportunities for young entrepreneurs and professionals."
-    },
-    {
-      question: "Can I get a refund if I can't attend?",
-      answer: "Refund policy: Full refund available until 7 days before the event. 50% refund between 3-7 days before. No refunds within 3 days of the event due to catering and logistics commitments."
+      answer: "Yes, this youth conclave is designed for participants aged 18-36 years. This ensures relevant content and networking opportunities for young entrepreneurs and professionals."
     },
     {
       question: "Will there be networking opportunities?",
@@ -96,7 +92,7 @@ export default function Home() {
     },
     {
       question: "Do I need to be a JITO member to attend?",
-      answer: "No, the event is open to all young individuals aged 13-35. However, JITO members may receive special networking opportunities and information about joining the community."
+      answer: "No, the event is open to all young individuals aged 18-36. However, JITO members may receive special networking opportunities and information about joining the community."
     }
   ];
 
@@ -120,7 +116,13 @@ export default function Home() {
               <a href="#speakers" className="text-black hover:text-hot-pink transition-colors font-bold text-mono uppercase text-sm" data-testid="nav-speakers">Speakers</a>
               <a href="#venue" className="text-black hover:text-neon-green transition-colors font-bold text-mono uppercase text-sm" data-testid="nav-venue">Venue</a>
               <a href="#faq" className="text-black hover:text-cyber-yellow transition-colors font-bold text-mono uppercase text-sm" data-testid="nav-faq">FAQ</a>
-
+              <Button 
+                onClick={scrollToRegister}
+                className="bg-electric-blue text-black hover:bg-electric-blue/90 font-bold px-6 py-2"
+                data-testid="nav-register-button"
+              >
+                REGISTER NOW
+              </Button>
             </div>
           </div>
         </div>
@@ -142,14 +144,14 @@ export default function Home() {
               <div className="w-16 h-1 bg-hot-pink"></div>
             </div>
             <div className="text-lg md:text-xl text-mono text-black/70 uppercase tracking-wider">
-              JITO BANGALORE NORTH • 2025
+              JITO BENGALURU NORTH • 2025
             </div>
           </div>
           
           {/* Tagline */}
           <div className="mb-16">
             <p className="text-2xl md:text-3xl lg:text-4xl text-bold text-black mb-4" data-testid="hero-tagline">
-              LEARN • NETWORK • IGNITE
+              IGNITE YOUR AMBITION
             </p>
             <p className="text-lg text-black/80 text-mono">
               WHERE YOUNG MINDS MEET LIMITLESS POSSIBILITIES
@@ -182,7 +184,7 @@ export default function Home() {
                 <div className="w-2 h-8 bg-neon-green"></div>
               </div>
               <h3 className="text-mono text-sm text-black/60 uppercase tracking-wide mb-2" data-testid="event-venue-label">VENUE</h3>
-              <p className="text-2xl text-bold text-black" data-testid="event-venue">TRIPURA VASINI, PALACE GROUNDS</p>
+              <p className="text-2xl text-bold text-black" data-testid="event-venue">CONCLAVE HALL, TRIPURA VASINI, PALACE GROUNDS</p>
             </div>
           </div>
           
@@ -225,7 +227,7 @@ export default function Home() {
             </p>
           </div>
           
-          <div className="grid-brutalist">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
             <div className="brutal-card p-10 text-center fade-in-up stagger-animation">
               <div className="w-20 h-20 bg-electric-blue flex items-center justify-center mb-8 mx-auto">
                 <Users className="text-white text-3xl" />
@@ -249,8 +251,11 @@ export default function Home() {
               <h3 className="text-3xl text-bold text-black mb-6 text-display" data-testid="card-network-title">ELITE NETWORKING</h3>
               <p className="text-black/80 leading-relaxed text-mono" data-testid="card-network-description">Connect with like-minded individuals and build meaningful relationships that last.</p>
             </div>
-            
-            <div className="brutal-card p-10 text-center fade-in-up stagger-animation">
+          </div>
+          
+          {/* Centered Gala Evening Card */}
+          <div className="flex justify-center">
+            <div className="brutal-card p-10 text-center fade-in-up stagger-animation max-w-md">
               <div className="w-20 h-20 bg-cyber-yellow flex items-center justify-center mb-8 mx-auto">
                 <PartyPopper className="text-black text-3xl" />
               </div>
@@ -326,7 +331,7 @@ export default function Home() {
             </h2>
             <div className="w-32 h-2 bg-deep-purple mx-auto mb-8"></div>
             <p className="text-xl text-gray-600" data-testid="text-register-description">
-              Secure your spot at Bangalore's most exciting youth event
+              Secure your spot at Bengaluru's most exciting youth event
             </p>
           </div>
           
@@ -347,13 +352,17 @@ export default function Home() {
               <div className="color-strip absolute -bottom-1 left-0 right-0 rounded-full"></div>
             </h2>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto" data-testid="text-venue-description">
-              Join us at one of Bangalore's most prestigious venues
+              Join us at one of Bengaluru's most prestigious venues
             </p>
           </div>
           
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div>
-              <h3 className="text-3xl font-bold text-gray-800 mb-6" data-testid="venue-name">Tripura Vasini, Palace Grounds</h3>
+              <h3 className="text-3xl font-bold text-gray-800 mb-6" data-testid="venue-name">
+                <a href="https://maps.google.com/maps?q=Tripura+Vasini+Palace+Grounds+Bengaluru" target="_blank" rel="noopener noreferrer" className="text-bright-blue hover:text-bright-pink transition-colors underline">
+                  Gate No 1, Palace Grounds
+                </a>
+              </h3>
               <div className="space-y-4 mb-8">
                 <div className="flex items-center">
                   <MapPin className="text-bright-pink text-xl mr-4" />
@@ -474,7 +483,7 @@ export default function Home() {
                 <div className="color-strip absolute -bottom-1 left-0 right-0"></div>
               </div>
               <p className="text-gray-400 mb-6" data-testid="footer-tagline">
-                Join Bangalore's most exciting youth conclave and ignite your entrepreneurial journey.
+                Join Bengaluru's most exciting youth conclave and ignite your entrepreneurial journey.
               </p>
               <div className="flex space-x-4">
                 <Instagram className="text-bright-pink text-2xl hover:scale-110 transition-transform cursor-pointer" data-testid="social-instagram" />
@@ -487,18 +496,18 @@ export default function Home() {
             <div>
               <h4 className="text-xl font-bold mb-4" data-testid="footer-contact-title">Contact Info</h4>
               <div className="space-y-3 text-gray-400">
-                <p data-testid="footer-email"><Mail className="inline mr-3" />info@jitobangalorenorth.org</p>
-                <p data-testid="footer-phone"><Phone className="inline mr-3" />+91 9876543210</p>
-                <p data-testid="footer-location"><MapPin className="inline mr-3" />Bangalore, Karnataka</p>
+                <p data-testid="footer-email"><Mail className="inline mr-3" />jyw.bangalorenorth@jito.org</p>
+                <p data-testid="footer-phone"><Phone className="inline mr-3" />+91 7829780000</p>
+                <p data-testid="footer-location"><MapPin className="inline mr-3" />Bengaluru, Karnataka</p>
               </div>
             </div>
             
             <div>
               <h4 className="text-xl font-bold mb-4" data-testid="footer-event-title">Event Details</h4>
               <div className="space-y-3 text-gray-400">
-                <p data-testid="footer-event-date"><Calendar className="inline mr-3" />March 15, 2025</p>
+                <p data-testid="footer-event-date"><Calendar className="inline mr-3" />September 7, 2025</p>
                 <p data-testid="footer-event-time"><Clock className="inline mr-3" />9:00 AM - 6:00 PM</p>
-                <p data-testid="footer-event-venue"><MapPin className="inline mr-3" />Tripura Vasini, Palace Grounds</p>
+                <p data-testid="footer-event-venue"><MapPin className="inline mr-3" />Gate #1, Tripura Vasini, Palace Grounds</p>
                 <p data-testid="footer-event-price">
                   <span className="inline-block w-6 mr-3">₹</span>
                   {pricingSettings?.earlyBirdEnabled ? (
@@ -512,7 +521,7 @@ export default function Home() {
           </div>
           
           <div className="border-t border-gray-800 mt-12 pt-8 text-center text-gray-400">
-            <p data-testid="footer-copyright">&copy; 2024 JITO Bangalore North. All rights reserved.</p>
+            <p data-testid="footer-copyright">&copy; 2025 JITO Bengaluru North. All rights reserved.</p>
           </div>
         </div>
       </footer>
