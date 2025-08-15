@@ -160,7 +160,7 @@ export default function Home() {
               <img 
                 src={igniteLogo} 
                 alt="Ignite Youth Conclave 2025" 
-                className="w-64 h-auto object-contain"
+                className="w-96 h-auto object-contain"
                 data-testid="hero-logo"
               />
             </div>
@@ -180,32 +180,32 @@ export default function Home() {
           </div>
           
           {/* Event Details - Brutalist Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8 max-w-3xl mx-auto">
-            <div className="brutal-card p-4">
-              <div className="flex items-center mb-2">
-                <Calendar className="text-2xl text-electric-blue mr-2" />
-                <div className="w-1 h-6 bg-electric-blue"></div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10 max-w-4xl mx-auto">
+            <div className="brutal-card p-6">
+              <div className="flex items-center mb-3">
+                <Calendar className="text-3xl text-electric-blue mr-3" />
+                <div className="w-2 h-7 bg-electric-blue"></div>
               </div>
-              <h3 className="text-mono text-xs text-black/60 uppercase tracking-wide mb-1" data-testid="event-date-label">DATE</h3>
-              <p className="text-lg text-bold text-black" data-testid="event-date">SEPTEMBER 7, 2025</p>
+              <h3 className="text-mono text-sm text-black/60 uppercase tracking-wide mb-2" data-testid="event-date-label">DATE</h3>
+              <p className="text-xl text-bold text-black" data-testid="event-date">SEPTEMBER 7, 2025</p>
             </div>
             
-            <div className="brutal-card p-8">
-              <div className="flex items-center mb-4">
-                <Clock className="text-4xl text-hot-pink mr-4" />
-                <div className="w-2 h-8 bg-hot-pink"></div>
+            <div className="brutal-card p-6">
+              <div className="flex items-center mb-3">
+                <Clock className="text-3xl text-hot-pink mr-3" />
+                <div className="w-2 h-7 bg-hot-pink"></div>
               </div>
               <h3 className="text-mono text-sm text-black/60 uppercase tracking-wide mb-2" data-testid="event-time-label">TIME</h3>
-              <p className="text-2xl text-bold text-black" data-testid="event-time">09:00 - 18:00</p>
+              <p className="text-xl text-bold text-black" data-testid="event-time">09:00 - 18:00</p>
             </div>
             
-            <div className="brutal-card p-8">
-              <div className="flex items-center mb-4">
-                <MapPin className="text-4xl text-neon-green mr-4" />
-                <div className="w-2 h-8 bg-neon-green"></div>
+            <div className="brutal-card p-6">
+              <div className="flex items-center mb-3">
+                <MapPin className="text-3xl text-neon-green mr-3" />
+                <div className="w-2 h-7 bg-neon-green"></div>
               </div>
               <h3 className="text-mono text-sm text-black/60 uppercase tracking-wide mb-2" data-testid="event-venue-label">VENUE</h3>
-              <p className="text-2xl text-bold text-black" data-testid="event-venue">CONCLAVE HALL, TRIPURA VASINI, PALACE GROUNDS</p>
+              <p className="text-xl text-bold text-black" data-testid="event-venue">CONCLAVE HALL, TRIPURA VASINI, PALACE GROUNDS</p>
             </div>
           </div>
           
