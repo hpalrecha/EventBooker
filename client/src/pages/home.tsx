@@ -286,7 +286,7 @@ export default function Home() {
               data-testid="button-register-cta"
             >
               {pricingSettings?.earlyBirdEnabled ? (
-                <>REGISTER NOW - <span className="text-xs sm:text-sm line-through opacity-60">₹{pricingSettings.regularPrice}</span> ₹{pricingSettings.earlyBirdPrice}</>
+                <>REGISTER NOW - <span className="text-sm sm:text-lg md:text-xl line-through opacity-70">₹{pricingSettings.regularPrice}</span> ₹{pricingSettings.earlyBirdPrice}</>
               ) : (
                 <>REGISTER NOW - ₹{pricingSettings?.regularPrice || 2000}</>
               )}
