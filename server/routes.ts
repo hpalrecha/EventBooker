@@ -728,6 +728,78 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Seed dummy data endpoint (development only)
+  app.post("/api/seed-dummy-data", async (req, res) => {
+    if (process.env.NODE_ENV !== 'development') {
+      return res.status(403).json({ message: "Only available in development" });
+    }
+
+    try {
+      const names = [
+        "Aarav Sharma", "Vivaan Patel", "Aditya Kumar", "Vihaan Singh", "Arjun Gupta",
+        "Reyansh Mehta", "Ayaan Shah", "Krishna Agarwal", "Ishaan Jain", "Shaurya Verma",
+        "Atharv Reddy", "Rudra Yadav", "Aadhya Sharma", "Ananya Patel", "Aarohi Kumar",
+        "Kavya Singh", "Diya Gupta", "Pihu Mehta", "Saanvi Shah", "Myra Agarwal",
+        "Kiara Jain", "Riya Verma", "Isha Reddy", "Zara Yadav", "Avni Sharma",
+        "Nisha Patel", "Priya Kumar", "Shreya Singh", "Anjali Gupta", "Pooja Mehta",
+        "Raj Shah", "Amit Agarwal", "Rohit Jain", "Vikram Verma", "Suraj Reddy",
+        "Karan Yadav", "Nikhil Sharma", "Rahul Patel", "Aryan Kumar", "Dev Singh",
+        "Harsh Gupta", "Yash Mehta", "Ravi Shah", "Siddharth Agarwal", "Varun Jain",
+        "Akash Verma", "Deepak Reddy", "Manish Yadav", "Gaurav Sharma", "Rishabh Patel"
+      ];
+
+      const occupations = ["Student", "Entrepreneur", "Professional", "Business Owner", "Freelancer"];
+      const motivations = [["Networking", "Learning"], ["Career Growth", "Skill Development"], ["Business Ideas", "Networking"]];
+      const jitoStatuses = ["Member of JITO Bengaluru North", "Member of JITO Bengaluru South", "Not a member"];
+
+      const getRandomElement = (array: any[]) => array[Math.floor(Math.random() * array.length)];
+
+      let created = 0;
+      for (let i = 0; i < 120; i++) {
+        const name = getRandomElement(names);
+        const registration = await storage.createRegistration({
+          fullName: name,
+          age: Math.floor(Math.random() * 19) + 18,
+          gender: Math.random() > 0.5 ? 'Male' : 'Female',
+          whatsapp: `+91${Math.floor(Math.random() * 9000000000) + 1000000000}`,
+          email: `${name.toLowerCase().replace(' ', '.')}${i}@gmail.com`,
+          jitoMemberStatus: getRandomElement(jitoStatuses),
+          occupation: getRandomElement(occupations),
+          motivations: getRandomElement(motivations),
+          accommodation: Math.random() > 0.7,
+          interestedEvents: [4]
+        });
+
+        const statusRand = Math.random();
+        let paymentStatus = statusRand < 0.6 ? "paid" : statusRand < 0.8 ? "payment_confirmation_pending" : "pending";
+        
+        const updateData: any = {
+          paymentStatus,
+          ticketCode: generateTicketCode(),
+          qrToken: generateQrToken()
+        };
+
+        if (paymentStatus === "paid") {
+          updateData.paidAt = new Date();
+          updateData.paymentRef = `pay_${nanoid()}`;
+          updateData.paymentGateway = "razorpay";
+        }
+
+        await storage.updateRegistrationPayment(registration.id, updateData);
+        created++;
+      }
+
+      const stats = await storage.getRegistrationStats();
+      res.json({ 
+        message: `Created ${created} dummy registrations`, 
+        stats 
+      });
+    } catch (error) {
+      console.error("Seed data error:", error);
+      res.status(500).json({ message: "Failed to seed data" });
+    }
+  });
+
   // Test reminder email endpoint
   app.post("/api/test-reminder-email", async (req, res) => {
     try {

@@ -387,7 +387,7 @@ export default function Home() {
       </section>
 
       {/* Venue Section */}
-      <section id="venue" className="pt-4 pb-8 bg-white relative">
+      <section id="venue" className="pt-0 pb-8 bg-white relative">
         <div className="geometric-bg w-80 h-80 top-20 left-20 animate-float" style={{borderRadius: '60% 40% 30% 70%'}}></div>
         
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
