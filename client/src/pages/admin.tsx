@@ -34,7 +34,7 @@ import {
   Calendar
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import type { Registration } from "@shared/schema";
 
 interface DashboardData {
@@ -236,11 +236,41 @@ export default function Admin() {
         return <div className="px-3 py-1 bg-neon-green text-black text-mono text-xs font-bold uppercase" data-testid={`status-paid`}>PAID</div>;
       case 'pending':
         return <div className="px-3 py-1 bg-cyber-yellow text-black text-mono text-xs font-bold uppercase" data-testid={`status-pending`}>PENDING</div>;
+      case 'payment_confirmation_pending':
+        return <div className="px-3 py-1 bg-orange-400 text-black text-mono text-xs font-bold uppercase" data-testid={`status-payment-confirmation-pending`}>PAYMENT CONFIRMATION PENDING</div>;
       case 'failed':
         return <div className="px-3 py-1 bg-hot-pink text-white text-mono text-xs font-bold uppercase" data-testid={`status-failed`}>FAILED</div>;
+      case 'refunded':
+        return <div className="px-3 py-1 bg-purple-500 text-white text-mono text-xs font-bold uppercase" data-testid={`status-refunded`}>REFUNDED</div>;
       default:
         return <div className="px-3 py-1 bg-gray-200 text-black text-mono text-xs font-bold uppercase" data-testid={`status-unknown`}>{status}</div>;
     }
+  };
+
+  // Payment status update mutation
+  const updatePaymentStatusMutation = useMutation({
+    mutationFn: async ({ id, paymentStatus }: { id: string; paymentStatus: string }) => {
+      const response = await apiRequest("PUT", `/api/admin/registrations/${id}/payment-status`, { paymentStatus });
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Payment Status Updated",
+        description: "Payment status has been updated successfully",
+      });
+      queryClient.invalidateQueries({ queryKey: ['admin', 'registrations'] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Update Failed",
+        description: error.message || "Failed to update payment status",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handlePaymentStatusUpdate = (id: string, newStatus: string) => {
+    updatePaymentStatusMutation.mutate({ id, paymentStatus: newStatus });
   };
 
   if (isLoading) {
@@ -569,12 +599,39 @@ export default function Admin() {
                         </div>
                       </TableCell>
                       <TableCell className="py-4">
-                        {getPaymentStatusBadge(registration.paymentStatus)}
-                        {registration.paidAt && (
-                          <div className="text-mono text-xs text-black/60 mt-1" data-testid={`paid-date-${registration.id}`}>
-                            {formatDate(registration.paidAt?.toString() || null)}
-                          </div>
-                        )}
+                        <div className="space-y-2">
+                          <Select 
+                            value={registration.paymentStatus} 
+                            onValueChange={(newStatus) => handlePaymentStatusUpdate(registration.id, newStatus)}
+                            disabled={updatePaymentStatusMutation.isPending}
+                          >
+                            <SelectTrigger className={`w-full h-8 text-xs font-bold ${
+                              registration.paymentStatus === 'paid' 
+                                ? 'bg-neon-green text-black border-neon-green' 
+                                : registration.paymentStatus === 'payment_confirmation_pending'
+                                ? 'bg-orange-400 text-black border-orange-400'
+                                : registration.paymentStatus === 'pending'
+                                ? 'bg-cyber-yellow text-black border-cyber-yellow'
+                                : registration.paymentStatus === 'failed'
+                                ? 'bg-hot-pink text-white border-hot-pink'
+                                : 'bg-gray-200 text-black border-gray-200'
+                            }`} data-testid={`payment-status-select-${registration.id}`}>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="payment_confirmation_pending">PAYMENT CONFIRMATION PENDING</SelectItem>
+                              <SelectItem value="pending">PENDING</SelectItem>
+                              <SelectItem value="paid">PAID</SelectItem>
+                              <SelectItem value="failed">FAILED</SelectItem>
+                              <SelectItem value="refunded">REFUNDED</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          {registration.paymentStatus === 'paid' && registration.paidAt && (
+                            <div className="text-mono text-xs text-black/60" data-testid={`payment-date-${registration.id}`}>
+                              {formatDate(registration.paidAt?.toString() || null)}
+                            </div>
+                          )}
+                        </div>
                       </TableCell>
                       <TableCell className="py-4">
                         {registration.checkedInAt ? (

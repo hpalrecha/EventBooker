@@ -690,7 +690,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Update payment status manually (admin only)
-  app.put("/api/admin/registrations/:id/payment-status", async (req, res) => {
+  app.put("/api/admin/registrations/:id/payment-status", async (req: any, res) => {
     if (!req.session?.adminAuthenticated) {
       return res.status(401).json({ message: "Unauthorized" });
     }
