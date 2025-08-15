@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import Home from "@/pages/home";
 import Success from "@/pages/success";
+import PaymentPending from "@/pages/payment-pending";
 import AdminLogin from "@/pages/admin-login";
 import Admin from "@/pages/admin";
 import AdminPricing from "@/pages/admin-pricing";
@@ -18,6 +19,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Home} />
       <Route path="/success" component={Success} />
+      <Route path="/payment-pending" component={PaymentPending} />
       <Route path="/admin" component={Admin} />
       <Route path="/admin/login" component={AdminLogin} />
       <Route path="/admin/dashboard" component={Admin} />

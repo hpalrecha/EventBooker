@@ -53,49 +53,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Create registration
       const registration = await storage.createRegistration(formattedData);
 
-      if (TEST_MODE) {
-        // In development mode, automatically mark as paid for testing
-        await storage.updateRegistrationPayment(registration.id, {
-          paymentStatus: "paid",
-          paymentRef: `test_payment_${nanoid()}`,
-          paymentGateway: "razorpay",
-          ticketCode: generateTicketCode(),
-          qrToken: generateQrToken(),
-          paidAt: new Date()
-        });
+      // Create registration with payment confirmation pending status
+      await storage.updateRegistrationPayment(registration.id, {
+        paymentStatus: "payment_confirmation_pending",
+        ticketCode: generateTicketCode(),
+        qrToken: generateQrToken(),
+      });
 
-        // Get the updated registration
-        const updatedRegistration = await storage.getRegistration(registration.id);
-        
-        // Send notifications after successful registration
-        try {
-          const { sendRegistrationConfirmation } = await import('./notifications');
-          const notificationResults = await sendRegistrationConfirmation(updatedRegistration!);
-          console.log('Registration notifications sent:', notificationResults);
-        } catch (notificationError) {
-          console.error('Notification sending failed:', notificationError);
-          // Don't fail the registration if notifications fail
-        }
-        
-        res.json({
-          registrationId: registration.id,
-          success: true,
-          message: "Registration completed (test mode)",
-          testMode: true,
-          registration: updatedRegistration
-        });
-      } else {
-        // Production mode - create Razorpay order
-        const orderId = `order_${nanoid()}`;
-        
-        res.json({
-          registrationId: registration.id,
-          orderId,
-          amount: PRICE_INR * 100, // Razorpay expects amount in paise
-          currency: "INR",
-          razorpayKeyId: RAZORPAY_KEY_ID,
-        });
-      }
+      // Get the updated registration
+      const updatedRegistration = await storage.getRegistration(registration.id);
+
+      res.json({
+        registrationId: registration.id,
+        success: true,
+        message: "Registration saved! Please complete payment to confirm your registration.",
+        ticketCode: updatedRegistration!.ticketCode,
+        paymentStatus: "payment_confirmation_pending",
+        redirectToPayment: true
+      });
     } catch (error) {
       if (error instanceof ZodError) {
         return res.status(400).json({
@@ -723,6 +698,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Test email error:", error);
       res.status(500).json({ message: "Test email failed: " + (error as Error).message });
+    }
+  });
+
+  // Update payment status manually (admin only)
+  app.put("/api/admin/registrations/:id/payment-status", async (req, res) => {
+    if (!req.session?.adminAuthenticated) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    try {
+      const { id } = req.params;
+      const { paymentStatus } = req.body;
+
+      if (!["payment_confirmation_pending", "pending", "paid", "failed", "refunded"].includes(paymentStatus)) {
+        return res.status(400).json({ message: "Invalid payment status" });
+      }
+
+      const updateData: any = { paymentStatus };
+      
+      if (paymentStatus === "paid") {
+        updateData.paidAt = new Date();
+        if (!req.body.paymentRef) {
+          updateData.paymentRef = `manual_${nanoid()}`;
+        }
+      }
+
+      await storage.updateRegistrationPayment(id, updateData);
+      
+      // If payment is confirmed as paid, send notifications
+      if (paymentStatus === "paid") {
+        const registration = await storage.getRegistration(id);
+        if (registration) {
+          try {
+            const { sendRegistrationConfirmation } = await import('./notifications');
+            await sendRegistrationConfirmation(registration);
+            console.log(`Notifications sent for registration ${id} after payment confirmation`);
+          } catch (error) {
+            console.error('Failed to send confirmation notifications:', error);
+          }
+        }
+      }
+
+      res.json({ message: "Payment status updated successfully" });
+    } catch (error) {
+      console.error("Payment status update error:", error);
+      res.status(500).json({ message: "Internal server error" });
     }
   });
 

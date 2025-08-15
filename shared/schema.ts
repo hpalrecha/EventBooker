@@ -20,7 +20,7 @@ export const registrations = pgTable("registrations", {
   accommodationAllocated: boolean("accommodation_allocated").default(false),
   accommodationDetails: text("accommodation_details"), // Hotel name, room number, etc.
   accommodationAllocationDate: timestamp("accommodation_allocation_date"),
-  paymentStatus: text("payment_status").notNull().default("pending"), // "pending" | "paid" | "failed" | "refunded"
+  paymentStatus: text("payment_status").notNull().default("payment_confirmation_pending"), // "payment_confirmation_pending" | "pending" | "paid" | "failed" | "refunded"
   paymentGateway: text("payment_gateway"), // "razorpay" | "stripe"
   paymentRef: text("payment_ref"), // order/charge id
   ticketCode: text("ticket_code").unique(), // short human code e.g., IGN25-7DF4

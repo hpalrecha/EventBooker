@@ -116,36 +116,32 @@ export default function RegistrationForm({ onSuccess }: RegistrationFormProps) {
       return response.json();
     },
     onSuccess: async (data) => {
-      if (data.testMode) {
-        // Test mode - registration automatically marked as paid
+      if (data.redirectToPayment) {
+        // Registration saved, redirect to external payment link
         toast({
-          title: "Registration Successful",
-          description: "Test mode: Registration completed without payment",
+          title: "Registration Saved",
+          description: `Registration ID: ${data.ticketCode}. Redirecting to payment...`,
+        });
+        
+        // TODO: Replace with actual payment gateway URL provided by user
+        const paymentUrl = "https://your-payment-gateway.com/pay"; // PLACEHOLDER
+        
+        // Show success message and redirect
+        onSuccess?.();
+        setLocation(`/payment-pending?reg=${data.registrationId}&ticket=${data.ticketCode}`);
+        
+        // Redirect to external payment after a short delay
+        setTimeout(() => {
+          window.open(paymentUrl, '_blank');
+        }, 2000);
+      } else {
+        // Fallback for any other response
+        toast({
+          title: "Registration Completed",
+          description: data.message,
         });
         onSuccess?.();
         setLocation(`/success?reg=${data.registrationId}`);
-      } else {
-        // Production mode - redirect to Razorpay
-        toast({
-          title: "Registration Created",
-          description: "Redirecting to payment...",
-        });
-
-        try {
-          const mockPaymentResponse = await apiRequest("POST", `/api/mock-payment-success/${data.registrationId}`, {});
-          const paymentData = await mockPaymentResponse.json();
-          
-          if (paymentData.success) {
-            onSuccess?.();
-            setLocation(`/success?reg=${data.registrationId}`);
-          }
-        } catch (error) {
-          toast({
-            title: "Payment Processing Error",
-            description: "Please try again or contact support",
-            variant: "destructive",
-          });
-        }
       }
     },
     onError: (error: any) => {
