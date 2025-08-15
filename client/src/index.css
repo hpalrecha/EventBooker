@@ -122,6 +122,29 @@
     letter-spacing: 0.05em;
     box-shadow: 4px 4px 0 var(--black);
     transition: all 0.15s ease;
+    font-size: 0.75rem;
+    padding: 0.5rem 1rem;
+  }
+  
+  @media (min-width: 640px) {
+    .brutal-button {
+      font-size: 1rem;
+      padding: 0.75rem 1.5rem;
+    }
+  }
+  
+  @media (min-width: 768px) {
+    .brutal-button {
+      font-size: 1.125rem;
+      padding: 1rem 2rem;
+    }
+  }
+  
+  @media (min-width: 1024px) {
+    .brutal-button {
+      font-size: 1.25rem;
+      padding: 1.25rem 2.5rem;
+    }
   }
   
   .brutal-button:hover {
