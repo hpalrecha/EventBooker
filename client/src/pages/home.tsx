@@ -358,7 +358,7 @@ export default function Home() {
       </section>
 
       {/* Venue Section */}
-      <section id="venue" className="py-20 bg-white relative">
+      <section id="venue" className="py-16 bg-white relative">
         <div className="geometric-bg w-80 h-80 top-20 left-20 animate-float" style={{borderRadius: '60% 40% 30% 70%'}}></div>
         
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -479,15 +479,31 @@ export default function Home() {
       <section className="py-20 bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-4xl md:text-5xl font-black text-gray-800 mb-12" data-testid="heading-organized-by">Organized By</h2>
-          <div className="flex flex-col items-center space-y-8">
-            <Card className="bg-white border border-bright-blue/20 rounded-3xl max-w-2xl shadow-pop">
-              <CardContent className="p-12">
-                <div className="w-32 h-32 bg-bright-blue rounded-full mx-auto mb-6 flex items-center justify-center">
-                  <span className="text-white font-black text-3xl" data-testid="jito-logo">JITO</span>
-                </div>
-                <h3 className="text-3xl font-bold text-gray-800 mb-4" data-testid="jito-chapter">JITO Bengaluru North</h3>
-              </CardContent>
-            </Card>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-center justify-center max-w-4xl mx-auto">
+            <div className="flex justify-center">
+              <img 
+                src="@assets/JITO Youth_1755247556128.jpg" 
+                alt="JITO Youth" 
+                className="h-20 object-contain"
+                data-testid="logo-jito-youth"
+              />
+            </div>
+            <div className="flex justify-center">
+              <img 
+                src="@assets/JITO Bengaluru North_1755247556127.jpg" 
+                alt="JITO Bengaluru North" 
+                className="h-20 object-contain"
+                data-testid="logo-jito-bengaluru-north"
+              />
+            </div>
+            <div className="flex justify-center">
+              <img 
+                src="@assets/JITO KKG_1755247556128.jpg" 
+                alt="JITO KKG Zone" 
+                className="h-20 object-contain"
+                data-testid="logo-jito-kkg"
+              />
+            </div>
           </div>
         </div>
       </section>
