@@ -156,11 +156,11 @@ export default function Home() {
         <div className="relative z-10 text-center max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 slide-up">
           {/* Main Title */}
           <div className="mb-12">
-            <div className="flex justify-center mb-8">
+            <div className="flex justify-center mb-6">
               <img 
                 src={igniteLogo} 
                 alt="Ignite Youth Conclave 2025" 
-                className="max-w-2xl w-full h-auto object-contain"
+                className="max-w-3xl w-full h-auto object-contain scale-40"
                 data-testid="hero-logo"
               />
             </div>
