@@ -315,9 +315,10 @@ export default function Home() {
                   data-testid="speaker-1-image"
                 />
               </div>
-              <h3 className="text-2xl text-bold text-black text-display mb-4" data-testid="speaker-1-name">SHRENIK GHODAWAT</h3>
+              <h3 className="text-2xl text-bold text-black text-display mb-2" data-testid="speaker-1-name">SHRENIK GHODAWAT</h3>
+              <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide" data-testid="speaker-1-role">Managing Director of Ghodawat Consumer Limited</div>
               <p className="text-black/80 text-mono text-sm leading-relaxed" data-testid="speaker-1-description">
-                Managing Director of Ghodawat Consumer Limited, Shrenik Ghodawat is reshaping India's FMCG and retail landscape. Named among India's "40 Under 40," he drives growth across consumer goods, rural retail, renewable energy, and aviation.
+                Shrenik Ghodawat is reshaping India's FMCG and retail landscape. Named among India's "40 Under 40," he drives growth across consumer goods, rural retail, renewable energy, and aviation.
               </p>
             </div>
             
@@ -330,9 +331,10 @@ export default function Home() {
                   data-testid="speaker-2-image"
                 />
               </div>
-              <h3 className="text-2xl text-bold text-black text-display mb-4" data-testid="speaker-2-name">DIVYA RAGHAVENDRA RAO</h3>
+              <h3 className="text-2xl text-bold text-black text-display mb-2" data-testid="speaker-2-name">DIVYA RAGHAVENDRA RAO</h3>
+              <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide" data-testid="speaker-2-role">Co-Founder & MD of The Rameshwaram Café</div>
               <p className="text-black/80 text-mono text-sm leading-relaxed" data-testid="speaker-2-description">
-                Co-Founder & MD of The Rameshwaram Café, Divya Raghavendra Rao has turned a passion for authentic South Indian cuisine into one of India's fastest-growing QSR brands. A Chartered Accountant and IIM Ahmedabad alumna, she leads the brand's operations, expansion, and strategic growth.
+                Divya Raghavendra Rao has turned a passion for authentic South Indian cuisine into one of India's fastest-growing QSR brands. A Chartered Accountant and IIM Ahmedabad alumna, she leads the brand's operations, expansion, and strategic growth.
               </p>
             </div>
             
@@ -345,9 +347,10 @@ export default function Home() {
                   data-testid="speaker-3-image"
                 />
               </div>
-              <h3 className="text-2xl text-bold text-black text-display mb-4" data-testid="speaker-3-name">PRIYANK KHARGE</h3>
+              <h3 className="text-2xl text-bold text-black text-display mb-2" data-testid="speaker-3-name">PRIYANK KHARGE</h3>
+              <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide" data-testid="speaker-3-role">Cabinet Minister in Karnataka and three-term MLA from Chittapur</div>
               <p className="text-black/80 text-mono text-sm leading-relaxed" data-testid="speaker-3-description">
-                Cabinet Minister in Karnataka and three-term MLA from Chittapur, Priyank Kharge blends grassroots insight with a progressive vision. One of the state's youngest ministers, he has driven technology-led governance, rural development, and startup growth through initiatives like ELEVATE 100.
+                Priyank Kharge blends grassroots insight with a progressive vision. One of the state's youngest ministers, he has driven technology-led governance, rural development, and startup growth through initiatives like ELEVATE 100.
               </p>
             </div>
           </div>
