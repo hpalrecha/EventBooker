@@ -307,31 +307,37 @@ export default function Home() {
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="brutal-card p-6 text-center fade-in-up stagger-animation">
-              <div className="w-32 h-32 mx-auto mb-4 overflow-hidden rounded-full border-4 border-electric-blue">
+              <div className="w-32 h-32 mx-auto mb-6 overflow-hidden rounded-full border-4 border-electric-blue">
                 <img 
                   src={shrenikImage} 
-                  alt="Shrenik Godawat" 
+                  alt="Shrenik Ghodawat" 
                   className="w-full h-full object-cover"
                   data-testid="speaker-1-image"
                 />
               </div>
-              <h3 className="text-2xl text-bold text-black text-display" data-testid="speaker-1-name">SHRENIK GODAWAT</h3>
+              <h3 className="text-2xl text-bold text-black text-display mb-4" data-testid="speaker-1-name">SHRENIK GHODAWAT</h3>
+              <p className="text-black/80 text-mono text-sm leading-relaxed" data-testid="speaker-1-description">
+                Managing Director of Ghodawat Consumer Limited, Shrenik Ghodawat is reshaping India's FMCG and retail landscape. Named among India's "40 Under 40," he drives growth across consumer goods, rural retail, renewable energy, and aviation.
+              </p>
             </div>
             
             <div className="brutal-card p-6 text-center fade-in-up stagger-animation">
-              <div className="w-32 h-32 mx-auto mb-4 overflow-hidden rounded-full border-4 border-hot-pink">
+              <div className="w-32 h-32 mx-auto mb-6 overflow-hidden rounded-full border-4 border-hot-pink">
                 <img 
                   src={divyaImage} 
-                  alt="Divya Rao" 
+                  alt="Divya Raghavendra Rao" 
                   className="w-full h-full object-cover"
                   data-testid="speaker-2-image"
                 />
               </div>
-              <h3 className="text-2xl text-bold text-black text-display" data-testid="speaker-2-name">DIVYA RAO</h3>
+              <h3 className="text-2xl text-bold text-black text-display mb-4" data-testid="speaker-2-name">DIVYA RAGHAVENDRA RAO</h3>
+              <p className="text-black/80 text-mono text-sm leading-relaxed" data-testid="speaker-2-description">
+                Co-Founder & MD of The Rameshwaram Café, Divya Raghavendra Rao has turned a passion for authentic South Indian cuisine into one of India's fastest-growing QSR brands. A Chartered Accountant and IIM Ahmedabad alumna, she leads the brand's operations, expansion, and strategic growth.
+              </p>
             </div>
             
             <div className="brutal-card p-6 text-center fade-in-up stagger-animation">
-              <div className="w-32 h-32 mx-auto mb-4 overflow-hidden rounded-full border-4 border-neon-green">
+              <div className="w-32 h-32 mx-auto mb-6 overflow-hidden rounded-full border-4 border-neon-green">
                 <img 
                   src={priyankImage} 
                   alt="Priyank Kharge" 
@@ -339,7 +345,10 @@ export default function Home() {
                   data-testid="speaker-3-image"
                 />
               </div>
-              <h3 className="text-2xl text-bold text-black text-display" data-testid="speaker-3-name">PRIYANK KHARGE</h3>
+              <h3 className="text-2xl text-bold text-black text-display mb-4" data-testid="speaker-3-name">PRIYANK KHARGE</h3>
+              <p className="text-black/80 text-mono text-sm leading-relaxed" data-testid="speaker-3-description">
+                Cabinet Minister in Karnataka and three-term MLA from Chittapur, Priyank Kharge blends grassroots insight with a progressive vision. One of the state's youngest ministers, he has driven technology-led governance, rural development, and startup growth through initiatives like ELEVATE 100.
+              </p>
             </div>
           </div>
           
