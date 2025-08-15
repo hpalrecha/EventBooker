@@ -30,6 +30,8 @@ import { apiRequest } from "@/lib/queryClient";
 import jitoYouthLogo from "@assets/JITO Youth_1755247556128.jpg";
 import jitoBengaluruNorthLogo from "@assets/JITO Bengaluru North_1755247556127.jpg";
 import jitoKkgLogo from "@assets/JITO KKG_1755247556128.jpg";
+import igniteLogo from "@assets/Ignite revised_ PNG_1755248292275.png";
+import jitoFavicon from "@assets/images (3)_1755248364450.png";
 
 interface PricingSettings {
   earlyBirdEnabled: boolean;
@@ -154,13 +156,13 @@ export default function Home() {
         <div className="relative z-10 text-center max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 slide-up">
           {/* Main Title */}
           <div className="mb-12">
-            <h1 className="text-7xl sm:text-8xl md:text-9xl lg:text-[12rem] text-display mb-4 leading-none" data-testid="hero-title">
-              <span className="block text-black">IGNITE</span>
-            </h1>
-            <div className="flex items-center justify-center gap-4 mb-6">
-              <div className="w-16 h-1 bg-electric-blue"></div>
-              <span className="text-2xl md:text-3xl lg:text-4xl text-bold text-black">YOUTH CONCLAVE</span>
-              <div className="w-16 h-1 bg-hot-pink"></div>
+            <div className="flex justify-center mb-8">
+              <img 
+                src={igniteLogo} 
+                alt="Ignite Youth Conclave 2025" 
+                className="max-w-2xl w-full h-auto object-contain"
+                data-testid="hero-logo"
+              />
             </div>
             <div className="text-lg md:text-xl text-mono text-black/70 uppercase tracking-wider">
               JITO BENGALURU NORTH • 2025
@@ -302,28 +304,28 @@ export default function Home() {
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="brutal-card p-8 text-center fade-in-up stagger-animation">
-              <div className="w-24 h-24 bg-electric-blue flex items-center justify-center mb-6 mx-auto">
-                <Users className="text-white text-3xl" />
+              <div className="w-32 h-32 mx-auto mb-6 overflow-hidden rounded-full border-4 border-electric-blue bg-electric-blue flex items-center justify-center">
+                <span className="text-white text-4xl font-bold">SG</span>
               </div>
-              <h3 className="text-2xl text-bold text-black mb-4 text-display" data-testid="speaker-1-name">SPEAKER TBD</h3>
+              <h3 className="text-2xl text-bold text-black mb-4 text-display" data-testid="speaker-1-name">SHRENIK GODAWAT</h3>
               <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide" data-testid="speaker-1-role">ENTREPRENEUR & INVESTOR</div>
               <p className="text-black/80 text-mono" data-testid="speaker-1-description">Industry expert with 15+ years of experience building successful startups.</p>
             </div>
             
             <div className="brutal-card p-8 text-center fade-in-up stagger-animation">
-              <div className="w-24 h-24 bg-hot-pink flex items-center justify-center mb-6 mx-auto">
-                <Users className="text-white text-3xl" />
+              <div className="w-32 h-32 mx-auto mb-6 overflow-hidden rounded-full border-4 border-hot-pink bg-hot-pink flex items-center justify-center">
+                <span className="text-white text-4xl font-bold">DR</span>
               </div>
-              <h3 className="text-2xl text-bold text-black mb-4 text-display" data-testid="speaker-2-name">SPEAKER TBD</h3>
+              <h3 className="text-2xl text-bold text-black mb-4 text-display" data-testid="speaker-2-name">DIVYA RAO</h3>
               <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide" data-testid="speaker-2-role">TECH INNOVATOR</div>
               <p className="text-black/80 text-mono" data-testid="speaker-2-description">Leading technology transformation across multiple industries and sectors.</p>
             </div>
             
             <div className="brutal-card p-8 text-center fade-in-up stagger-animation">
-              <div className="w-24 h-24 bg-neon-green flex items-center justify-center mb-6 mx-auto">
-                <Users className="text-black text-3xl" />
+              <div className="w-32 h-32 mx-auto mb-6 overflow-hidden rounded-full border-4 border-neon-green bg-neon-green flex items-center justify-center">
+                <span className="text-black text-4xl font-bold">PK</span>
               </div>
-              <h3 className="text-2xl text-bold text-black mb-4 text-display" data-testid="speaker-3-name">SPEAKER TBD</h3>
+              <h3 className="text-2xl text-bold text-black mb-4 text-display" data-testid="speaker-3-name">PRIYANK KHARGE</h3>
               <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide" data-testid="speaker-3-role">SOCIAL IMPACT LEADER</div>
               <p className="text-black/80 text-mono" data-testid="speaker-3-description">Driving positive change through innovative social entrepreneurship initiatives.</p>
             </div>
