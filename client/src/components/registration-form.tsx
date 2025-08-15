@@ -581,13 +581,11 @@ export default function RegistrationForm({ onSuccess }: RegistrationFormProps) {
                 ) : (
                   <>
                     <CreditCard className="mr-2 h-5 w-5" />
-                    Register Now (Test Mode)
+                    REGISTER NOW
                   </>
                 )}
               </Button>
-              <p className="text-sm text-gray-500 mt-3" data-testid="text-payment-info">
-                Test mode - No payment required • Get instant ticket
-              </p>
+
             </div>
           </form>
         </Form>
