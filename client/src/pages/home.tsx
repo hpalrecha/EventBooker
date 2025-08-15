@@ -27,6 +27,9 @@ import RegistrationForm from "@/components/registration-form";
 import { Confetti } from "@/components/confetti";
 import { PosterWall } from "@/components/PosterWall";
 import { apiRequest } from "@/lib/queryClient";
+import jitoYouthLogo from "@assets/JITO Youth_1755247556128.jpg";
+import jitoBengaluruNorthLogo from "@assets/JITO Bengaluru North_1755247556127.jpg";
+import jitoKkgLogo from "@assets/JITO KKG_1755247556128.jpg";
 
 interface PricingSettings {
   earlyBirdEnabled: boolean;
@@ -482,7 +485,7 @@ export default function Home() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-center justify-center max-w-4xl mx-auto">
             <div className="flex justify-center">
               <img 
-                src="@assets/JITO Youth_1755247556128.jpg" 
+                src={jitoYouthLogo} 
                 alt="JITO Youth" 
                 className="h-20 object-contain"
                 data-testid="logo-jito-youth"
@@ -490,7 +493,7 @@ export default function Home() {
             </div>
             <div className="flex justify-center">
               <img 
-                src="@assets/JITO Bengaluru North_1755247556127.jpg" 
+                src={jitoBengaluruNorthLogo} 
                 alt="JITO Bengaluru North" 
                 className="h-20 object-contain"
                 data-testid="logo-jito-bengaluru-north"
@@ -498,7 +501,7 @@ export default function Home() {
             </div>
             <div className="flex justify-center">
               <img 
-                src="@assets/JITO KKG_1755247556128.jpg" 
+                src={jitoKkgLogo} 
                 alt="JITO KKG Zone" 
                 className="h-20 object-contain"
                 data-testid="logo-jito-kkg"

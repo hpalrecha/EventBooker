@@ -4,7 +4,7 @@ This is a production-ready full-stack event landing and booking application for 
 
 The application features a vibrant, poster-style design with neon gradients and geometric elements targeting a youthful demographic. It includes comprehensive registration management, payment processing, PDF badge generation, QR code-based check-in functionality, dynamic event management, and personalized notifications.
 
-**Latest Updates (August 13, 2025):**
+**Latest Updates (August 15, 2025):**
 - Complete event management system with admin interface
 - User event selection during registration with personalized notifications
 - Fixed modal positioning and authentication issues
@@ -12,6 +12,11 @@ The application features a vibrant, poster-style design with neon gradients and 
 - Added accommodation allocation notifications (email + WhatsApp)
 - Fixed registration form TypeScript errors - button now working
 - Reduced spacing between venue and registration sections
+- Updated age validation from 18-38 to 18-36 years
+- Added JITO organization logos (Youth, Bengaluru North, KKG Zone) in organized by section
+- Updated FAQ section with 8 comprehensive questions covering all attendee concerns
+- Fixed Google Maps hyperlink with proper URL structure
+- Removed JITO organization description, simplified organized by section
 - Production-ready deployment with all core features operational
 
 # User Preferences
