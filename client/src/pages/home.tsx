@@ -32,6 +32,9 @@ import jitoBengaluruNorthLogo from "@assets/JITO Bengaluru North_1755247556127.j
 import jitoKkgLogo from "@assets/JITO KKG_1755247556128.jpg";
 import igniteLogo from "@assets/Ignite revised_ PNG_1755248292275.png";
 import jitoFavicon from "@assets/images (3)_1755248364450.png";
+import shrenikImage from "@assets/shrenik_godawat.jpg";
+import divyaImage from "@assets/divya_rao.jpg";
+import priyankImage from "@assets/priyank_kharge.jpg";
 
 interface PricingSettings {
   earlyBirdEnabled: boolean;
@@ -304,15 +307,39 @@ export default function Home() {
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="brutal-card p-6 text-center fade-in-up stagger-animation">
-              <h3 className="text-3xl text-bold text-black text-display" data-testid="speaker-1-name">SHRENIK GODAWAT</h3>
+              <div className="w-32 h-32 mx-auto mb-4 overflow-hidden rounded-full border-4 border-electric-blue">
+                <img 
+                  src={shrenikImage} 
+                  alt="Shrenik Godawat" 
+                  className="w-full h-full object-cover"
+                  data-testid="speaker-1-image"
+                />
+              </div>
+              <h3 className="text-2xl text-bold text-black text-display" data-testid="speaker-1-name">SHRENIK GODAWAT</h3>
             </div>
             
             <div className="brutal-card p-6 text-center fade-in-up stagger-animation">
-              <h3 className="text-3xl text-bold text-black text-display" data-testid="speaker-2-name">DIVYA RAO</h3>
+              <div className="w-32 h-32 mx-auto mb-4 overflow-hidden rounded-full border-4 border-hot-pink">
+                <img 
+                  src={divyaImage} 
+                  alt="Divya Rao" 
+                  className="w-full h-full object-cover"
+                  data-testid="speaker-2-image"
+                />
+              </div>
+              <h3 className="text-2xl text-bold text-black text-display" data-testid="speaker-2-name">DIVYA RAO</h3>
             </div>
             
             <div className="brutal-card p-6 text-center fade-in-up stagger-animation">
-              <h3 className="text-3xl text-bold text-black text-display" data-testid="speaker-3-name">PRIYANK KHARGE</h3>
+              <div className="w-32 h-32 mx-auto mb-4 overflow-hidden rounded-full border-4 border-neon-green">
+                <img 
+                  src={priyankImage} 
+                  alt="Priyank Kharge" 
+                  className="w-full h-full object-cover"
+                  data-testid="speaker-3-image"
+                />
+              </div>
+              <h3 className="text-2xl text-bold text-black text-display" data-testid="speaker-3-name">PRIYANK KHARGE</h3>
             </div>
           </div>
           
