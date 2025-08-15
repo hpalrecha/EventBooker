@@ -87,12 +87,28 @@ export default function Home() {
       answer: "Yes, this youth conclave is designed for participants aged 18-36 years. This ensures relevant content and networking opportunities for young entrepreneurs and professionals."
     },
     {
-      question: "Will there be networking opportunities?",
-      answer: "Absolutely! We have dedicated networking breaks, interactive sessions, and a gala evening designed specifically for participants to connect and build meaningful relationships."
+      question: "Do I need to be a JITO member to attend?",
+      answer: "Not at all! JITO Ignite is open to members and non-members alike."
     },
     {
-      question: "Do I need to be a JITO member to attend?",
-      answer: "No, the event is open to all young individuals aged 18-36. However, JITO members may receive special networking opportunities and information about joining the community."
+      question: "Can I register on the day of the event?",
+      answer: "Yes, we have limited on-the-spot registrations, but we recommend registering in advance to secure your spot."
+    },
+    {
+      question: "Can I re-enter the event after stepping out?",
+      answer: "Yes, re-entry is allowed. Just make sure to keep your event badge with you at all times."
+    },
+    {
+      question: "Will there be parking available at the venue?",
+      answer: "Yes, there is designated parking at Palace Grounds — first-come, first-served basis."
+    },
+    {
+      question: "Will there be opportunities to network with other attendees?",
+      answer: "Absolutely. Networking is at the heart of JITO Ignite, and you'll have dedicated networking breaks plus our Gala Evening."
+    },
+    {
+      question: "What's the dress code for the event?",
+      answer: "Business or smart casuals — we encourage a professional yet comfortable look."
     }
   ];
 
@@ -321,7 +337,7 @@ export default function Home() {
       </section>
 
       {/* Registration Section */}
-      <section id="register" className="py-8 bg-gray-100 relative">
+<section id="register" className="py-4 bg-gray-100 relative">
         <PosterWall variant="section" />
         
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -385,10 +401,16 @@ export default function Home() {
                 <CardContent className="p-6">
                   <h4 className="font-bold text-gray-800 mb-3" data-testid="venue-directions-title">Getting There</h4>
                   <p className="text-gray-600 mb-4" data-testid="venue-directions-description">Palace Grounds is easily accessible by metro, bus, and private transport. Detailed directions will be shared with registered participants.</p>
-                  <Button variant="link" className="text-bright-blue font-semibold hover:text-bright-pink transition-colors p-0" data-testid="button-google-maps">
+                  <a 
+                    href="https://maps.app.goo.gl/4XmBdELUdVijmdRv7" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="text-bright-blue font-semibold hover:text-bright-pink transition-colors inline-flex items-center"
+                    data-testid="button-google-maps"
+                  >
                     <ExternalLink className="mr-2 h-4 w-4" />
                     View on Google Maps
-                  </Button>
+                  </a>
                 </CardContent>
               </Card>
             </div>
@@ -463,10 +485,7 @@ export default function Home() {
                 <div className="w-32 h-32 bg-bright-blue rounded-full mx-auto mb-6 flex items-center justify-center">
                   <span className="text-white font-black text-3xl" data-testid="jito-logo">JITO</span>
                 </div>
-                <h3 className="text-3xl font-bold text-gray-800 mb-4" data-testid="jito-chapter">JITO Bangalore North</h3>
-                <p className="text-lg text-gray-600 leading-relaxed" data-testid="jito-description">
-                  Jain International Trade Organisation (JITO) is a global network of successful Jain entrepreneurs and professionals committed to business excellence and community development. JITO Bangalore North chapter actively promotes entrepreneurship and provides mentorship to young business leaders.
-                </p>
+                <h3 className="text-3xl font-bold text-gray-800 mb-4" data-testid="jito-chapter">JITO Bengaluru North</h3>
               </CardContent>
             </Card>
           </div>
