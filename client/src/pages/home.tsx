@@ -31,7 +31,7 @@ import jitoYouthLogo from "@assets/JITO Youth_1755247556128.jpg";
 import jitoBengaluruNorthLogo from "@assets/JITO Bengaluru North_1755247556127.jpg";
 import jitoKkgLogo from "@assets/JITO KKG_1755247556128.jpg";
 import igniteLogo from "@assets/Ignite revised_ PNG_1755248292275.png";
-import jitoFavicon from "@assets/images (3)_1755248364450.png";
+import jitoFavicon from "@assets/jito_favicon.png";
 import shrenikImage from "@assets/shrenik_godawat.jpg";
 import divyaImage from "@assets/divya_rao.jpg";
 import priyankImage from "@assets/priyank_kharge.jpg";
@@ -375,11 +375,11 @@ export default function Home() {
       </section>
 
       {/* Venue Section */}
-      <section id="venue" className="py-16 bg-white relative">
+      <section id="venue" className="py-8 bg-white relative">
         <div className="geometric-bg w-80 h-80 top-20 left-20 animate-float" style={{borderRadius: '60% 40% 30% 70%'}}></div>
         
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="text-center mb-16">
+          <div className="text-center mb-8">
             <h2 className="text-5xl md:text-6xl text-display text-bright-purple mb-6 relative" data-testid="heading-venue">
               Venue
               <div className="color-strip absolute -bottom-1 left-0 right-0 rounded-full"></div>
