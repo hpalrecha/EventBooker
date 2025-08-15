@@ -15,8 +15,13 @@ const RAZORPAY_KEY_SECRET = process.env.RAZORPAY_KEY_SECRET || "xxx";
 const APP_URL = process.env.APP_URL || "http://localhost:5000";
 const TEST_MODE = process.env.NODE_ENV === "development"; // Skip payment in development
 
-// Simple session store for admin authentication
-const adminSessions = new Set<string>();
+// Session type declaration for TypeScript
+declare module 'express-session' {
+  interface SessionData {
+    adminAuthenticated?: boolean;
+    loginTime?: Date;
+  }
+}
 
 function generateTicketCode(): string {
   return `IGN25-${nanoid(4).toUpperCase()}`;
@@ -180,23 +185,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin login
-  app.post("/api/admin/login", async (req, res) => {
+  app.post("/api/admin/login", async (req: any, res) => {
     try {
       const { password } = req.body;
       if (password !== ADMIN_PASSWORD) {
         return res.status(401).json({ message: "Invalid password" });
       }
       
-      const sessionId = crypto.randomUUID();
-      adminSessions.add(sessionId);
-      
-      res.cookie("adminSession", sessionId, {
-        httpOnly: true,
-        secure: false, // Always false for development
-        maxAge: 24 * 60 * 60 * 1000, // 24 hours
-        sameSite: 'lax',
-        path: '/'
-      });
+      // Set session flag
+      req.session.adminAuthenticated = true;
+      req.session.loginTime = new Date();
       
       res.json({ success: true });
     } catch (error) {
@@ -206,21 +204,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Admin logout
-  app.post("/api/admin/logout", (req, res) => {
+  app.post("/api/admin/logout", (req: any, res) => {
     try {
-      const sessionId = req.cookies?.adminSession;
-      if (sessionId) {
-        adminSessions.delete(sessionId);
-      }
-      
-      res.clearCookie("adminSession", {
-        httpOnly: true,
-        secure: false,
-        sameSite: 'lax',
-        path: '/'
+      req.session.destroy((err: any) => {
+        if (err) {
+          console.error("Session destruction error:", err);
+          return res.status(500).json({ message: "Logout failed" });
+        }
+        res.clearCookie('connect.sid'); // Default session cookie name
+        res.json({ success: true });
       });
-      
-      res.json({ success: true });
     } catch (error) {
       console.error("Admin logout error:", error);
       res.status(500).json({ message: "Logout failed" });
@@ -229,9 +222,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Admin middleware
   const requireAdmin = (req: any, res: any, next: any) => {
-    const sessionId = req.cookies?.adminSession;
-    console.log("Admin auth check:", { sessionId, hasSession: sessionId ? adminSessions.has(sessionId) : false, totalSessions: adminSessions.size });
-    if (!sessionId || !adminSessions.has(sessionId)) {
+    console.log("Admin auth check:", { 
+      sessionId: req.sessionID, 
+      hasSession: !!req.session?.adminAuthenticated,
+      sessionData: req.session
+    });
+    if (!req.session?.adminAuthenticated) {
       return res.status(401).json({ message: "Unauthorized" });
     }
     next();
@@ -690,10 +686,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Update payment status manually (admin only)
-  app.put("/api/admin/registrations/:id/payment-status", async (req: any, res) => {
-    if (!req.session?.adminAuthenticated) {
-      return res.status(401).json({ message: "Unauthorized" });
-    }
+  app.put("/api/admin/registrations/:id/payment-status", requireAdmin, async (req: any, res) => {
 
     try {
       const { id } = req.params;
