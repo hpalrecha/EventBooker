@@ -31,7 +31,7 @@ import jitoYouthLogo from "@assets/JITO Youth_1755247556128.jpg";
 import jitoBengaluruNorthLogo from "@assets/JITO Bengaluru North_1755247556127.jpg";
 import jitoKkgLogo from "@assets/JITO KKG_1755247556128.jpg";
 import igniteLogo from "@assets/Ignite revised_ PNG_1755248292275.png";
-import jitoFavicon from "@assets/jito_favicon.png";
+import jitoFavicon from "@assets/jito_favicon_new.png";
 import shrenikImage from "@assets/shrenik_godawat.jpg";
 import divyaImage from "@assets/divya_rao.jpg";
 import priyankImage from "@assets/priyank_kharge.jpg";
