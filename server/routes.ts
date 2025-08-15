@@ -38,18 +38,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         whatsapp: `+91${validatedData.whatsapp}`
       };
 
-      // Check for duplicate registration
-      const existing = await storage.getRegistrationByEmailAndPhone(
-        formattedData.email,
-        formattedData.whatsapp
-      );
-      
-      if (existing && existing.paymentStatus === "paid") {
-        return res.status(400).json({
-          message: "Registration already exists with this email or phone number"
-        });
-      }
-
       // Create registration
       const registration = await storage.createRegistration(formattedData);
 
