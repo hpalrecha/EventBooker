@@ -17,6 +17,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { insertRegistrationSchema, type InsertRegistration, type Event } from "@shared/schema";
 import { z } from "zod";
+import PaymentSuccessModal from "./payment-success-modal";
 
 // Extend the schema for form-specific validation
 const formSchema = insertRegistrationSchema.extend({
@@ -56,6 +57,12 @@ export default function RegistrationForm({ onSuccess }: RegistrationFormProps) {
   const [, setLocation] = useLocation();
   const [showChapterInput, setShowChapterInput] = useState(false);
   const [showOccupationOther, setShowOccupationOther] = useState(false);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [successData, setSuccessData] = useState<{
+    ticketCode?: string;
+    customerName?: string;
+    customerEmail?: string;
+  }>({});
   const { toast } = useToast();
   
   // Get current pricing
@@ -139,12 +146,14 @@ export default function RegistrationForm({ onSuccess }: RegistrationFormProps) {
             customerEmail: form.getValues('email'),
             customerPhone: form.getValues('whatsapp'),
             onSuccess: () => {
-              toast({
-                title: "Payment Successful!",
-                description: "Your registration is confirmed. Check your email for the ticket.",
+              // Show big success modal instead of small toast
+              setSuccessData({
+                ticketCode: data.ticketCode,
+                customerName: form.getValues('fullName'),
+                customerEmail: form.getValues('email')
               });
+              setShowSuccessModal(true);
               onSuccess?.();
-              setLocation("/success");
             },
             onError: (error: string) => {
               toast({
@@ -619,6 +628,18 @@ export default function RegistrationForm({ onSuccess }: RegistrationFormProps) {
           </form>
         </Form>
       </CardContent>
+      
+      {/* Payment Success Modal */}
+      <PaymentSuccessModal
+        isOpen={showSuccessModal}
+        onClose={() => {
+          setShowSuccessModal(false);
+          setLocation("/success");
+        }}
+        ticketCode={successData.ticketCode}
+        customerName={successData.customerName}
+        customerEmail={successData.customerEmail}
+      />
     </Card>
   );
 }
