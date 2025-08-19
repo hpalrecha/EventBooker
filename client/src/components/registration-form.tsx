@@ -122,26 +122,46 @@ export default function RegistrationForm({ onSuccess }: RegistrationFormProps) {
     },
     onSuccess: async (data) => {
       if (data.redirectToPayment) {
-        // Registration saved, redirect to payment page
+        // Registration saved, open Razorpay checkout directly
         toast({
           title: "Registration Saved",
-          description: `Registration ID: ${data.ticketCode}. Redirecting to payment...`,
+          description: `Registration ID: ${data.ticketCode}. Opening payment...`,
         });
         
-        // Store registration data for payment page
-        const registrationData = {
-          registrationId: data.registrationId,
-          amount: pricing?.earlyBirdEnabled ? pricing.earlyBirdPrice : pricing?.regularPrice || 299,
-          customerName: form.getValues('fullName'),
-          customerEmail: form.getValues('email'),
-          customerPhone: form.getValues('whatsapp')
-        };
+        // Import and trigger payment component directly
+        const { openRazorpayCheckout } = await import('@/lib/razorpay-utils');
         
-        localStorage.setItem('registrationData', JSON.stringify(registrationData));
-        
-        // Show success message and redirect to payment page
-        onSuccess?.();
-        setLocation(`/payment`);
+        try {
+          await openRazorpayCheckout({
+            registrationId: data.registrationId,
+            amount: pricing?.earlyBirdEnabled ? pricing.earlyBirdPrice : pricing?.regularPrice || 299,
+            customerName: form.getValues('fullName'),
+            customerEmail: form.getValues('email'),
+            customerPhone: form.getValues('whatsapp'),
+            onSuccess: () => {
+              toast({
+                title: "Payment Successful!",
+                description: "Your registration is confirmed. Check your email for the ticket.",
+              });
+              onSuccess?.();
+              setLocation("/success");
+            },
+            onError: (error: string) => {
+              toast({
+                title: "Payment Failed",
+                description: error,
+                variant: "destructive",
+              });
+            }
+          });
+        } catch (error) {
+          console.error('Direct payment failed:', error);
+          toast({
+            title: "Payment Error",
+            description: "Unable to open payment gateway. Please try again.",
+            variant: "destructive",
+          });
+        }
       } else {
         // Fallback for any other response
         toast({

@@ -60,8 +60,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Registration not found" });
       }
 
-      // Create Razorpay order
-      const receipt = `IGN25_${registrationId}_${Date.now()}`;
+      // Create Razorpay order (receipt max 40 chars)
+      const timestamp = Date.now().toString().slice(-6); // Last 6 digits
+      const shortId = registrationId.slice(0, 8); // First 8 chars of registration ID
+      const receipt = `IGN25_${shortId}_${timestamp}`;
       const paymentOrder = await createPaymentOrder(amount, receipt);
       
       // Store order details with registration
