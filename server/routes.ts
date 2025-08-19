@@ -7,6 +7,7 @@ import { nanoid } from "nanoid";
 import crypto from "crypto";
 import QRCode from "qrcode";
 import PDFDocument from "pdfkit";
+import { createPaymentOrder, verifyPaymentSignature, getRazorpayPublicKey, isRazorpayConfigured } from "./services/payment";
 
 const PRICE_INR = 299;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "change-me";
@@ -32,6 +33,61 @@ function generateQrToken(): string {
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Get Razorpay configuration
+  app.get("/api/razorpay/config", (req, res) => {
+    const keyId = getRazorpayPublicKey();
+    const isConfigured = isRazorpayConfigured();
+    
+    res.json({
+      keyId,
+      isConfigured,
+      testMode: process.env.NODE_ENV === "development"
+    });
+  });
+
+  // Create payment order
+  app.post("/api/create-payment-order", async (req, res) => {
+    try {
+      const { registrationId, amount } = req.body;
+      
+      if (!registrationId || !amount) {
+        return res.status(400).json({ message: "Registration ID and amount are required" });
+      }
+
+      // Check if registration exists
+      const registration = await storage.getRegistration(registrationId);
+      if (!registration) {
+        return res.status(404).json({ message: "Registration not found" });
+      }
+
+      // Create Razorpay order
+      const receipt = `IGN25_${registrationId}_${Date.now()}`;
+      const paymentOrder = await createPaymentOrder(amount, receipt);
+      
+      // Store order details with registration
+      await storage.updateRegistrationPayment(registrationId, {
+        paymentOrderId: paymentOrder.id,
+        paymentAmount: amount,
+      });
+
+      console.log(`💰 Payment order created: ${paymentOrder.id} for registration: ${registrationId}`);
+
+      res.json({
+        success: true,
+        orderId: paymentOrder.id,
+        amount: paymentOrder.amount,
+        currency: paymentOrder.currency,
+        keyId: getRazorpayPublicKey()
+      });
+    } catch (error) {
+      console.error("❌ Payment order creation failed:", error);
+      res.status(500).json({ 
+        message: "Failed to create payment order",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
   // Registration endpoint
   app.post("/api/register", async (req, res) => {
     try {
@@ -46,9 +102,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Create registration
       const registration = await storage.createRegistration(formattedData);
 
-      // Create registration with payment confirmation pending status
+      // Create registration with pending payment status
       await storage.updateRegistrationPayment(registration.id, {
-        paymentStatus: "payment_confirmation_pending",
+        paymentStatus: "pending",
         ticketCode: generateTicketCode(),
         qrToken: generateQrToken(),
       });
@@ -59,10 +115,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({
         registrationId: registration.id,
         success: true,
-        message: "Registration saved! Please complete payment to confirm your registration.",
+        message: "Registration created! Please complete payment to confirm.",
         ticketCode: updatedRegistration!.ticketCode,
-        paymentStatus: "payment_confirmation_pending",
-        redirectToPayment: true
+        paymentStatus: "pending"
       });
     } catch (error) {
       if (error instanceof ZodError) {
@@ -110,40 +165,118 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Mock payment success (for testing without actual Razorpay)
-  app.post("/api/mock-payment-success/:registrationId", async (req, res) => {
+  // Confirm payment after successful Razorpay transaction
+  app.post("/api/confirm-payment", async (req, res) => {
     try {
-      const { registrationId } = req.params;
-      const ticketCode = generateTicketCode();
-      const qrToken = generateQrToken();
+      console.log("🔄 Payment confirmation called at", new Date().toISOString());
       
-      await storage.updateRegistrationPayment(registrationId, {
+      const { razorpay_order_id, razorpay_payment_id, razorpay_signature, registrationId } = req.body;
+      
+      // Validate required fields
+      if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+        return res.status(400).json({ message: "Missing payment verification data" });
+      }
+
+      // Verify payment signature (critical for security)
+      const isValidPayment = await verifyPaymentSignature(
+        razorpay_order_id,
+        razorpay_payment_id,
+        razorpay_signature
+      );
+      
+      if (!isValidPayment) {
+        console.error("❌ Invalid payment signature detected");
+        return res.status(400).json({ message: "Invalid payment signature" });
+      }
+
+      // Find registration by order ID or registration ID
+      let registration;
+      if (registrationId) {
+        registration = await storage.getRegistration(registrationId);
+      } else {
+        // Find by order ID if registration ID not provided
+        const registrations = await storage.getAllRegistrations();
+        registration = registrations.find(r => r.paymentOrderId === razorpay_order_id);
+      }
+      
+      if (!registration) {
+        return res.status(404).json({ message: "Registration not found" });
+      }
+
+      // Check if payment already processed
+      if (registration.paymentStatus === "paid") {
+        return res.status(400).json({ message: "Payment already processed" });
+      }
+
+      // Update registration with payment details
+      await storage.updateRegistrationPayment(registration.id, {
         paymentStatus: "paid",
         paymentGateway: "razorpay",
-        paymentRef: `pay_${nanoid()}`,
-        ticketCode,
-        qrToken,
+        paymentRef: razorpay_payment_id,
         paidAt: new Date(),
       });
       
-      // Send notifications after payment confirmation
+      // Send confirmation notifications
       try {
-        const updatedRegistration = await storage.getRegistration(registrationId);
+        const updatedRegistration = await storage.getRegistration(registration.id);
         if (updatedRegistration) {
           const { sendRegistrationConfirmation } = await import('./notifications');
           const notificationResults = await sendRegistrationConfirmation(updatedRegistration);
-          console.log('Payment confirmation notifications sent:', notificationResults);
+          console.log('✅ Payment confirmation notifications sent:', notificationResults);
         }
       } catch (notificationError) {
-        console.error('Payment notification sending failed:', notificationError);
+        console.error('❌ Payment notification sending failed:', notificationError);
         // Don't fail the payment if notifications fail
       }
       
-      res.json({ success: true, ticketCode, qrToken });
+      res.json({ 
+        success: true, 
+        message: "Payment confirmed successfully",
+        paymentStatus: "paid",
+        registrationId: registration.id
+      });
+      
     } catch (error) {
-      console.error("Mock payment error:", error);
-      res.status(500).json({ message: "Payment processing failed" });
+      console.error("❌ Payment confirmation error:", error);
+      res.status(500).json({ 
+        message: "Payment confirmation failed",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
     }
   });
+
+  // Mock payment success for testing (only in development)
+  if (process.env.NODE_ENV === "development") {
+    app.post("/api/mock-payment-success/:registrationId", async (req, res) => {
+      try {
+        const { registrationId } = req.params;
+        
+        await storage.updateRegistrationPayment(registrationId, {
+          paymentStatus: "paid",
+          paymentGateway: "razorpay",
+          paymentRef: `pay_mock_${nanoid()}`,
+          paidAt: new Date(),
+        });
+        
+        // Send notifications after payment confirmation
+        try {
+          const updatedRegistration = await storage.getRegistration(registrationId);
+          if (updatedRegistration) {
+            const { sendRegistrationConfirmation } = await import('./notifications');
+            const notificationResults = await sendRegistrationConfirmation(updatedRegistration);
+            console.log('Mock payment confirmation notifications sent:', notificationResults);
+          }
+        } catch (notificationError) {
+          console.error('Mock payment notification sending failed:', notificationError);
+        }
+        
+        res.json({ success: true, paymentStatus: "paid" });
+      } catch (error) {
+        console.error("Mock payment error:", error);
+        res.status(500).json({ message: "Internal server error" });
+      }
+    });
+  }
 
   // Get registration details
   app.get("/api/registration/:id", async (req, res) => {
@@ -902,11 +1035,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Admin logout
   app.post("/api/admin/logout", (req, res) => {
-    const sessionId = req.cookies?.adminSession;
-    if (sessionId) {
-      adminSessions.delete(sessionId);
+    if (req.session) {
+      req.session.destroy((err) => {
+        if (err) {
+          console.error('Session destruction error:', err);
+        }
+      });
     }
-    res.clearCookie("adminSession");
     res.json({ success: true });
   });
 

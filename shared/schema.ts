@@ -22,7 +22,9 @@ export const registrations = pgTable("registrations", {
   accommodationAllocationDate: timestamp("accommodation_allocation_date"),
   paymentStatus: text("payment_status").notNull().default("payment_confirmation_pending"), // "payment_confirmation_pending" | "pending" | "paid" | "failed" | "refunded"
   paymentGateway: text("payment_gateway"), // "razorpay" | "stripe"
-  paymentRef: text("payment_ref"), // order/charge id
+  paymentRef: text("payment_ref"), // payment id
+  paymentOrderId: text("payment_order_id"), // razorpay order id
+  paymentAmount: integer("payment_amount"), // amount in rupees
   ticketCode: text("ticket_code").unique(), // short human code e.g., IGN25-7DF4
   qrToken: text("qr_token").unique(), // opaque UUID used in QR
   createdAt: timestamp("created_at").defaultNow().notNull(),

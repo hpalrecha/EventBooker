@@ -8,9 +8,11 @@ export interface IStorage {
   getRegistrationByQrToken(token: string): Promise<Registration | undefined>;
   getRegistrationByEmailAndPhone(email: string, phone: string): Promise<Registration | undefined>;
   updateRegistrationPayment(id: string, updates: {
-    paymentStatus: string;
+    paymentStatus?: string;
     paymentGateway?: string;
     paymentRef?: string;
+    paymentOrderId?: string;
+    paymentAmount?: number;
     ticketCode?: string;
     qrToken?: string;
     paidAt?: Date;
@@ -90,9 +92,11 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateRegistrationPayment(id: string, updates: {
-    paymentStatus: string;
+    paymentStatus?: string;
     paymentGateway?: string;
     paymentRef?: string;
+    paymentOrderId?: string;
+    paymentAmount?: number;
     ticketCode?: string;
     qrToken?: string;
     paidAt?: Date;
