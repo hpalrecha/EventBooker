@@ -1045,6 +1045,94 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ success: true });
   });
 
+  // Razorpay Webhook endpoint - for real-time payment notifications
+  app.post("/api/webhooks/razorpay", async (req, res) => {
+    try {
+      console.log("🔔 Razorpay webhook received:", JSON.stringify(req.body, null, 2));
+      
+      // Verify webhook signature for security
+      const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
+      if (webhookSecret) {
+        const receivedSignature = req.headers['x-razorpay-signature'] as string;
+        if (!receivedSignature) {
+          console.error("❌ Webhook signature missing");
+          return res.status(400).json({ error: "Signature missing" });
+        }
+
+        // Verify webhook signature
+        const body = JSON.stringify(req.body);
+        const expectedSignature = crypto
+          .createHmac('sha256', webhookSecret)
+          .update(body)
+          .digest('hex');
+
+        if (receivedSignature !== expectedSignature) {
+          console.error("❌ Invalid webhook signature");
+          return res.status(400).json({ error: "Invalid signature" });
+        }
+      }
+
+      // Process webhook event
+      const { event, payload } = req.body;
+      
+      if (event === 'payment.captured') {
+        const payment = payload.payment.entity;
+        const orderId = payment.order_id;
+        const paymentId = payment.id;
+        const amount = payment.amount / 100; // Convert from paise to rupees
+
+        console.log(`💰 Payment captured: ${paymentId} for order: ${orderId}`);
+
+        // Find registration by order ID
+        const registrations = await storage.getAllRegistrations();
+        const registration = registrations.find(r => r.paymentOrderId === orderId);
+        
+        if (registration) {
+          // Update registration status
+          await storage.updateRegistrationPayment(registration.id, {
+            paymentStatus: "paid",
+            paymentGateway: "razorpay",
+            paymentRef: paymentId,
+            paidAt: new Date(),
+          });
+
+          // Send notifications
+          try {
+            const { sendRegistrationConfirmation } = await import('./notifications');
+            const notificationResults = await sendRegistrationConfirmation(registration);
+            console.log('✅ Webhook notification sent:', notificationResults);
+          } catch (notificationError) {
+            console.error('❌ Webhook notification failed:', notificationError);
+          }
+
+          console.log(`✅ Registration ${registration.id} updated via webhook`);
+        } else {
+          console.warn(`⚠️ Registration not found for order: ${orderId}`);
+        }
+      } else if (event === 'payment.failed') {
+        const payment = payload.payment.entity;
+        const orderId = payment.order_id;
+        
+        console.log(`❌ Payment failed for order: ${orderId}`);
+        
+        // Find and update registration to failed status
+        const registrations = await storage.getAllRegistrations();
+        const registration = registrations.find(r => r.paymentOrderId === orderId);
+        
+        if (registration) {
+          await storage.updateRegistrationPayment(registration.id, {
+            paymentStatus: "failed",
+          });
+        }
+      }
+      
+      res.json({ status: "ok" });
+    } catch (error) {
+      console.error("❌ Webhook processing error:", error);
+      res.status(500).json({ error: "Webhook processing failed" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
