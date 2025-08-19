@@ -117,7 +117,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         success: true,
         message: "Registration created! Please complete payment to confirm.",
         ticketCode: updatedRegistration!.ticketCode,
-        paymentStatus: "pending"
+        paymentStatus: "pending",
+        redirectToPayment: true
       });
     } catch (error) {
       if (error instanceof ZodError) {

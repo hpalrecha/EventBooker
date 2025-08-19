@@ -57,6 +57,11 @@ export default function RegistrationForm({ onSuccess }: RegistrationFormProps) {
   const [showChapterInput, setShowChapterInput] = useState(false);
   const [showOccupationOther, setShowOccupationOther] = useState(false);
   const { toast } = useToast();
+  
+  // Get current pricing
+  const { data: pricing } = useQuery({
+    queryKey: ['/api/pricing']
+  });
 
   // Check booking status
   const { data: bookingStatus, isLoading: isLoadingStatus } = useQuery<BookingStatus>({
@@ -117,22 +122,26 @@ export default function RegistrationForm({ onSuccess }: RegistrationFormProps) {
     },
     onSuccess: async (data) => {
       if (data.redirectToPayment) {
-        // Registration saved, redirect to external payment link
+        // Registration saved, redirect to payment page
         toast({
           title: "Registration Saved",
           description: `Registration ID: ${data.ticketCode}. Redirecting to payment...`,
         });
         
-        const paymentUrl = "https://rzp.io/rzp/WWJa3kO";
+        // Store registration data for payment page
+        const registrationData = {
+          registrationId: data.registrationId,
+          amount: pricing?.earlyBirdEnabled ? pricing.earlyBirdPrice : pricing?.regularPrice || 299,
+          customerName: form.getValues('fullName'),
+          customerEmail: form.getValues('email'),
+          customerPhone: form.getValues('whatsapp')
+        };
         
-        // Show success message and redirect
+        localStorage.setItem('registrationData', JSON.stringify(registrationData));
+        
+        // Show success message and redirect to payment page
         onSuccess?.();
-        setLocation(`/payment-pending?reg=${data.registrationId}&ticket=${data.ticketCode}`);
-        
-        // Redirect to external payment after a short delay
-        setTimeout(() => {
-          window.open(paymentUrl, '_blank');
-        }, 2000);
+        setLocation(`/payment`);
       } else {
         // Fallback for any other response
         toast({
