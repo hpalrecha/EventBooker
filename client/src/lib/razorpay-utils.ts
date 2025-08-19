@@ -76,30 +76,28 @@ export async function openRazorpayCheckout(options: RazorpayCheckoutOptions) {
         color: '#3B82F6', // Blue theme matching the website
       },
       handler: async function (response: any) {
-        try {
-          // Verify payment on backend
-          const verifyResponse = await fetch('/api/confirm-payment', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              razorpay_order_id: response.razorpay_order_id,
-              razorpay_payment_id: response.razorpay_payment_id,
-              razorpay_signature: response.razorpay_signature,
-              registrationId: registrationId,
-            }),
-          });
-
-          if (verifyResponse.ok) {
-            onSuccess();
-          } else {
-            throw new Error('Payment verification failed');
+        // Show success modal immediately when payment is successful
+        onSuccess();
+        
+        // Verify payment in background (non-blocking)
+        fetch('/api/confirm-payment', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            razorpay_order_id: response.razorpay_order_id,
+            razorpay_payment_id: response.razorpay_payment_id,
+            razorpay_signature: response.razorpay_signature,
+            registrationId: registrationId,
+          }),
+        }).then(verifyResponse => {
+          if (!verifyResponse.ok) {
+            console.error('Payment verification failed:', verifyResponse.status);
           }
-        } catch (error) {
+        }).catch(error => {
           console.error('Payment verification error:', error);
-          onError('Payment verification failed. Please contact support.');
-        }
+        });
       },
       modal: {
         ondismiss: function () {

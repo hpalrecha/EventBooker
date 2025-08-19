@@ -138,22 +138,25 @@ export default function PaymentSuccessModal({
             transition={{ delay: 0.7 }}
             className="bg-blue-50 rounded-lg p-4 mb-6 border border-blue-200"
           >
-            <h4 className="font-semibold text-blue-800 mb-3">Confirmation Sent!</h4>
+            <h4 className="font-semibold text-blue-800 mb-3">Confirmation Being Sent!</h4>
             <div className="flex justify-center gap-6">
               <div className="flex items-center gap-2">
-                <Mail className="w-5 h-5 text-green-500" />
+                <Mail className="w-5 h-5 text-orange-500" />
                 <span className="text-sm text-gray-700">Email with QR Ticket</span>
               </div>
               <div className="flex items-center gap-2">
-                <MessageCircle className="w-5 h-5 text-green-500" />
+                <MessageCircle className="w-5 h-5 text-orange-500" />
                 <span className="text-sm text-gray-700">WhatsApp Confirmation</span>
               </div>
             </div>
             {customerEmail && (
               <p className="text-xs text-gray-600 mt-2">
-                Sent to: {customerEmail}
+                Sending to: {customerEmail}
               </p>
             )}
+            <p className="text-xs text-blue-600 mt-2 font-medium">
+              You'll receive your QR ticket within 1-2 minutes
+            </p>
           </motion.div>
 
           {/* Action Buttons */}
