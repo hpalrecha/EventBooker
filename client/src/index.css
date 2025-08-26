@@ -317,6 +317,15 @@
     transform: rotateY(180deg);
     z-index: 1;
   }
+
+  /* Additional Hero Animations */
+  .rotate-12 {
+    transform: rotate(12deg);
+  }
+
+  .border-3 {
+    border-width: 3px;
+  }
 }
 
 @keyframes float {

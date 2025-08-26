@@ -222,11 +222,69 @@ export default function Home() {
       <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20 bg-white">
         <PosterWall variant="hero" />
         
-        {/* Decorative elements around logo area */}
-        <div className="absolute top-1/3 left-8 md:left-16 w-20 h-20 border-4 border-electric-blue opacity-30 animate-pulse"></div>
-        <div className="absolute top-1/2 right-8 md:right-16 w-16 h-16 border-4 border-hot-pink opacity-40 animate-bounce"></div>
+        {/* Enhanced Decorative Elements */}
+        {/* Left side elements */}
+        <div className="absolute top-1/4 left-4 md:left-8 w-20 h-20 border-4 border-electric-blue opacity-30 animate-pulse"></div>
+        <div className="absolute top-1/3 left-16 md:left-32 w-8 h-8 bg-hot-pink opacity-40 rotate-45 animate-bounce"></div>
+        <div className="absolute top-1/2 left-8 md:left-16 w-6 h-24 bg-neon-green opacity-25"></div>
         <div className="absolute bottom-1/3 left-12 md:left-24 w-12 h-12 bg-neon-green opacity-20 rotate-45"></div>
+        <div className="absolute bottom-1/4 left-2 md:left-6 w-16 h-4 bg-cyber-yellow opacity-30"></div>
+        <div className="absolute bottom-1/5 left-20 md:left-40 w-10 h-10 border-2 border-deep-purple opacity-25 rounded-full animate-pulse"></div>
+        
+        {/* Right side elements */}
+        <div className="absolute top-1/2 right-8 md:right-16 w-16 h-16 border-4 border-hot-pink opacity-40 animate-bounce"></div>
+        <div className="absolute top-1/4 right-12 md:right-24 w-6 h-20 bg-electric-blue opacity-30 rotate-12"></div>
+        <div className="absolute top-1/3 right-4 md:right-8 w-14 h-14 border-3 border-neon-green opacity-20 rotate-45"></div>
         <div className="absolute bottom-1/4 right-12 md:right-24 w-24 h-24 border-4 border-cyber-yellow opacity-30 rounded-full"></div>
+        <div className="absolute bottom-1/3 right-6 md:right-12 w-8 h-8 bg-deep-purple opacity-35 rotate-45 animate-pulse"></div>
+        <div className="absolute bottom-1/5 right-20 md:right-40 w-4 h-16 bg-hot-pink opacity-25 rotate-12"></div>
+        
+        {/* Top scattered elements */}
+        <div className="absolute top-16 left-1/4 w-6 h-6 bg-electric-blue opacity-20 rotate-45"></div>
+        <div className="absolute top-20 right-1/3 w-8 h-8 border-2 border-hot-pink opacity-25 rounded-full"></div>
+        <div className="absolute top-24 left-1/3 w-4 h-12 bg-neon-green opacity-20"></div>
+        <div className="absolute top-32 right-1/4 w-10 h-2 bg-cyber-yellow opacity-30"></div>
+        
+        {/* Bottom scattered elements */}
+        <div className="absolute bottom-16 left-1/4 w-12 h-12 border-2 border-deep-purple opacity-20 rotate-45"></div>
+        <div className="absolute bottom-20 right-1/3 w-6 h-16 bg-electric-blue opacity-25 rotate-12"></div>
+        <div className="absolute bottom-24 left-1/3 w-8 h-8 bg-hot-pink opacity-20 rounded-full animate-pulse"></div>
+        <div className="absolute bottom-32 right-1/4 w-14 h-4 bg-neon-green opacity-25 rotate-45"></div>
+        
+        {/* Center background patterns */}
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 border border-gray-200 opacity-10 rotate-45"></div>
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-80 h-80 border border-gray-300 opacity-15 rotate-12"></div>
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 border border-gray-400 opacity-20 rounded-full"></div>
+        
+        {/* Additional floating elements */}
+        <div className="absolute top-40 left-1/5 w-3 h-3 bg-electric-blue opacity-30 rounded-full animate-pulse"></div>
+        <div className="absolute top-60 right-1/5 w-5 h-5 bg-hot-pink opacity-25 rotate-45"></div>
+        <div className="absolute top-80 left-2/3 w-2 h-8 bg-neon-green opacity-20"></div>
+        <div className="absolute top-96 right-2/5 w-6 h-2 bg-cyber-yellow opacity-35"></div>
+        
+        {/* Animated geometric lines */}
+        <div className="absolute top-1/4 left-0 w-full h-px bg-gradient-to-r from-transparent via-electric-blue to-transparent opacity-20 animate-pulse"></div>
+        <div className="absolute bottom-1/4 left-0 w-full h-px bg-gradient-to-r from-transparent via-hot-pink to-transparent opacity-15 animate-pulse"></div>
+        
+        {/* Corner accent elements */}
+        <div className="absolute top-8 left-8 w-12 h-12 border-l-4 border-t-4 border-electric-blue opacity-25"></div>
+        <div className="absolute top-8 right-8 w-12 h-12 border-r-4 border-t-4 border-hot-pink opacity-25"></div>
+        <div className="absolute bottom-8 left-8 w-12 h-12 border-l-4 border-b-4 border-neon-green opacity-25"></div>
+        <div className="absolute bottom-8 right-8 w-12 h-12 border-r-4 border-b-4 border-cyber-yellow opacity-25"></div>
+        
+        {/* Dynamic grid pattern */}
+        <div className="absolute inset-0 opacity-5 pointer-events-none">
+          <div className="grid grid-cols-12 grid-rows-12 h-full w-full">
+            <div className="col-span-2 row-span-2 border border-gray-400"></div>
+            <div className="col-start-4 col-span-2 row-span-3 border border-gray-300"></div>
+            <div className="col-start-7 row-start-2 col-span-3 row-span-2 border border-gray-400"></div>
+            <div className="col-start-2 row-start-5 col-span-2 row-span-2 border border-gray-300"></div>
+            <div className="col-start-10 row-start-3 col-span-2 row-span-4 border border-gray-400"></div>
+            <div className="col-start-5 row-start-8 col-span-3 row-span-2 border border-gray-300"></div>
+            <div className="col-start-1 row-start-9 col-span-2 row-span-3 border border-gray-400"></div>
+            <div className="col-start-8 row-start-9 col-span-2 row-span-2 border border-gray-300"></div>
+          </div>
+        </div>
         
         <div className="relative z-10 text-center max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 slide-up">
           {/* Main Title */}
