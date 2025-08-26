@@ -37,6 +37,7 @@ import jitoFavicon from "@assets/jito_favicon_new.png";
 import shrenikImage from "@assets/shrenik_godawat.jpg";
 import divyaImage from "@assets/divya_rao.jpg";
 import priyankImage from "@assets/priyank_kharge.jpg";
+import sarthakImage from "@assets/WhatsApp Image 2025-08-26 at 17.44.04_1756211401042.jpeg";
 
 interface PricingSettings {
   earlyBirdEnabled: boolean;
@@ -522,18 +523,23 @@ export default function Home() {
               <div className="speaker-card w-full h-full relative preserve-3d group-hover:rotate-y-180 transition-transform duration-700">
                 {/* Front of card */}
                 <div className="speaker-card-face speaker-card-front brutal-card p-6 text-center fade-in-up stagger-animation">
-                  <div className="w-40 h-40 mx-auto mb-6 overflow-hidden rounded-full border-4 border-cyber-yellow bg-gray-100 flex items-center justify-center">
-                    <div className="text-5xl font-bold text-cyber-yellow">SA</div>
+                  <div className="w-40 h-40 mx-auto mb-6 overflow-hidden rounded-full border-4 border-cyber-yellow">
+                    <img 
+                      src={sarthakImage} 
+                      alt="CA Sarthak Ahuja" 
+                      className="w-full h-full object-cover"
+                      data-testid="speaker-4-image"
+                    />
                   </div>
                   <h3 className="text-2xl text-bold text-black text-display mb-2" data-testid="speaker-4-name">CA SARTHAK AHUJA JI</h3>
-                  <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold" data-testid="speaker-4-role">Chartered Accountant & Business Strategist</div>
+                  <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold" data-testid="speaker-4-role">Chartered Accountant, Author & Startup Advisor</div>
                 </div>
                 {/* Back of card */}
                 <div className="speaker-card-face speaker-card-back brutal-card p-6 text-center">
                   <h3 className="text-xl text-bold text-black text-display mb-4">CA SARTHAK AHUJA JI</h3>
-                  <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold">Chartered Accountant & Business Strategist</div>
+                  <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold">Chartered Accountant, Author & Startup Advisor</div>
                   <p className="text-black/80 text-mono text-sm leading-relaxed" data-testid="speaker-4-description">
-                    CA Sarthak Ahuja brings extensive experience in business consulting and financial strategy, helping young entrepreneurs navigate the complexities of building successful ventures.
+                    Chartered Accountant, author, and startup advisor, Sarthak Ahuja is known for simplifying finance and strategy for entrepreneurs. A gold medalist across multiple disciplines, he has guided countless businesses through fundraising, growth, and financial clarity, while also inspiring millions through his books and digital presence.
                   </p>
                 </div>
               </div>
