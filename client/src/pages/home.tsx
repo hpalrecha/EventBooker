@@ -505,12 +505,12 @@ export default function Home() {
                     />
                   </div>
                   <h3 className="text-2xl text-bold text-black text-display mb-2" data-testid="speaker-3-name">SHRI SHRENIK GHODAWAT JI</h3>
-                  <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold" data-testid="speaker-3-role">Managing Director of Ghodawat Consumer Limited</div>
+                  <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold" data-testid="speaker-3-role">MD, Star Airlines</div>
                 </div>
                 {/* Back of card */}
                 <div className="speaker-card-face speaker-card-back brutal-card p-6 text-center">
                   <h3 className="text-xl text-bold text-black text-display mb-4">SHRI SHRENIK GHODAWAT JI</h3>
-                  <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold">Managing Director of Ghodawat Consumer Limited</div>
+                  <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold">MD, Star Airlines</div>
                   <p className="text-black/80 text-mono text-sm leading-relaxed" data-testid="speaker-3-description">
                     Shrenik Ghodawat is reshaping India's FMCG and retail landscape. Named among India's "40 Under 40," he drives growth across consumer goods, rural retail, renewable energy, and aviation.
                   </p>
