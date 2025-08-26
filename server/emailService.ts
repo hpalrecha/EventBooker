@@ -193,6 +193,7 @@ export async function sendEventReminderEmail(to: string, fullName: string, remin
 <body>
   <div class="container">
     <div class="header">
+      <img src="cid:ignitelogo" alt="IGNITE Logo" style="max-width: 150px; height: auto; margin-bottom: 15px;" />
       <h1>🔥 IGNITE - Youth Conclave</h1>
       <p>Tomorrow is the BIG DAY!</p>
     </div>
@@ -248,6 +249,7 @@ export async function sendEventReminderEmail(to: string, fullName: string, remin
 <body>
   <div class="container">
     <div class="header">
+      <img src="cid:ignitelogo" alt="IGNITE Logo" style="max-width: 150px; height: auto; margin-bottom: 15px;" />
       <h1>🔥 IGNITE - TODAY!</h1>
       <p>The day is HERE!</p>
     </div>
@@ -277,5 +279,21 @@ export async function sendEventReminderEmail(to: string, fullName: string, remin
 </html>`;
   }
 
-  return sendEmail(to, subject, htmlContent);
+  // Read Ignite logo file for attachment
+  try {
+    const fs = await import('fs').then(m => m.promises);
+    const path = await import('path');
+    const logoPath = path.join(process.cwd(), 'attached_assets', 'Ignite revised_ PNG_1755248292275.png');
+    const logoBuffer = await fs.readFile(logoPath);
+    const logoAttachment = {
+      filename: 'ignite-logo.png',
+      content: logoBuffer,
+      cid: 'ignitelogo' // content id for embedding
+    };
+    
+    return sendEmail(to, subject, htmlContent, [logoAttachment]);
+  } catch (error) {
+    console.error('Failed to attach logo to reminder email:', error);
+    return sendEmail(to, subject, htmlContent);
+  }
 }

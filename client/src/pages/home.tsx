@@ -91,7 +91,7 @@ export default function Home() {
   const faqs = [
     {
       question: "What is included in the registration fee?",
-      answer: "Registration includes access to all sessions, networking breaks, breakfast, lunch, conference materials, and the gala evening. Accommodation is available separately for those who need it."
+      answer: "Registration includes access to all sessions, networking breaks, breakfast, conference materials, and the gala evening. Accommodation is available separately for those who need it."
     },
     {
       question: "Is there an age limit for participants?",
@@ -99,7 +99,7 @@ export default function Home() {
     },
     {
       question: "Do I need to be a JITO member to attend?",
-      answer: "Not at all! JITO Ignite is open to members and non-members alike."
+      answer: "Open to all Jain youth."
     },
     {
       question: "Can I register on the day of the event?",
@@ -134,7 +134,7 @@ export default function Home() {
           <div className="flex justify-between items-center h-20">
             <div className="flex items-center">
               <div className="text-3xl font-black text-black text-display">
-                IGNITE
+                IGNITE 2025
               </div>
               <div className="ml-2 w-2 h-2 bg-electric-blue"></div>
             </div>
@@ -222,6 +222,12 @@ export default function Home() {
       <section className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20 bg-white">
         <PosterWall variant="hero" />
         
+        {/* Decorative elements around logo area */}
+        <div className="absolute top-1/3 left-8 md:left-16 w-20 h-20 border-4 border-electric-blue opacity-30 animate-pulse"></div>
+        <div className="absolute top-1/2 right-8 md:right-16 w-16 h-16 border-4 border-hot-pink opacity-40 animate-bounce"></div>
+        <div className="absolute bottom-1/3 left-12 md:left-24 w-12 h-12 bg-neon-green opacity-20 rotate-45"></div>
+        <div className="absolute bottom-1/4 right-12 md:right-24 w-24 h-24 border-4 border-cyber-yellow opacity-30 rounded-full"></div>
+        
         <div className="relative z-10 text-center max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 slide-up">
           {/* Main Title */}
           <div className="mb-8">
@@ -229,7 +235,7 @@ export default function Home() {
               <img 
                 src={igniteLogo} 
                 alt="Ignite Youth Conclave 2025" 
-                className="w-64 sm:w-80 md:w-96 h-auto object-contain"
+                className="w-80 sm:w-96 md:w-[460px] h-auto object-contain"
                 data-testid="hero-logo"
               />
             </div>
@@ -274,7 +280,7 @@ export default function Home() {
                 <div className="w-2 h-7 bg-neon-green"></div>
               </div>
               <h3 className="text-mono text-xs sm:text-sm text-black/60 uppercase tracking-wide mb-2" data-testid="event-venue-label">VENUE</h3>
-              <p className="text-sm sm:text-lg lg:text-xl text-bold text-black" data-testid="event-venue">CONCLAVE HALL, TRIPURA VASINI, PALACE GROUNDS</p>
+              <p className="text-sm sm:text-lg lg:text-xl text-bold text-black" data-testid="event-venue">TRIPURA VASINI, GATE 1, PALACE GROUNDS</p>
             </div>
           </div>
           
@@ -330,7 +336,7 @@ export default function Home() {
               <div className="w-20 h-20 bg-hot-pink flex items-center justify-center mb-8 mx-auto">
                 <Zap className="text-white text-3xl" />
               </div>
-              <h3 className="text-3xl text-bold text-black mb-6 text-display" data-testid="card-sessions-title">POWER SESSIONS</h3>
+              <h3 className="text-3xl text-bold text-black mb-6 text-display" data-testid="card-sessions-title">POWER "PACKED" SESSIONS</h3>
               <p className="text-black/80 leading-relaxed text-mono" data-testid="card-sessions-description">Interactive workshops designed to accelerate your personal and professional growth.</p>
             </div>
             
@@ -371,23 +377,25 @@ export default function Home() {
             </p>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {/* Priyank Kharge - First */}
             <div className="brutal-card p-6 text-center fade-in-up stagger-animation">
               <div className="w-32 h-32 mx-auto mb-6 overflow-hidden rounded-full border-4 border-electric-blue">
                 <img 
-                  src={shrenikImage} 
-                  alt="Shrenik Ghodawat" 
+                  src={priyankImage} 
+                  alt="Priyank Kharge" 
                   className="w-full h-full object-cover"
                   data-testid="speaker-1-image"
                 />
               </div>
-              <h3 className="text-2xl text-bold text-black text-display mb-2" data-testid="speaker-1-name">SHRENIK GHODAWAT</h3>
-              <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide" data-testid="speaker-1-role">Managing Director of Ghodawat Consumer Limited</div>
+              <h3 className="text-2xl text-bold text-black text-display mb-2" data-testid="speaker-1-name">SHRI PRIYANK KHARGE JI</h3>
+              <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold" data-testid="speaker-1-role">Cabinet Minister in Karnataka and three-term MLA from Chittapur</div>
               <p className="text-black/80 text-mono text-sm leading-relaxed" data-testid="speaker-1-description">
-                Shrenik Ghodawat is reshaping India's FMCG and retail landscape. Named among India's "40 Under 40," he drives growth across consumer goods, rural retail, renewable energy, and aviation.
+                Priyank Kharge blends grassroots insight with a progressive vision. One of the state's youngest ministers, he has driven technology-led governance, rural development, and startup growth through initiatives like ELEVATE 100.
               </p>
             </div>
             
+            {/* Divya Rao */}
             <div className="brutal-card p-6 text-center fade-in-up stagger-animation">
               <div className="w-32 h-32 mx-auto mb-6 overflow-hidden rounded-full border-4 border-hot-pink">
                 <img 
@@ -397,26 +405,39 @@ export default function Home() {
                   data-testid="speaker-2-image"
                 />
               </div>
-              <h3 className="text-2xl text-bold text-black text-display mb-2" data-testid="speaker-2-name">DIVYA RAGHAVENDRA RAO</h3>
-              <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide" data-testid="speaker-2-role">Co-Founder & MD of The Rameshwaram Café</div>
+              <h3 className="text-2xl text-bold text-black text-display mb-2" data-testid="speaker-2-name">CA DIVYA RAGHAVENDRA RAO JI</h3>
+              <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold" data-testid="speaker-2-role">Co-Founder & MD of The Rameshwaram Café</div>
               <p className="text-black/80 text-mono text-sm leading-relaxed" data-testid="speaker-2-description">
                 Divya Raghavendra Rao has turned a passion for authentic South Indian cuisine into one of India's fastest-growing QSR brands. A Chartered Accountant and IIM Ahmedabad alumna, she leads the brand's operations, expansion, and strategic growth.
               </p>
             </div>
             
+            {/* Shrenik Ghodawat */}
             <div className="brutal-card p-6 text-center fade-in-up stagger-animation">
               <div className="w-32 h-32 mx-auto mb-6 overflow-hidden rounded-full border-4 border-neon-green">
                 <img 
-                  src={priyankImage} 
-                  alt="Priyank Kharge" 
+                  src={shrenikImage} 
+                  alt="Shrenik Ghodawat" 
                   className="w-full h-full object-cover"
                   data-testid="speaker-3-image"
                 />
               </div>
-              <h3 className="text-2xl text-bold text-black text-display mb-2" data-testid="speaker-3-name">PRIYANK KHARGE</h3>
-              <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide" data-testid="speaker-3-role">Cabinet Minister in Karnataka and three-term MLA from Chittapur</div>
+              <h3 className="text-2xl text-bold text-black text-display mb-2" data-testid="speaker-3-name">SHRI SHRENIK GHODAWAT JI</h3>
+              <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold" data-testid="speaker-3-role">Managing Director of Ghodawat Consumer Limited</div>
               <p className="text-black/80 text-mono text-sm leading-relaxed" data-testid="speaker-3-description">
-                Priyank Kharge blends grassroots insight with a progressive vision. One of the state's youngest ministers, he has driven technology-led governance, rural development, and startup growth through initiatives like ELEVATE 100.
+                Shrenik Ghodawat is reshaping India's FMCG and retail landscape. Named among India's "40 Under 40," he drives growth across consumer goods, rural retail, renewable energy, and aviation.
+              </p>
+            </div>
+            
+            {/* CA Sarthak Ahuja - New Speaker */}
+            <div className="brutal-card p-6 text-center fade-in-up stagger-animation">
+              <div className="w-32 h-32 mx-auto mb-6 overflow-hidden rounded-full border-4 border-cyber-yellow bg-gray-100 flex items-center justify-center">
+                <div className="text-4xl font-bold text-cyber-yellow">SA</div>
+              </div>
+              <h3 className="text-2xl text-bold text-black text-display mb-2" data-testid="speaker-4-name">CA SARTHAK AHUJA JI</h3>
+              <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold" data-testid="speaker-4-role">Chartered Accountant & Business Strategist</div>
+              <p className="text-black/80 text-mono text-sm leading-relaxed" data-testid="speaker-4-description">
+                CA Sarthak Ahuja brings extensive experience in business consulting and financial strategy, helping young entrepreneurs navigate the complexities of building successful ventures.
               </p>
             </div>
           </div>
@@ -432,7 +453,7 @@ export default function Home() {
       </section>
 
       {/* Registration Section */}
-<section id="register" className="py-4 bg-gray-100 relative">
+      <section id="register" className="py-16 bg-gray-100 relative">
         <PosterWall variant="section" />
         
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -453,7 +474,7 @@ export default function Home() {
       </section>
 
       {/* Venue Section */}
-      <section id="venue" className="-mt-8 pt-0 pb-8 bg-white relative">
+      <section id="venue" className="pt-16 pb-16 bg-white relative">
         <div className="geometric-bg w-80 h-80 top-20 left-20 animate-float" style={{borderRadius: '60% 40% 30% 70%'}}></div>
         
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -487,7 +508,7 @@ export default function Home() {
               <Card className="bg-white border border-bright-blue/20 rounded-2xl shadow-pop">
                 <CardContent className="p-6">
                   <h4 className="font-bold text-gray-800 mb-3" data-testid="venue-directions-title">Getting There</h4>
-                  <p className="text-gray-600 mb-4" data-testid="venue-directions-description">Palace Grounds is easily accessible by metro, bus, and private transport. Detailed directions will be shared with registered participants.</p>
+                  <p className="text-gray-600 mb-4" data-testid="venue-directions-description">Palace Grounds is easily accessible by bus and private transport. Detailed directions will be shared with registered participants.</p>
                   <a 
                     href="https://maps.app.goo.gl/4XmBdELUdVijmdRv7" 
                     target="_blank" 
@@ -518,7 +539,7 @@ export default function Home() {
       </section>
 
       {/* FAQ Section */}
-      <section id="faq" className="py-20 bg-gray-50 relative">
+      <section id="faq" className="py-16 bg-gray-50 relative">
         <div className="geometric-bg w-56 h-56 bottom-20 right-20 animate-pulse-slow" style={{borderRadius: '30% 70% 70% 30%'}}></div>
         
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -619,7 +640,7 @@ export default function Home() {
               <h4 className="text-xl font-bold mb-4" data-testid="footer-contact-title">Contact Info</h4>
               <div className="space-y-3 text-gray-400">
                 <p data-testid="footer-email"><Mail className="inline mr-3" />jyw.bangalorenorth@jito.org</p>
-                <p data-testid="footer-phone"><Phone className="inline mr-3" />+91 7829780000</p>
+                <p data-testid="footer-phone"><Phone className="inline mr-3" />+91 9205252464</p>
                 <p data-testid="footer-location"><MapPin className="inline mr-3" />Bengaluru, Karnataka</p>
               </div>
             </div>

@@ -67,7 +67,11 @@ export default function RegistrationForm({ onSuccess }: RegistrationFormProps) {
   
   // Get current pricing
   const { data: pricing } = useQuery({
-    queryKey: ['/api/pricing']
+    queryKey: ['/api/pricing'],
+    queryFn: async () => {
+      const response = await apiRequest('GET', '/api/pricing');
+      return response.json();
+    }
   });
 
   // Check booking status
@@ -141,7 +145,7 @@ export default function RegistrationForm({ onSuccess }: RegistrationFormProps) {
         try {
           await openRazorpayCheckout({
             registrationId: data.registrationId,
-            amount: pricing?.earlyBirdEnabled ? pricing.earlyBirdPrice : pricing?.regularPrice || 299,
+            amount: pricing?.earlyBirdEnabled ? pricing?.earlyBirdPrice : pricing?.regularPrice || 299,
             customerName: form.getValues('fullName'),
             customerEmail: form.getValues('email'),
             customerPhone: form.getValues('whatsapp'),
@@ -564,30 +568,37 @@ export default function RegistrationForm({ onSuccess }: RegistrationFormProps) {
                     Do you require accommodation? <span className="text-neon-pink">*</span>
                   </FormLabel>
                   <FormControl>
-                    <RadioGroup
-                      onValueChange={(value) => field.onChange(value === "true")}
-                      defaultValue={field.value ? "true" : "false"}
-                      className="flex space-x-6"
-                    >
-                      <div className="flex items-center space-x-2">
-                        <RadioGroupItem 
-                          value="true" 
-                          id="accommodation-yes"
-                          className="text-neon-blue"
-                          data-testid="radio-accommodation-yes"
-                        />
-                        <Label htmlFor="accommodation-yes" className="cursor-pointer">Yes</Label>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <RadioGroupItem 
-                          value="false" 
-                          id="accommodation-no"
-                          className="text-neon-blue"
-                          data-testid="radio-accommodation-no"
-                        />
-                        <Label htmlFor="accommodation-no" className="cursor-pointer">No</Label>
-                      </div>
-                    </RadioGroup>
+                    <div className="space-y-3">
+                      <RadioGroup
+                        onValueChange={(value) => field.onChange(value === "true")}
+                        defaultValue={field.value ? "true" : "false"}
+                        className="flex space-x-6"
+                      >
+                        <div className="flex items-center space-x-2">
+                          <RadioGroupItem 
+                            value="true" 
+                            id="accommodation-yes"
+                            className="text-neon-blue"
+                            data-testid="radio-accommodation-yes"
+                          />
+                          <Label htmlFor="accommodation-yes" className="cursor-pointer">Yes</Label>
+                        </div>
+                        <div className="flex items-center space-x-2">
+                          <RadioGroupItem 
+                            value="false" 
+                            id="accommodation-no"
+                            className="text-neon-blue"
+                            data-testid="radio-accommodation-no"
+                          />
+                          <Label htmlFor="accommodation-no" className="cursor-pointer">No</Label>
+                        </div>
+                      </RadioGroup>
+                      {field.value && (
+                        <p className="text-sm text-orange-600 font-medium">
+                          Accommodation at your own cost
+                        </p>
+                      )}
+                    </div>
                   </FormControl>
                   <FormMessage />
                 </FormItem>

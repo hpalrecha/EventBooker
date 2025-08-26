@@ -84,6 +84,17 @@ Team JITO Bangalore North`;
         cid: 'qrcode' // content id for embedding
       };
 
+      // Read Ignite logo file
+      const fs = await import('fs').then(m => m.promises);
+      const path = await import('path');
+      const logoPath = path.join(process.cwd(), 'attached_assets', 'Ignite revised_ PNG_1755248292275.png');
+      const logoBuffer = await fs.readFile(logoPath);
+      const logoAttachment = {
+        filename: 'ignite-logo.png',
+        content: logoBuffer,
+        cid: 'ignitelogo' // content id for embedding
+      };
+
       const emailSubject = `🎉 Welcome to ${NOTIFICATION_CONFIG.eventName} - Registration Confirmed!`;
       const emailBody = `
 <!DOCTYPE html>
@@ -101,6 +112,7 @@ Team JITO Bangalore North`;
 <body>
   <div class="container">
     <div class="header">
+      <img src="cid:ignitelogo" alt="IGNITE Logo" style="max-width: 150px; height: auto; margin-bottom: 15px;" />
       <h1>IGNITE 🔥</h1>
       <h2>Youth Conclave 2025</h2>
     </div>
@@ -161,7 +173,7 @@ Team JITO Bangalore North`;
 
       // Send actual email using AWS SES with QR attachment
       const { sendEmail } = await import('./emailService');
-      results.emailSent = await sendEmail(registration.email, emailSubject, emailBody, [qrAttachment]);
+      results.emailSent = await sendEmail(registration.email, emailSubject, emailBody, [qrAttachment, logoAttachment]);
     } catch (error) {
       console.error('Email notification failed:', error);
     }
