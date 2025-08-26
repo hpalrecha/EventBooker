@@ -336,7 +336,7 @@ export default function Home() {
               <div className="w-20 h-20 bg-hot-pink flex items-center justify-center mb-8 mx-auto">
                 <Zap className="text-white text-3xl" />
               </div>
-              <h3 className="text-3xl text-bold text-black mb-6 text-display" data-testid="card-sessions-title">POWER "PACKED" SESSIONS</h3>
+              <h3 className="text-3xl text-bold text-black mb-6 text-display" data-testid="card-sessions-title">POWER PACKED SESSIONS</h3>
               <p className="text-black/80 leading-relaxed text-mono" data-testid="card-sessions-description">Interactive workshops designed to accelerate your personal and professional growth.</p>
             </div>
             
@@ -379,66 +379,106 @@ export default function Home() {
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {/* Priyank Kharge - First */}
-            <div className="brutal-card p-6 text-center fade-in-up stagger-animation">
-              <div className="w-32 h-32 mx-auto mb-6 overflow-hidden rounded-full border-4 border-electric-blue">
-                <img 
-                  src={priyankImage} 
-                  alt="Priyank Kharge" 
-                  className="w-full h-full object-cover"
-                  data-testid="speaker-1-image"
-                />
+            <div className="speaker-card-container group perspective-1000 h-96">
+              <div className="speaker-card w-full h-full relative preserve-3d group-hover:rotate-y-180 transition-transform duration-700">
+                {/* Front of card */}
+                <div className="speaker-card-face speaker-card-front brutal-card p-6 text-center fade-in-up stagger-animation">
+                  <div className="w-40 h-40 mx-auto mb-6 overflow-hidden rounded-full border-4 border-electric-blue">
+                    <img 
+                      src={priyankImage} 
+                      alt="Priyank Kharge" 
+                      className="w-full h-full object-cover"
+                      data-testid="speaker-1-image"
+                    />
+                  </div>
+                  <h3 className="text-2xl text-bold text-black text-display mb-2" data-testid="speaker-1-name">SHRI PRIYANK KHARGE JI</h3>
+                  <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold" data-testid="speaker-1-role">Cabinet Minister in Karnataka</div>
+                </div>
+                {/* Back of card */}
+                <div className="speaker-card-face speaker-card-back brutal-card p-6 text-center">
+                  <h3 className="text-xl text-bold text-black text-display mb-4">SHRI PRIYANK KHARGE JI</h3>
+                  <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold">Cabinet Minister & three-term MLA from Chittapur</div>
+                  <p className="text-black/80 text-mono text-sm leading-relaxed" data-testid="speaker-1-description">
+                    Priyank Kharge blends grassroots insight with a progressive vision. One of the state's youngest ministers, he has driven technology-led governance, rural development, and startup growth through initiatives like ELEVATE 100.
+                  </p>
+                </div>
               </div>
-              <h3 className="text-2xl text-bold text-black text-display mb-2" data-testid="speaker-1-name">SHRI PRIYANK KHARGE JI</h3>
-              <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold" data-testid="speaker-1-role">Cabinet Minister in Karnataka and three-term MLA from Chittapur</div>
-              <p className="text-black/80 text-mono text-sm leading-relaxed" data-testid="speaker-1-description">
-                Priyank Kharge blends grassroots insight with a progressive vision. One of the state's youngest ministers, he has driven technology-led governance, rural development, and startup growth through initiatives like ELEVATE 100.
-              </p>
             </div>
             
             {/* Divya Rao */}
-            <div className="brutal-card p-6 text-center fade-in-up stagger-animation">
-              <div className="w-32 h-32 mx-auto mb-6 overflow-hidden rounded-full border-4 border-hot-pink">
-                <img 
-                  src={divyaImage} 
-                  alt="Divya Raghavendra Rao" 
-                  className="w-full h-full object-cover"
-                  data-testid="speaker-2-image"
-                />
+            <div className="speaker-card-container group perspective-1000 h-96">
+              <div className="speaker-card w-full h-full relative preserve-3d group-hover:rotate-y-180 transition-transform duration-700">
+                {/* Front of card */}
+                <div className="speaker-card-face speaker-card-front brutal-card p-6 text-center fade-in-up stagger-animation">
+                  <div className="w-40 h-40 mx-auto mb-6 overflow-hidden rounded-full border-4 border-hot-pink">
+                    <img 
+                      src={divyaImage} 
+                      alt="Divya Raghavendra Rao" 
+                      className="w-full h-full object-cover"
+                      data-testid="speaker-2-image"
+                    />
+                  </div>
+                  <h3 className="text-2xl text-bold text-black text-display mb-2" data-testid="speaker-2-name">CA DIVYA RAGHAVENDRA RAO JI</h3>
+                  <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold" data-testid="speaker-2-role">Co-Founder & MD of The Rameshwaram Café</div>
+                </div>
+                {/* Back of card */}
+                <div className="speaker-card-face speaker-card-back brutal-card p-6 text-center">
+                  <h3 className="text-xl text-bold text-black text-display mb-4">CA DIVYA RAGHAVENDRA RAO JI</h3>
+                  <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold">Co-Founder & MD of The Rameshwaram Café</div>
+                  <p className="text-black/80 text-mono text-sm leading-relaxed" data-testid="speaker-2-description">
+                    Divya Raghavendra Rao has turned a passion for authentic South Indian cuisine into one of India's fastest-growing QSR brands. A Chartered Accountant and IIM Ahmedabad alumna, she leads the brand's operations, expansion, and strategic growth.
+                  </p>
+                </div>
               </div>
-              <h3 className="text-2xl text-bold text-black text-display mb-2" data-testid="speaker-2-name">CA DIVYA RAGHAVENDRA RAO JI</h3>
-              <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold" data-testid="speaker-2-role">Co-Founder & MD of The Rameshwaram Café</div>
-              <p className="text-black/80 text-mono text-sm leading-relaxed" data-testid="speaker-2-description">
-                Divya Raghavendra Rao has turned a passion for authentic South Indian cuisine into one of India's fastest-growing QSR brands. A Chartered Accountant and IIM Ahmedabad alumna, she leads the brand's operations, expansion, and strategic growth.
-              </p>
             </div>
             
             {/* Shrenik Ghodawat */}
-            <div className="brutal-card p-6 text-center fade-in-up stagger-animation">
-              <div className="w-32 h-32 mx-auto mb-6 overflow-hidden rounded-full border-4 border-neon-green">
-                <img 
-                  src={shrenikImage} 
-                  alt="Shrenik Ghodawat" 
-                  className="w-full h-full object-cover"
-                  data-testid="speaker-3-image"
-                />
+            <div className="speaker-card-container group perspective-1000 h-96">
+              <div className="speaker-card w-full h-full relative preserve-3d group-hover:rotate-y-180 transition-transform duration-700">
+                {/* Front of card */}
+                <div className="speaker-card-face speaker-card-front brutal-card p-6 text-center fade-in-up stagger-animation">
+                  <div className="w-40 h-40 mx-auto mb-6 overflow-hidden rounded-full border-4 border-neon-green">
+                    <img 
+                      src={shrenikImage} 
+                      alt="Shrenik Ghodawat" 
+                      className="w-full h-full object-cover"
+                      data-testid="speaker-3-image"
+                    />
+                  </div>
+                  <h3 className="text-2xl text-bold text-black text-display mb-2" data-testid="speaker-3-name">SHRI SHRENIK GHODAWAT JI</h3>
+                  <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold" data-testid="speaker-3-role">Managing Director of Ghodawat Consumer Limited</div>
+                </div>
+                {/* Back of card */}
+                <div className="speaker-card-face speaker-card-back brutal-card p-6 text-center">
+                  <h3 className="text-xl text-bold text-black text-display mb-4">SHRI SHRENIK GHODAWAT JI</h3>
+                  <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold">Managing Director of Ghodawat Consumer Limited</div>
+                  <p className="text-black/80 text-mono text-sm leading-relaxed" data-testid="speaker-3-description">
+                    Shrenik Ghodawat is reshaping India's FMCG and retail landscape. Named among India's "40 Under 40," he drives growth across consumer goods, rural retail, renewable energy, and aviation.
+                  </p>
+                </div>
               </div>
-              <h3 className="text-2xl text-bold text-black text-display mb-2" data-testid="speaker-3-name">SHRI SHRENIK GHODAWAT JI</h3>
-              <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold" data-testid="speaker-3-role">Managing Director of Ghodawat Consumer Limited</div>
-              <p className="text-black/80 text-mono text-sm leading-relaxed" data-testid="speaker-3-description">
-                Shrenik Ghodawat is reshaping India's FMCG and retail landscape. Named among India's "40 Under 40," he drives growth across consumer goods, rural retail, renewable energy, and aviation.
-              </p>
             </div>
             
             {/* CA Sarthak Ahuja - New Speaker */}
-            <div className="brutal-card p-6 text-center fade-in-up stagger-animation">
-              <div className="w-32 h-32 mx-auto mb-6 overflow-hidden rounded-full border-4 border-cyber-yellow bg-gray-100 flex items-center justify-center">
-                <div className="text-4xl font-bold text-cyber-yellow">SA</div>
+            <div className="speaker-card-container group perspective-1000 h-96">
+              <div className="speaker-card w-full h-full relative preserve-3d group-hover:rotate-y-180 transition-transform duration-700">
+                {/* Front of card */}
+                <div className="speaker-card-face speaker-card-front brutal-card p-6 text-center fade-in-up stagger-animation">
+                  <div className="w-40 h-40 mx-auto mb-6 overflow-hidden rounded-full border-4 border-cyber-yellow bg-gray-100 flex items-center justify-center">
+                    <div className="text-5xl font-bold text-cyber-yellow">SA</div>
+                  </div>
+                  <h3 className="text-2xl text-bold text-black text-display mb-2" data-testid="speaker-4-name">CA SARTHAK AHUJA JI</h3>
+                  <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold" data-testid="speaker-4-role">Chartered Accountant & Business Strategist</div>
+                </div>
+                {/* Back of card */}
+                <div className="speaker-card-face speaker-card-back brutal-card p-6 text-center">
+                  <h3 className="text-xl text-bold text-black text-display mb-4">CA SARTHAK AHUJA JI</h3>
+                  <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold">Chartered Accountant & Business Strategist</div>
+                  <p className="text-black/80 text-mono text-sm leading-relaxed" data-testid="speaker-4-description">
+                    CA Sarthak Ahuja brings extensive experience in business consulting and financial strategy, helping young entrepreneurs navigate the complexities of building successful ventures.
+                  </p>
+                </div>
               </div>
-              <h3 className="text-2xl text-bold text-black text-display mb-2" data-testid="speaker-4-name">CA SARTHAK AHUJA JI</h3>
-              <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold" data-testid="speaker-4-role">Chartered Accountant & Business Strategist</div>
-              <p className="text-black/80 text-mono text-sm leading-relaxed" data-testid="speaker-4-description">
-                CA Sarthak Ahuja brings extensive experience in business consulting and financial strategy, helping young entrepreneurs navigate the complexities of building successful ventures.
-              </p>
             </div>
           </div>
           
