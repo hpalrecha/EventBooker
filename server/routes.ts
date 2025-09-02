@@ -100,6 +100,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
         console.log(`🎉 Free registration completed with coupon: ${registrationId}`);
 
+        // Send confirmation notifications for free registration
+        try {
+          const updatedRegistration = await storage.getRegistration(registrationId);
+          if (updatedRegistration) {
+            const { sendRegistrationConfirmation } = await import('./notifications');
+            const notificationResults = await sendRegistrationConfirmation(updatedRegistration);
+            console.log('✅ Free registration notifications sent:', notificationResults);
+          }
+        } catch (notificationError) {
+          console.error('❌ Free registration notification sending failed:', notificationError);
+          // Don't fail the registration if notifications fail
+        }
+
         return res.json({
           success: true,
           freeRegistration: true,
