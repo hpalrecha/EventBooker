@@ -809,6 +809,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.patch("/api/admin/coupons/:id/toggle", requireAdmin, async (req, res) => {
+    try {
+      const couponId = req.params.id;
+      
+      // First get the current coupon to toggle its status
+      const coupons = await storage.getAllCoupons();
+      const currentCoupon = coupons.find(c => c.id === couponId);
+      
+      if (!currentCoupon) {
+        return res.status(404).json({ message: "Coupon not found" });
+      }
+      
+      // Toggle the isActive status
+      const updatedCoupon = await storage.updateCoupon(couponId, {
+        isActive: !currentCoupon.isActive
+      });
+      
+      console.log(`✅ Coupon ${currentCoupon.code} toggled: ${currentCoupon.isActive} → ${!currentCoupon.isActive}`);
+      res.json(updatedCoupon);
+    } catch (error) {
+      console.error("Toggle coupon error:", error);
+      res.status(500).json({ message: "Failed to toggle coupon status" });
+    }
+  });
+
   app.delete("/api/admin/coupons/:id", requireAdmin, async (req, res) => {
     try {
       await storage.deleteCoupon(req.params.id);

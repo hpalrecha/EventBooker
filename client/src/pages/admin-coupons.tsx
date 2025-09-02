@@ -144,8 +144,8 @@ export default function AdminCoupons() {
 
   // Toggle coupon status mutation
   const toggleCouponMutation = useMutation({
-    mutationFn: async ({ id, isActive }: { id: string; isActive: boolean }) => {
-      const response = await apiRequest("PATCH", `/api/admin/coupons/${id}/toggle`, { isActive });
+    mutationFn: async (id: string) => {
+      const response = await apiRequest("PATCH", `/api/admin/coupons/${id}/toggle`);
       return response.json();
     },
     onSuccess: () => {
@@ -433,7 +433,7 @@ export default function AdminCoupons() {
                         <TableCell className="py-4">
                           <Switch
                             checked={coupon.isActive}
-                            onCheckedChange={(checked) => toggleCouponMutation.mutate({ id: coupon.id, isActive: checked })}
+                            onCheckedChange={() => toggleCouponMutation.mutate(coupon.id)}
                             data-testid={`switch-coupon-${coupon.id}`}
                           />
                         </TableCell>
