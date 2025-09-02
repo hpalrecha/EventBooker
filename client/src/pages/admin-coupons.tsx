@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -31,6 +31,28 @@ export default function AdminCoupons() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
+  // Authentication check
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const response = await fetch('/api/admin/dashboard');
+        if (!response.ok) {
+          toast({
+            title: "Login Required",
+            description: "Please login to access coupon management",
+            variant: "destructive",
+          });
+          setLocation('/admin/login');
+        }
+      } catch (error) {
+        console.error("Auth check error:", error);
+        setLocation('/admin/login');
+      }
+    };
+    
+    checkAuth();
+  }, [setLocation, toast]);
+
   const [showAddForm, setShowAddForm] = useState(false);
   const [editingCoupon, setEditingCoupon] = useState<Coupon | null>(null);
   const [formData, setFormData] = useState({
@@ -48,7 +70,8 @@ export default function AdminCoupons() {
     queryFn: async () => {
       const response = await apiRequest('GET', '/api/admin/coupons');
       return response.json();
-    }
+    },
+    retry: false
   });
 
   // Create coupon mutation
