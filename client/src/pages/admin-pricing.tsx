@@ -14,6 +14,7 @@ interface PricingSettings {
   earlyBirdEnabled: boolean;
   earlyBirdPrice: number;
   regularPrice: number;
+  couponsEnabled: boolean;
 }
 
 export default function AdminPricing() {
@@ -23,6 +24,7 @@ export default function AdminPricing() {
   const [earlyBirdPrice, setEarlyBirdPrice] = useState<number>(1500);
   const [regularPrice, setRegularPrice] = useState<number>(2000);
   const [earlyBirdEnabled, setEarlyBirdEnabled] = useState<boolean>(false);
+  const [couponsEnabled, setCouponsEnabled] = useState<boolean>(true);
 
   // Get current pricing settings
   const { data: pricingSettings, refetch } = useQuery<PricingSettings>({
@@ -39,6 +41,7 @@ export default function AdminPricing() {
       setEarlyBirdPrice(pricingSettings.earlyBirdPrice);
       setRegularPrice(pricingSettings.regularPrice);
       setEarlyBirdEnabled(pricingSettings.earlyBirdEnabled);
+      setCouponsEnabled(pricingSettings.couponsEnabled);
     }
   }, [pricingSettings]);
 
@@ -47,7 +50,8 @@ export default function AdminPricing() {
       const response = await apiRequest("POST", "/api/pricing", {
         earlyBirdEnabled,
         earlyBirdPrice,
-        regularPrice
+        regularPrice,
+        couponsEnabled
       });
       return response.json();
     },
@@ -110,6 +114,41 @@ export default function AdminPricing() {
             </div>
           )}
         </div>
+
+        {/* System Settings */}
+        <Card className="brutal-card">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-display text-black">
+              <Tag className="h-6 w-6 text-purple-500" />
+              SYSTEM SETTINGS
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <Label htmlFor="coupons-toggle" className="text-mono font-bold text-black">
+                  Enable Coupon Codes
+                </Label>
+                <p className="text-sm text-black/60">
+                  Allow users to apply discount coupons during registration
+                </p>
+              </div>
+              <Switch
+                id="coupons-toggle"
+                checked={couponsEnabled}
+                onCheckedChange={setCouponsEnabled}
+                data-testid="switch-coupons"
+              />
+            </div>
+            
+            <div className="bg-purple-50 border-4 border-purple-200 p-4 rounded-none">
+              <div className="text-mono text-sm text-purple-800">
+                <strong>Note:</strong> When enabled, users will see a coupon code field during registration. 
+                Create and manage coupons using the "MANAGE COUPONS" button in the admin dashboard.
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
         {/* Pricing Controls */}
         <div className="grid md:grid-cols-2 gap-6">

@@ -501,6 +501,15 @@ export default function Admin() {
                 MANAGE EVENTS
               </Button>
 
+              <Button 
+                onClick={() => setLocation("/admin/coupons")}
+                className="brutal-button h-12 bg-orange-500 hover:bg-orange-600 border-4 border-black"
+                data-testid="button-manage-coupons"
+              >
+                <Tag className="mr-2 h-4 w-4" />
+                MANAGE COUPONS
+              </Button>
+
               <div className="text-mono text-sm bg-white border-4 border-black px-4 py-2 rounded-none">
                 {pricingSettings?.earlyBirdEnabled ? (
                   <span className="text-orange-600 font-bold">

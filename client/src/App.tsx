@@ -13,6 +13,7 @@ import AdminPricing from "@/pages/admin-pricing";
 import AdminEvents from "@/pages/admin-events";
 import AdminScan from "@/pages/admin-scan";
 import AdminSettings from "@/pages/admin-settings";
+import AdminCoupons from "@/pages/admin-coupons";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -29,6 +30,7 @@ function Router() {
       <Route path="/admin/events" component={AdminEvents} />
       <Route path="/admin/scan" component={AdminScan} />
       <Route path="/admin/settings" component={AdminSettings} />
+      <Route path="/admin/coupons" component={AdminCoupons} />
       <Route component={NotFound} />
     </Switch>
   );
