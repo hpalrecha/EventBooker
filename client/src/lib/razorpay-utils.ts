@@ -12,6 +12,7 @@ interface RazorpayCheckoutOptions {
   customerName: string;
   customerEmail: string;
   customerPhone: string;
+  couponCode?: string;
   onSuccess: () => void;
   onError: (error: string) => void;
 }
@@ -33,7 +34,7 @@ function loadRazorpayScript(): Promise<void> {
 }
 
 export async function openRazorpayCheckout(options: RazorpayCheckoutOptions) {
-  const { registrationId, amount, customerName, customerEmail, customerPhone, onSuccess, onError } = options;
+  const { registrationId, amount, customerName, customerEmail, customerPhone, couponCode, onSuccess, onError } = options;
 
   try {
     // Load Razorpay script
@@ -45,7 +46,7 @@ export async function openRazorpayCheckout(options: RazorpayCheckoutOptions) {
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ registrationId, amount }),
+      body: JSON.stringify({ registrationId, amount, couponCode }),
     });
 
     if (!orderResponse.ok) {

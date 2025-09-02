@@ -32,6 +32,29 @@ function generateQrToken(): string {
   return crypto.randomUUID();
 }
 
+async function calculateDiscountAmount(couponCode: string, finalAmount: number): Promise<number> {
+  try {
+    const coupon = await storage.getCouponByCode(couponCode);
+    if (!coupon) return 0;
+
+    const pricing = await storage.getPricingSettings();
+    const basePrice = pricing.earlyBirdEnabled ? pricing.earlyBirdPrice : pricing.regularPrice;
+    
+    if (coupon.discountType === 'percentage') {
+      let discount = Math.round((basePrice * coupon.discountValue) / 100);
+      if (coupon.maxDiscount && discount > coupon.maxDiscount) {
+        discount = coupon.maxDiscount;
+      }
+      return discount;
+    } else {
+      return Math.min(coupon.discountValue, basePrice);
+    }
+  } catch (error) {
+    console.error('Error calculating discount:', error);
+    return 0;
+  }
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Get Razorpay configuration
   app.get("/api/razorpay/config", (req, res) => {
@@ -48,7 +71,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Create payment order
   app.post("/api/create-payment-order", async (req, res) => {
     try {
-      const { registrationId, amount } = req.body;
+      const { registrationId, amount, couponCode } = req.body;
       
       if (!registrationId || amount === undefined || amount === null) {
         return res.status(400).json({ message: "Registration ID and amount are required" });
@@ -56,13 +79,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Handle free registrations (when total is ₹0 due to coupon)
       if (amount === 0) {
+        // Calculate discount amount for free registration
+        let discountAmount = 0;
+        if (couponCode) {
+          const pricing = await storage.getPricingSettings();
+          const basePrice = pricing.earlyBirdEnabled ? pricing.earlyBirdPrice : pricing.regularPrice;
+          discountAmount = basePrice; // Full discount for free registration
+        }
+
         // Mark registration as paid and complete
         await storage.updateRegistrationPayment(registrationId, {
           paymentStatus: 'paid',
           paymentAmount: 0,
-          paymentDate: new Date(),
+          paidAt: new Date(),
           paymentOrderId: `FREE_${registrationId.slice(0, 8)}_${Date.now()}`,
-          paymentSignature: 'FREE_REGISTRATION_COUPON'
+          paymentSignature: 'FREE_REGISTRATION_COUPON',
+          couponCode: couponCode || null,
+          discountAmount
         });
 
         console.log(`🎉 Free registration completed with coupon: ${registrationId}`);
@@ -92,6 +125,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await storage.updateRegistrationPayment(registrationId, {
         paymentOrderId: paymentOrder.id,
         paymentAmount: amount,
+        couponCode: couponCode || null,
+        discountAmount: couponCode ? await calculateDiscountAmount(couponCode, amount) : 0
       });
 
       console.log(`💰 Payment order created: ${paymentOrder.id} for registration: ${registrationId}`);

@@ -559,6 +559,7 @@ export default function Admin() {
                     <TableHead className="text-mono font-bold text-black uppercase tracking-wider">Occupation</TableHead>
                     <TableHead className="text-mono font-bold text-black uppercase tracking-wider">Motivations</TableHead>
                     <TableHead className="text-mono font-bold text-black uppercase tracking-wider">Payment</TableHead>
+                    <TableHead className="text-mono font-bold text-black uppercase tracking-wider">Coupon</TableHead>
                     <TableHead className="text-mono font-bold text-black uppercase tracking-wider">Check-in</TableHead>
                     <TableHead className="text-mono font-bold text-black uppercase tracking-wider">Accommodation</TableHead>
                     <TableHead className="text-mono font-bold text-black uppercase tracking-wider">Actions</TableHead>
@@ -641,6 +642,26 @@ export default function Admin() {
                             </div>
                           )}
                         </div>
+                      </TableCell>
+                      <TableCell className="py-4">
+                        {registration.couponCode ? (
+                          <div className="space-y-1">
+                            <div className="px-2 py-1 bg-orange-100 border border-orange-300 rounded-md">
+                              <div className="text-mono text-xs font-bold text-orange-800" data-testid={`coupon-code-${registration.id}`}>
+                                {registration.couponCode}
+                              </div>
+                            </div>
+                            {registration.discountAmount && registration.discountAmount > 0 && (
+                              <div className="text-mono text-xs text-green-600" data-testid={`discount-amount-${registration.id}`}>
+                                -₹{registration.discountAmount}
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="text-mono text-xs text-gray-400" data-testid={`no-coupon-${registration.id}`}>
+                            No coupon
+                          </div>
+                        )}
                       </TableCell>
                       <TableCell className="py-4">
                         {registration.checkedInAt ? (

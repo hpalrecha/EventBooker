@@ -16,6 +16,9 @@ export interface IStorage {
     ticketCode?: string;
     qrToken?: string;
     paidAt?: Date;
+    couponCode?: string | null;
+    discountAmount?: number;
+    paymentSignature?: string;
   }): Promise<void>;
   checkInRegistration(token: string): Promise<Registration | undefined>;
   getAllRegistrations(filters?: {
@@ -36,11 +39,13 @@ export interface IStorage {
     earlyBirdEnabled: boolean;
     earlyBirdPrice: number;
     regularPrice: number;
+    couponsEnabled: boolean;
   }>;
   updatePricingSettings(pricing: {
     earlyBirdEnabled?: boolean;
     earlyBirdPrice?: number;
     regularPrice?: number;
+    couponsEnabled?: boolean;
   }): Promise<void>;
   getRegistrationStats(): Promise<{
     totalRegistrations: number;
@@ -111,6 +116,9 @@ export class DatabaseStorage implements IStorage {
     ticketCode?: string;
     qrToken?: string;
     paidAt?: Date;
+    couponCode?: string | null;
+    discountAmount?: number;
+    paymentSignature?: string;
   }): Promise<void> {
     await db
       .update(registrations)
