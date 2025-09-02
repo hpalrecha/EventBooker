@@ -23,6 +23,7 @@ import PaymentSuccessModal from "./payment-success-modal";
 const formSchema = insertRegistrationSchema.extend({
   jitoChapter: z.string().optional(),
   occupationOther: z.string().optional(),
+  couponCode: z.string().optional(),
 }).refine((data) => {
   // Require jitoChapter if "Any other chapter" is selected
   if (data.jitoMemberStatus === "Any other chapter" && !data.jitoChapter?.trim()) {
@@ -63,6 +64,15 @@ export default function RegistrationForm({ onSuccess }: RegistrationFormProps) {
     customerName?: string;
     customerEmail?: string;
   }>({});
+  const [couponValidation, setCouponValidation] = useState<{
+    valid: boolean;
+    loading: boolean;
+    error?: string;
+    discountAmount?: number;
+    originalPrice?: number;
+    finalPrice?: number;
+    coupon?: any;
+  }>({ valid: false, loading: false });
   const { toast } = useToast();
   
   // Get current pricing
@@ -106,9 +116,65 @@ export default function RegistrationForm({ onSuccess }: RegistrationFormProps) {
       occupationOther: "",
       motivations: [],
       accommodation: false,
-      interestedEvents: [4]
+      interestedEvents: [4],
+      couponCode: ""
     },
   });
+
+  // Coupon validation mutation
+  const validateCouponMutation = useMutation({
+    mutationFn: async (code: string) => {
+      const response = await apiRequest("POST", "/api/validate-coupon", { code });
+      return response.json();
+    },
+    onSuccess: (data) => {
+      setCouponValidation({
+        valid: true,
+        loading: false,
+        discountAmount: data.discountAmount,
+        originalPrice: data.originalPrice,
+        finalPrice: data.finalPrice,
+        coupon: data.coupon
+      });
+      toast({
+        title: "Coupon Applied!",
+        description: `You saved ₹${data.discountAmount}. New price: ₹${data.finalPrice}`,
+      });
+    },
+    onError: (error: any) => {
+      setCouponValidation({
+        valid: false,
+        loading: false,
+        error: error.message || "Invalid coupon code"
+      });
+      toast({
+        title: "Invalid Coupon",
+        description: error.message || "Please check your coupon code",
+        variant: "destructive",
+      });
+    }
+  });
+
+  // Handle coupon code validation
+  const handleValidateCoupon = () => {
+    const couponCode = form.getValues('couponCode');
+    if (!couponCode?.trim()) {
+      setCouponValidation({ valid: false, loading: false, error: "Enter a coupon code" });
+      return;
+    }
+
+    setCouponValidation({ valid: false, loading: true });
+    validateCouponMutation.mutate(couponCode.trim());
+  };
+
+  // Calculate final payment amount
+  const getFinalPaymentAmount = () => {
+    const basePrice = pricing?.earlyBirdEnabled ? pricing?.earlyBirdPrice : pricing?.regularPrice || 299;
+    if (couponValidation.valid && couponValidation.finalPrice !== undefined) {
+      return couponValidation.finalPrice;
+    }
+    return basePrice;
+  };
 
   const registerMutation = useMutation({
     mutationFn: async (data: FormData) => {
@@ -145,10 +211,11 @@ export default function RegistrationForm({ onSuccess }: RegistrationFormProps) {
         try {
           await openRazorpayCheckout({
             registrationId: data.registrationId,
-            amount: pricing?.earlyBirdEnabled ? pricing?.earlyBirdPrice : pricing?.regularPrice || 299,
+            amount: getFinalPaymentAmount(),
             customerName: form.getValues('fullName'),
             customerEmail: form.getValues('email'),
             customerPhone: form.getValues('whatsapp'),
+            couponCode: couponValidation.valid ? form.getValues('couponCode') : undefined,
             onSuccess: () => {
               // Show big success modal instead of small toast
               setSuccessData({
@@ -604,6 +671,87 @@ export default function RegistrationForm({ onSuccess }: RegistrationFormProps) {
                 </FormItem>
               )}
             />
+
+            {/* Coupon Code Section */}
+            {pricing?.couponsEnabled && (
+              <div className="space-y-4 p-4 rounded-lg bg-gradient-to-r from-yellow-50 to-orange-50 border-2 border-orange-200">
+                <h3 className="text-lg font-bold text-gray-800">Have a Coupon Code?</h3>
+                <div className="flex gap-2">
+                  <FormField
+                    control={form.control}
+                    name="couponCode"
+                    render={({ field }) => (
+                      <FormItem className="flex-1">
+                        <FormControl>
+                          <Input
+                            placeholder="Enter coupon code"
+                            className="h-12 border-2 border-orange-300 rounded-xl focus:border-orange-500 uppercase"
+                            data-testid="input-coupon-code"
+                            {...field}
+                            onChange={(e) => {
+                              field.onChange(e.target.value.toUpperCase());
+                              setCouponValidation({ valid: false, loading: false });
+                            }}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <Button
+                    type="button"
+                    onClick={handleValidateCoupon}
+                    disabled={couponValidation.loading}
+                    className="h-12 px-6 bg-orange-500 hover:bg-orange-600 text-white rounded-xl"
+                    data-testid="button-validate-coupon"
+                  >
+                    {couponValidation.loading ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      "Apply"
+                    )}
+                  </Button>
+                </div>
+                
+                {/* Coupon validation feedback */}
+                {couponValidation.valid && (
+                  <Alert className="bg-green-50 border-green-200">
+                    <AlertDescription className="text-green-800">
+                      ✅ Coupon applied! You saved ₹{couponValidation.discountAmount}
+                    </AlertDescription>
+                  </Alert>
+                )}
+                
+                {couponValidation.error && (
+                  <Alert className="bg-red-50 border-red-200">
+                    <AlertDescription className="text-red-800">
+                      ❌ {couponValidation.error}
+                    </AlertDescription>
+                  </Alert>
+                )}
+              </div>
+            )}
+
+            {/* Price Summary */}
+            <div className="bg-gradient-to-r from-blue-50 to-purple-50 border-2 border-blue-200 rounded-lg p-4">
+              <h3 className="text-lg font-bold text-gray-800 mb-2">Price Summary</h3>
+              <div className="space-y-1">
+                <div className="flex justify-between text-sm">
+                  <span>Event Ticket:</span>
+                  <span>₹{pricing?.earlyBirdEnabled ? pricing?.earlyBirdPrice : pricing?.regularPrice || 299}</span>
+                </div>
+                {couponValidation.valid && couponValidation.discountAmount && couponValidation.discountAmount > 0 && (
+                  <div className="flex justify-between text-sm text-green-600">
+                    <span>Coupon Discount:</span>
+                    <span>-₹{couponValidation.discountAmount}</span>
+                  </div>
+                )}
+                <div className="border-t pt-1 flex justify-between font-bold text-lg">
+                  <span>Total:</span>
+                  <span className="text-blue-600">₹{getFinalPaymentAmount()}</span>
+                </div>
+              </div>
+            </div>
 
             {/* Error Display */}
             {registerMutation.error && (

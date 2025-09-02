@@ -627,7 +627,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/pricing", async (req, res) => {
     try {
       const pricing = await storage.getPricingSettings();
-      res.json(pricing);
+      const couponsEnabled = await storage.getCouponsEnabled();
+      res.json({ ...pricing, couponsEnabled });
     } catch (error) {
       console.error("Get pricing error:", error);
       res.status(500).json({ message: "Failed to get pricing settings" });
@@ -637,16 +638,114 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Update pricing settings (admin only)
   app.post("/api/pricing", requireAdmin, async (req, res) => {
     try {
-      const { earlyBirdEnabled, earlyBirdPrice, regularPrice } = req.body;
+      const { earlyBirdEnabled, earlyBirdPrice, regularPrice, couponsEnabled } = req.body;
       await storage.updatePricingSettings({
         earlyBirdEnabled,
         earlyBirdPrice,
         regularPrice
       });
+      
+      if (couponsEnabled !== undefined) {
+        await storage.updateCouponsEnabled(couponsEnabled);
+      }
+      
       res.json({ success: true });
     } catch (error) {
       console.error("Update pricing error:", error);
       res.status(500).json({ message: "Failed to update pricing settings" });
+    }
+  });
+
+  // Validate coupon code (public endpoint)
+  app.post("/api/validate-coupon", async (req, res) => {
+    try {
+      const { code } = req.body;
+      
+      if (!code) {
+        return res.status(400).json({ message: "Coupon code is required" });
+      }
+
+      const validation = await storage.validateCoupon(code);
+      
+      if (!validation.valid) {
+        return res.status(400).json({ message: validation.error });
+      }
+
+      // Calculate discount
+      const pricing = await storage.getPricingSettings();
+      const basePrice = pricing.earlyBirdEnabled ? pricing.earlyBirdPrice : pricing.regularPrice;
+      
+      let discountAmount = 0;
+      if (validation.coupon) {
+        if (validation.coupon.discountType === 'percentage') {
+          discountAmount = Math.round((basePrice * validation.coupon.discountValue) / 100);
+          if (validation.coupon.maxDiscount && discountAmount > validation.coupon.maxDiscount) {
+            discountAmount = validation.coupon.maxDiscount;
+          }
+        } else {
+          discountAmount = Math.min(validation.coupon.discountValue, basePrice);
+        }
+      }
+
+      const finalPrice = Math.max(0, basePrice - discountAmount);
+
+      res.json({
+        valid: true,
+        coupon: validation.coupon,
+        discountAmount,
+        originalPrice: basePrice,
+        finalPrice
+      });
+    } catch (error) {
+      console.error("Validate coupon error:", error);
+      res.status(500).json({ message: "Failed to validate coupon" });
+    }
+  });
+
+  // Admin coupon management routes
+  app.get("/api/admin/coupons", requireAdmin, async (req, res) => {
+    try {
+      const coupons = await storage.getAllCoupons();
+      res.json(coupons);
+    } catch (error) {
+      console.error("Get coupons error:", error);
+      res.status(500).json({ message: "Failed to get coupons" });
+    }
+  });
+
+  app.post("/api/admin/coupons", requireAdmin, async (req, res) => {
+    try {
+      const { insertCouponSchema } = await import("@shared/schema");
+      const validatedData = insertCouponSchema.parse(req.body);
+      
+      const coupon = await storage.createCoupon(validatedData);
+      res.json(coupon);
+    } catch (error: any) {
+      console.error("Create coupon error:", error);
+      if (error.name === "ZodError") {
+        return res.status(400).json({ message: "Invalid coupon data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create coupon" });
+    }
+  });
+
+  app.put("/api/admin/coupons/:id", requireAdmin, async (req, res) => {
+    try {
+      const coupon = await storage.updateCoupon(req.params.id, req.body);
+      res.json(coupon);
+    } catch (error) {
+      console.error("Update coupon error:", error);
+      res.status(500).json({ message: "Failed to update coupon" });
+    }
+  });
+
+  app.delete("/api/admin/coupons/:id", requireAdmin, async (req, res) => {
+    try {
+      await storage.deleteCoupon(req.params.id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Delete coupon error:", error);
+      res.status(500).json({ message: "Failed to delete coupon" });
     }
   });
 

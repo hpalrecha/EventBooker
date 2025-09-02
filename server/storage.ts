@@ -1,4 +1,4 @@
-import { registrations, settings, events, type Registration, type InsertRegistration, type Settings, type InsertSettings, type Event, type InsertEvent } from "@shared/schema";
+import { registrations, settings, events, coupons, type Registration, type InsertRegistration, type Settings, type InsertSettings, type Event, type InsertEvent, type Coupon, type InsertCoupon } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, or, ilike, sql, and } from "drizzle-orm";
 
@@ -53,6 +53,17 @@ export interface IStorage {
   createEvent(event: Pick<InsertEvent, 'title' | 'description'>): Promise<Event>;
   updateEvent(id: number, updates: Partial<Pick<Event, 'title' | 'description' | 'isActive'>>): Promise<Event>;
   deleteEvent(id: number): Promise<void>;
+  
+  // Coupon management
+  getCouponByCode(code: string): Promise<Coupon | undefined>;
+  validateCoupon(code: string): Promise<{ valid: boolean; coupon?: Coupon; error?: string }>;
+  applyCoupon(couponCode: string): Promise<void>;
+  createCoupon(coupon: InsertCoupon): Promise<Coupon>;
+  getAllCoupons(): Promise<Coupon[]>;
+  updateCoupon(id: string, updates: Partial<Coupon>): Promise<Coupon>;
+  deleteCoupon(id: string): Promise<void>;
+  getCouponsEnabled(): Promise<boolean>;
+  updateCouponsEnabled(enabled: boolean): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -420,6 +431,105 @@ export class DatabaseStorage implements IStorage {
 
   async deleteEvent(id: number): Promise<void> {
     await db.delete(events).where(eq(events.id, id));
+  }
+
+  // Coupon management methods
+  async getCouponByCode(code: string): Promise<Coupon | undefined> {
+    const [coupon] = await db
+      .select()
+      .from(coupons)
+      .where(eq(coupons.code, code.toUpperCase()));
+    return coupon || undefined;
+  }
+
+  async validateCoupon(code: string): Promise<{ valid: boolean; coupon?: Coupon; error?: string }> {
+    const coupon = await this.getCouponByCode(code);
+    
+    if (!coupon) {
+      return { valid: false, error: "Coupon code not found" };
+    }
+
+    if (!coupon.isActive) {
+      return { valid: false, error: "Coupon is no longer active" };
+    }
+
+    // Check if coupon has expired
+    if (coupon.validUntil && new Date() > coupon.validUntil) {
+      return { valid: false, error: "Coupon has expired" };
+    }
+
+    // Check if coupon is not yet valid
+    if (coupon.validFrom && new Date() < coupon.validFrom) {
+      return { valid: false, error: "Coupon is not yet valid" };
+    }
+
+    // Check usage limit
+    if (coupon.usageLimit && coupon.usedCount >= coupon.usageLimit) {
+      return { valid: false, error: "Coupon usage limit reached" };
+    }
+
+    return { valid: true, coupon };
+  }
+
+  async applyCoupon(couponCode: string): Promise<void> {
+    await db
+      .update(coupons)
+      .set({ 
+        usedCount: sql`${coupons.usedCount} + 1`,
+        updatedAt: new Date()
+      })
+      .where(eq(coupons.code, couponCode.toUpperCase()));
+  }
+
+  async createCoupon(coupon: InsertCoupon): Promise<Coupon> {
+    const [newCoupon] = await db
+      .insert(coupons)
+      .values({
+        ...coupon,
+        code: coupon.code.toUpperCase(),
+        createdAt: new Date(),
+        updatedAt: new Date()
+      })
+      .returning();
+    return newCoupon;
+  }
+
+  async getAllCoupons(): Promise<Coupon[]> {
+    return await db
+      .select()
+      .from(coupons)
+      .orderBy(desc(coupons.createdAt));
+  }
+
+  async updateCoupon(id: string, updates: Partial<Coupon>): Promise<Coupon> {
+    const [updatedCoupon] = await db
+      .update(coupons)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(coupons.id, id))
+      .returning();
+    return updatedCoupon;
+  }
+
+  async deleteCoupon(id: string): Promise<void> {
+    await db.delete(coupons).where(eq(coupons.id, id));
+  }
+
+  async getCouponsEnabled(): Promise<boolean> {
+    const [result] = await db
+      .select({ couponsEnabled: settings.couponsEnabled })
+      .from(settings)
+      .where(eq(settings.id, "app_settings"));
+    return result?.couponsEnabled ?? true;
+  }
+
+  async updateCouponsEnabled(enabled: boolean): Promise<void> {
+    await db
+      .update(settings)
+      .set({ 
+        couponsEnabled: enabled,
+        updatedAt: new Date()
+      })
+      .where(eq(settings.id, "app_settings"));
   }
 }
 
