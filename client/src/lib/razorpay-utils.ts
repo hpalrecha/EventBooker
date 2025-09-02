@@ -58,6 +58,13 @@ export async function openRazorpayCheckout(options: RazorpayCheckoutOptions) {
       throw new Error('Failed to create payment order');
     }
 
+    // Handle free registration (₹0 total due to coupon)
+    if (orderData.freeRegistration) {
+      console.log('🎉 Free registration completed with coupon');
+      onSuccess();
+      return;
+    }
+
     // Configure Razorpay checkout
     const razorpayOptions = {
       key: orderData.keyId,

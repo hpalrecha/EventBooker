@@ -50,8 +50,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { registrationId, amount } = req.body;
       
-      if (!registrationId || !amount) {
+      if (!registrationId || amount === undefined || amount === null) {
         return res.status(400).json({ message: "Registration ID and amount are required" });
+      }
+
+      // Handle free registrations (when total is ₹0 due to coupon)
+      if (amount === 0) {
+        // Mark registration as paid and complete
+        await storage.updateRegistrationPayment(registrationId, {
+          paymentStatus: 'paid',
+          paymentAmount: 0,
+          paymentDate: new Date(),
+          paymentOrderId: `FREE_${registrationId.slice(0, 8)}_${Date.now()}`,
+          paymentSignature: 'FREE_REGISTRATION_COUPON'
+        });
+
+        console.log(`🎉 Free registration completed with coupon: ${registrationId}`);
+
+        return res.json({
+          success: true,
+          freeRegistration: true,
+          orderId: null,
+          amount: 0,
+          message: "Registration completed successfully with coupon discount!"
+        });
       }
 
       // Check if registration exists
