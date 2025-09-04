@@ -38,6 +38,11 @@ import shrenikImage from "@assets/shrenik_godawat.jpg";
 import divyaImage from "@assets/divya_rao.jpg";
 import priyankImage from "@assets/priyank_kharge.jpg";
 import sarthakImage from "@assets/WhatsApp Image 2025-08-26 at 17.44.04_1756211401042.jpeg";
+import ankushImage from "@assets/Ankush_Sabharwal_1756975788418.webp";
+import ashishImage from "@assets/Ashish Solanki_1756975788420.png";
+import harshitImage from "@assets/Harshit_Chajjed_1756975788421.jpg";
+import jinalImage from "@assets/Jinal Modi_1756975788421.jpg";
+import comicArvindImage from "@assets/Comic Arvind_1756975788420.jpg";
 
 interface PricingSettings {
   earlyBirdEnabled: boolean;
@@ -436,7 +441,7 @@ export default function Home() {
             </p>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {/* Priyank Kharge - First */}
             <div className="speaker-card-container group perspective-1000 h-96">
               <div className="speaker-card w-full h-full relative preserve-3d group-hover:rotate-y-180 transition-transform duration-700">
@@ -540,6 +545,141 @@ export default function Home() {
                   <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold">Chartered Accountant, Author & Startup Advisor</div>
                   <p className="text-black/80 text-mono text-sm leading-relaxed" data-testid="speaker-4-description">
                     Chartered Accountant, author, and startup advisor, Sarthak Ahuja is known for simplifying finance and strategy for entrepreneurs. A gold medalist across multiple disciplines, he has guided countless businesses through fundraising, growth, and financial clarity, while also inspiring millions through his books and digital presence.
+                  </p>
+                </div>
+              </div>
+            </div>
+            
+            {/* Ankush Sabharwal - BharatGPT */}
+            <div className="speaker-card-container group perspective-1000 h-96">
+              <div className="speaker-card w-full h-full relative preserve-3d group-hover:rotate-y-180 transition-transform duration-700">
+                {/* Front of card */}
+                <div className="speaker-card-face speaker-card-front brutal-card p-6 text-center fade-in-up stagger-animation">
+                  <div className="w-40 h-40 mx-auto mb-6 overflow-hidden rounded-full border-4 border-deep-purple">
+                    <img 
+                      src={ankushImage} 
+                      alt="Ankush Sabharwal" 
+                      className="w-full h-full object-cover"
+                      data-testid="speaker-5-image"
+                    />
+                  </div>
+                  <h3 className="text-2xl text-bold text-black text-display mb-2" data-testid="speaker-5-name">ANKUSHJI SABHARWAL</h3>
+                  <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold" data-testid="speaker-5-role">BharatGPT (CoRover) - CEO & CTO</div>
+                </div>
+                {/* Back of card */}
+                <div className="speaker-card-face speaker-card-back brutal-card p-6 text-center">
+                  <h3 className="text-xl text-bold text-black text-display mb-4">ANKUSHJI SABHARWAL</h3>
+                  <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold">BharatGPT (CoRover) - CEO & CTO</div>
+                  <p className="text-black/80 text-mono text-sm leading-relaxed" data-testid="speaker-5-description">
+                    Founder, CEO & CTO of CoRover, Ankush is the visionary behind BharatGPT—an enterprise-grade conversational AI platform serving over a billion users across 100+ languages. Recognized as Innovator of the Year 2024 and a top global AI influencer.
+                  </p>
+                </div>
+              </div>
+            </div>
+            
+            {/* Ashish Solanki - Comedian */}
+            <div className="speaker-card-container group perspective-1000 h-96">
+              <div className="speaker-card w-full h-full relative preserve-3d group-hover:rotate-y-180 transition-transform duration-700">
+                {/* Front of card */}
+                <div className="speaker-card-face speaker-card-front brutal-card p-6 text-center fade-in-up stagger-animation">
+                  <div className="w-40 h-40 mx-auto mb-6 overflow-hidden rounded-full border-4 border-electric-blue">
+                    <img 
+                      src={ashishImage} 
+                      alt="Ashish Solanki" 
+                      className="w-full h-full object-cover"
+                      data-testid="speaker-6-image"
+                    />
+                  </div>
+                  <h3 className="text-2xl text-bold text-black text-display mb-2" data-testid="speaker-6-name">ASHISHJI SOLANKI</h3>
+                  <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold" data-testid="speaker-6-role">Comedian - Comicstaan Winner</div>
+                </div>
+                {/* Back of card */}
+                <div className="speaker-card-face speaker-card-back brutal-card p-6 text-center">
+                  <h3 className="text-xl text-bold text-black text-display mb-4">ASHISHJI SOLANKI</h3>
+                  <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold">Comedian - Comicstaan Winner</div>
+                  <p className="text-black/80 text-mono text-sm leading-relaxed" data-testid="speaker-6-description">
+                    Winner of Comicstaan Season 3, Ashish Solanki is a Delhi-based stand-up comedian known for his clean, observational humor and relatable storytelling. His sharp wit and lighthearted roasts have made him a favorite across India's comedy circuit.
+                  </p>
+                </div>
+              </div>
+            </div>
+            
+            {/* Harshit Chajjed - Influencer */}
+            <div className="speaker-card-container group perspective-1000 h-96">
+              <div className="speaker-card w-full h-full relative preserve-3d group-hover:rotate-y-180 transition-transform duration-700">
+                {/* Front of card */}
+                <div className="speaker-card-face speaker-card-front brutal-card p-6 text-center fade-in-up stagger-animation">
+                  <div className="w-40 h-40 mx-auto mb-6 overflow-hidden rounded-full border-4 border-hot-pink">
+                    <img 
+                      src={harshitImage} 
+                      alt="Harshit Chajjed" 
+                      className="w-full h-full object-cover"
+                      data-testid="speaker-7-image"
+                    />
+                  </div>
+                  <h3 className="text-2xl text-bold text-black text-display mb-2" data-testid="speaker-7-name">HARSHITJI CHAJJED</h3>
+                  <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold" data-testid="speaker-7-role">Digital Influencer & Emcee</div>
+                </div>
+                {/* Back of card */}
+                <div className="speaker-card-face speaker-card-back brutal-card p-6 text-center">
+                  <h3 className="text-xl text-bold text-black text-display mb-4">HARSHITJI CHAJJED</h3>
+                  <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold">Digital Influencer & Emcee</div>
+                  <p className="text-black/80 text-mono text-sm leading-relaxed" data-testid="speaker-7-description">
+                    Harshit Chajjed is a digital influencer and popular on-ground emcee known for creating meme-worthy, shareable content at live activations and brand campaigns.
+                  </p>
+                </div>
+              </div>
+            </div>
+            
+            {/* Jinal Modi - Influencer */}
+            <div className="speaker-card-container group perspective-1000 h-96">
+              <div className="speaker-card w-full h-full relative preserve-3d group-hover:rotate-y-180 transition-transform duration-700">
+                {/* Front of card */}
+                <div className="speaker-card-face speaker-card-front brutal-card p-6 text-center fade-in-up stagger-animation">
+                  <div className="w-40 h-40 mx-auto mb-6 overflow-hidden rounded-full border-4 border-neon-green">
+                    <img 
+                      src={jinalImage} 
+                      alt="Jinal Modi" 
+                      className="w-full h-full object-cover"
+                      data-testid="speaker-8-image"
+                    />
+                  </div>
+                  <h3 className="text-2xl text-bold text-black text-display mb-2" data-testid="speaker-8-name">JINALJI MODI</h3>
+                  <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold" data-testid="speaker-8-role">Digital Creator & Influencer</div>
+                </div>
+                {/* Back of card */}
+                <div className="speaker-card-face speaker-card-back brutal-card p-6 text-center">
+                  <h3 className="text-xl text-bold text-black text-display mb-4">JINALJI MODI</h3>
+                  <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold">Digital Creator & Influencer</div>
+                  <p className="text-black/80 text-mono text-sm leading-relaxed" data-testid="speaker-8-description">
+                    Jinal Modi is a digital creator with a strong social media presence—embracing lifestyle and relatable content. She boasts tens of thousands of followers and is sought after for brand partnerships and creative campaigns.
+                  </p>
+                </div>
+              </div>
+            </div>
+            
+            {/* Comic Arvind - Stand-up Comedian */}
+            <div className="speaker-card-container group perspective-1000 h-96">
+              <div className="speaker-card w-full h-full relative preserve-3d group-hover:rotate-y-180 transition-transform duration-700">
+                {/* Front of card */}
+                <div className="speaker-card-face speaker-card-front brutal-card p-6 text-center fade-in-up stagger-animation">
+                  <div className="w-40 h-40 mx-auto mb-6 overflow-hidden rounded-full border-4 border-cyber-yellow">
+                    <img 
+                      src={comicArvindImage} 
+                      alt="Comic Arvind" 
+                      className="w-full h-full object-cover"
+                      data-testid="speaker-9-image"
+                    />
+                  </div>
+                  <h3 className="text-2xl text-bold text-black text-display mb-2" data-testid="speaker-9-name">COMIC ARVIND</h3>
+                  <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold" data-testid="speaker-9-role">Stand-up Comedian</div>
+                </div>
+                {/* Back of card */}
+                <div className="speaker-card-face speaker-card-back brutal-card p-6 text-center">
+                  <h3 className="text-xl text-bold text-black text-display mb-4">COMIC ARVIND</h3>
+                  <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold">Stand-up Comedian</div>
+                  <p className="text-black/80 text-mono text-sm leading-relaxed" data-testid="speaker-9-description">
+                    Bengaluru-based stand-up comedian Arvind Sunder, known online as Comicarvind, serves up observational humor that connects—whether poking fun at city quirks or navigating everyday situations.
                   </p>
                 </div>
               </div>
