@@ -563,12 +563,12 @@ export default function Home() {
                       data-testid="speaker-5-image"
                     />
                   </div>
-                  <h3 className="text-2xl text-bold text-black text-display mb-2" data-testid="speaker-5-name">ANKUSHJI SABHARWAL</h3>
+                  <h3 className="text-2xl text-bold text-black text-display mb-2" data-testid="speaker-5-name">ANKUSH SABHARWAL JI</h3>
                   <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold" data-testid="speaker-5-role">BharatGPT (CoRover) - CEO & CTO</div>
                 </div>
                 {/* Back of card */}
                 <div className="speaker-card-face speaker-card-back brutal-card p-6 text-center">
-                  <h3 className="text-xl text-bold text-black text-display mb-4">ANKUSHJI SABHARWAL</h3>
+                  <h3 className="text-xl text-bold text-black text-display mb-4">ANKUSH SABHARWAL JI</h3>
                   <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold">BharatGPT (CoRover) - CEO & CTO</div>
                   <p className="text-black/80 text-mono text-sm leading-relaxed" data-testid="speaker-5-description">
                     Founder, CEO & CTO of CoRover, Ankush is the visionary behind BharatGPT—an enterprise-grade conversational AI platform serving over a billion users across 100+ languages. Recognized as Innovator of the Year 2024 and a top global AI influencer.
@@ -590,12 +590,12 @@ export default function Home() {
                       data-testid="speaker-6-image"
                     />
                   </div>
-                  <h3 className="text-2xl text-bold text-black text-display mb-2" data-testid="speaker-6-name">ASHISHJI SOLANKI</h3>
+                  <h3 className="text-2xl text-bold text-black text-display mb-2" data-testid="speaker-6-name">ASHISH SOLANKI JI</h3>
                   <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold" data-testid="speaker-6-role">Comedian - Comicstaan Winner</div>
                 </div>
                 {/* Back of card */}
                 <div className="speaker-card-face speaker-card-back brutal-card p-6 text-center">
-                  <h3 className="text-xl text-bold text-black text-display mb-4">ASHISHJI SOLANKI</h3>
+                  <h3 className="text-xl text-bold text-black text-display mb-4">ASHISH SOLANKI JI</h3>
                   <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold">Comedian - Comicstaan Winner</div>
                   <p className="text-black/80 text-mono text-sm leading-relaxed" data-testid="speaker-6-description">
                     Winner of Comicstaan Season 3, Ashish Solanki is a Delhi-based stand-up comedian known for his clean, observational humor and relatable storytelling. His sharp wit and lighthearted roasts have made him a favorite across India's comedy circuit.
@@ -617,12 +617,12 @@ export default function Home() {
                       data-testid="speaker-7-image"
                     />
                   </div>
-                  <h3 className="text-2xl text-bold text-black text-display mb-2" data-testid="speaker-7-name">HARSHITJI CHAJJED</h3>
+                  <h3 className="text-2xl text-bold text-black text-display mb-2" data-testid="speaker-7-name">HARSHIT CHAJJED JI</h3>
                   <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold" data-testid="speaker-7-role">Digital Influencer & Emcee</div>
                 </div>
                 {/* Back of card */}
                 <div className="speaker-card-face speaker-card-back brutal-card p-6 text-center">
-                  <h3 className="text-xl text-bold text-black text-display mb-4">HARSHITJI CHAJJED</h3>
+                  <h3 className="text-xl text-bold text-black text-display mb-4">HARSHIT CHAJJED JI</h3>
                   <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold">Digital Influencer & Emcee</div>
                   <p className="text-black/80 text-mono text-sm leading-relaxed" data-testid="speaker-7-description">
                     Harshit Chajjed is a digital influencer and popular on-ground emcee known for creating meme-worthy, shareable content at live activations and brand campaigns.
@@ -644,12 +644,12 @@ export default function Home() {
                       data-testid="speaker-8-image"
                     />
                   </div>
-                  <h3 className="text-2xl text-bold text-black text-display mb-2" data-testid="speaker-8-name">JINALJI MODI</h3>
+                  <h3 className="text-2xl text-bold text-black text-display mb-2" data-testid="speaker-8-name">JINAL MODI JI</h3>
                   <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold" data-testid="speaker-8-role">Digital Creator & Influencer</div>
                 </div>
                 {/* Back of card */}
                 <div className="speaker-card-face speaker-card-back brutal-card p-6 text-center">
-                  <h3 className="text-xl text-bold text-black text-display mb-4">JINALJI MODI</h3>
+                  <h3 className="text-xl text-bold text-black text-display mb-4">JINAL MODI JI</h3>
                   <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold">Digital Creator & Influencer</div>
                   <p className="text-black/80 text-mono text-sm leading-relaxed" data-testid="speaker-8-description">
                     Jinal Modi is a digital creator with a strong social media presence—embracing lifestyle and relatable content. She boasts tens of thousands of followers and is sought after for brand partnerships and creative campaigns.
@@ -671,12 +671,12 @@ export default function Home() {
                       data-testid="speaker-9-image"
                     />
                   </div>
-                  <h3 className="text-2xl text-bold text-black text-display mb-2" data-testid="speaker-9-name">COMIC ARVIND</h3>
+                  <h3 className="text-2xl text-bold text-black text-display mb-2" data-testid="speaker-9-name">ARVIND SUNDER</h3>
                   <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold" data-testid="speaker-9-role">Stand-up Comedian</div>
                 </div>
                 {/* Back of card */}
                 <div className="speaker-card-face speaker-card-back brutal-card p-6 text-center">
-                  <h3 className="text-xl text-bold text-black text-display mb-4">COMIC ARVIND</h3>
+                  <h3 className="text-xl text-bold text-black text-display mb-4">ARVIND SUNDER</h3>
                   <div className="text-mono text-sm text-black/60 mb-4 uppercase tracking-wide font-bold">Stand-up Comedian</div>
                   <p className="text-black/80 text-mono text-sm leading-relaxed" data-testid="speaker-9-description">
                     Bengaluru-based stand-up comedian Arvind Sunder, known online as Comicarvind, serves up observational humor that connects—whether poking fun at city quirks or navigating everyday situations.
